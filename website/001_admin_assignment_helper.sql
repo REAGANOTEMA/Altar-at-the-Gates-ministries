@@ -1,0 +1,4 @@
+﻿-- Safe admin role assignment helper (edit email first)
+-- INSERT IGNORE INTO user_roles (user_id, role_id, created_at)
+-- SELECT u.id, r.id, NOW() FROM users u JOIN roles r ON r.name='super_admin'
+-- WHERE u.email='admin@example.com';

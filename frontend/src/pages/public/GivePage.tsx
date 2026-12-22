@@ -1,0 +1,86 @@
+﻿import { useState } from 'react';
+import PageHero from '@/components/common/PageHero';
+import { Reveal } from '@/components/common/Reveal';
+import { Heart, Shield, CheckCircle } from 'lucide-react';
+import { api } from '@/services/api';
+
+export default function GivePage({ success }: { success?: boolean }) {
+  const [form, setForm] = useState({ donor_name:'', email:'', phone:'', country:'Uganda', amount:'', currency:'UGX', purpose:'General Ministry Donation', message:'', is_monthly:false, is_anonymous:false, consent:false });
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const set = (k:string) => (e:any) => setForm(f=>({...f,[k]: e.target.type==='checkbox' ? e.target.checked : e.target.value}));
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault(); setError('');
+    if (!form.consent) return setError('Please consent to the donation terms.');
+    setLoading(true);
+    try {
+      const res = await api.post<{redirect_url?:string; message?:string}>('/donations/initiate', { ...form, amount: Number(form.amount) });
+      if (res.redirect_url) window.location.href = res.redirect_url;
+      else setError(res.message || 'Pesapal checkout is not configured yet. Please use Mobile Money or contact the ministry.');
+    } catch (err:any) { setError(err.message || 'Unable to initiate donation.'); }
+    finally { setLoading(false); }
+  };
+
+  return (
+    <>
+      <PageHero kicker="Giving" title="Your Seed Advances the Mandate" subtitle="Support altar restoration, missions, intercessory training, and global expansion." />
+      <section className="py-20 sm:py-24 bg-pearl">
+        <div className="container-shell grid lg:grid-cols-12 gap-10">
+          <div className="lg:col-span-7">
+            <Reveal>
+              <form onSubmit={submit} className="bg-white border border-gold/10 shadow-card p-8 sm:p-10 rounded-sm">
+                {success && <div className="mb-6 p-4 bg-green-50 border border-green-200 text-green-800 rounded-sm flex gap-3"><CheckCircle className="flex-shrink-0 mt-0.5" size={18} /><div><p className="font-semibold">Payment received</p><p className="text-sm">Thank you for your giving. A confirmation will be issued after verification.</p></div></div>}
+                {error && <div className="mb-6 p-4 bg-red-50 border border-red-200 text-red-700 text-sm rounded-sm">{error}</div>}
+                <p className="section-kicker mb-3">Give Securely</p>
+                <h2 className="font-display text-3xl text-midnight mb-6">Donation Details</h2>
+                <div className="grid sm:grid-cols-2 gap-4">
+                  <div><label className="label-premium">Full Name</label><input className="input-premium" value={form.donor_name} onChange={set('donor_name')} required /></div>
+                  <div><label className="label-premium">Email Address</label><input className="input-premium" type="email" value={form.email} onChange={set('email')} required /></div>
+                  <div><label className="label-premium">Phone Number</label><input className="input-premium" value={form.phone} onChange={set('phone')} /></div>
+                  <div><label className="label-premium">Country</label><input className="input-premium" value={form.country} onChange={set('country')} /></div>
+                  <div><label className="label-premium">Amount</label><input className="input-premium" type="number" min="1" value={form.amount} onChange={set('amount')} required /></div>
+                  <div><label className="label-premium">Currency</label><select className="input-premium" value={form.currency} onChange={set('currency')}><option>UGX</option><option>USD</option><option>KES</option><option>TZS</option><option>GBP</option><option>EUR</option></select></div>
+                </div>
+                <div className="mt-4"><label className="label-premium">Donation Purpose</label>
+                  <select className="input-premium" value={form.purpose} onChange={set('purpose')}>
+                    {['General Ministry Donation','Monthly Partnership','Mission Support','Conference Support','Altar Establishment','Intercessor Training','Youth Ministry',"Women's Prayer Movement",'International Gate Expansion'].map(p=><option key={p}>{p}</option>)}
+                  </select>
+                </div>
+                <div className="mt-4"><label className="label-premium">Message (Optional)</label><textarea className="input-premium min-h-[110px]" value={form.message} onChange={set('message')} /></div>
+                <div className="mt-5 space-y-3 text-sm text-midnight/75">
+                  <label className="flex items-center gap-3"><input type="checkbox" className="accent-[#C9A34E]" checked={form.is_monthly} onChange={set('is_monthly')} /> Make this a monthly partnership commitment</label>
+                  <label className="flex items-center gap-3"><input type="checkbox" className="accent-[#C9A34E]" checked={form.is_anonymous} onChange={set('is_anonymous')} /> Give anonymously (receipt still issued privately)</label>
+                  <label className="flex items-start gap-3"><input type="checkbox" className="accent-[#C9A34E] mt-1" checked={form.consent} onChange={set('consent')} /> I consent to the processing of this donation and understand payment is verified securely through Pesapal.</label>
+                </div>
+                <button disabled={loading} className="btn-gold w-full justify-center mt-7 disabled:opacity-60"><Heart size={16} /> {loading ? 'Processing...' : 'Proceed to Secure Payment'}</button>
+                <p className="text-xs text-midnight/50 mt-4 flex items-center gap-2"><Shield size={13} /> Secure payment processing via Pesapal. Card/Mobile Money availability depends on Pesapal account configuration.</p>
+              </form>
+            </Reveal>
+          </div>
+          <div className="lg:col-span-5 space-y-6">
+            <Reveal delay={0.1}>
+              <div className="bg-midnight text-ivory p-8 rounded-sm">
+                <p className="section-kicker mb-3">Other Ways to Give</p>
+                <h3 className="font-display text-2xl mb-5">Mobile Money & Bank</h3>
+                <div className="space-y-4 text-sm text-ivory/75">
+                  <div><p className="text-gold font-semibold mb-1">Uganda Mobile Money</p><p>+256 787 427 243</p><p>+256 752 205 423</p><p className="mt-1 text-ivory/55">Account name: Catherine Tagoboleka</p></div>
+                  <div className="border-t border-white/10 pt-4"><p className="text-gold font-semibold mb-1">Bank Transfer Inquiries</p><p>altaratthegatesministries@gmail.com</p></div>
+                </div>
+              </div>
+            </Reveal>
+            <Reveal delay={0.15}>
+              <div className="bg-white border border-gold/10 p-8 rounded-sm shadow-card">
+                <h3 className="font-display text-2xl text-midnight mb-4">Your Giving Supports</h3>
+                <ul className="space-y-3 text-midnight/72 text-sm">
+                  {['Territorial prayer missions','Altar establishment at gates','Intercessory training and discipleship','National and international conferences','Youth and women prayer movements','Media and ministry outreach'].map(x=><li key={x} className="flex gap-3"><span className="w-1.5 h-1.5 bg-gold rounded-full mt-1.5" />{x}</li>)}
+                </ul>
+              </div>
+            </Reveal>
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}
+

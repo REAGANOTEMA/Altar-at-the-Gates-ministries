@@ -1,0 +1,84 @@
+import { Link } from 'react-router-dom';
+import { Facebook, Youtube, Instagram, Mail, Phone, MapPin, ArrowUpRight } from 'lucide-react';
+import logo from '@/assets/altar-logo.svg';
+import { useSite } from '@/contexts/SiteContext';
+
+export default function Footer() {
+  const { settings } = useSite();
+  const year = new Date().getFullYear();
+  return (
+    <footer className="bg-midnight text-ivory/85 relative overflow-hidden">
+      <div className="absolute inset-0 pattern-lines opacity-40 pointer-events-none" />
+      <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-gold/60 to-transparent" />
+      <div className="container-shell relative py-16">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-12 gap-10 xl:gap-8">
+          <div className="xl:col-span-4">
+            <div className="flex items-center gap-4 mb-5">
+              <img src={logo} alt="Altar at the Gates Ministries logo" className="h-16 w-16 object-contain" />
+              <div>
+                <div className="font-accent text-gold text-sm tracking-[0.2em] uppercase">Altar at the Gates</div>
+                <div className="font-display text-ivory text-xl">Ministries Uganda</div>
+              </div>
+            </div>
+            <p className="text-ivory/70 leading-relaxed mb-6 max-w-sm">Restoring godly altars and redeeming territorial gates across Uganda and the nations through prayer, intercession, and spiritual warfare.</p>
+            <div className="flex items-center gap-3">
+              {[{I:Facebook,u:settings.facebook_url||'#'},{I:Youtube,u:settings.youtube_url||'#'},{I:Instagram,u:settings.instagram_url||'#'}].map(({I,u},i)=>(
+                <a key={i} href={u} target="_blank" rel="noreferrer" className="w-10 h-10 border border-gold/30 text-gold flex items-center justify-center hover:bg-gold hover:text-midnight transition rounded-sm"><I size={17} /></a>
+              ))}
+            </div>
+          </div>
+
+          <div className="xl:col-span-2">
+            <h4 className="font-accent text-gold text-xs tracking-[0.25em] uppercase mb-5">Quick Links</h4>
+            <ul className="space-y-3 text-sm">
+              {[['About Us','/about'],['Founder','/about/founder'],['Leadership','/about/leadership'],['Events','/events'],['Daily Word','/daily-word'],['Contact','/contact']].map(([l,t])=>(
+                <li key={t}><Link to={t} className="hover:text-gold transition inline-flex items-center gap-1">{l}</Link></li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="xl:col-span-2">
+            <h4 className="font-accent text-gold text-xs tracking-[0.25em] uppercase mb-5">Ministry</h4>
+            <ul className="space-y-3 text-sm">
+              {[['National Gates','/gates/national'],['International Gates','/gates/international'],['Ministry Activities','/ministry/activities'],['Missions','/ministry/missions'],['Testimonies','/ministry/testimonies'],['Partner With Us','/partner'],['Giving','/give']].map(([l,t])=>(
+                <li key={t}><Link to={t} className="hover:text-gold transition">{l}</Link></li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="xl:col-span-4">
+            <h4 className="font-accent text-gold text-xs tracking-[0.25em] uppercase mb-5">Contact</h4>
+            <ul className="space-y-4 text-sm">
+              <li className="flex gap-3"><MapPin size={16} className="text-gold mt-0.5 flex-shrink-0" /><span>{settings.address}<br /><span className="text-ivory/55">Headquarters: {settings.headquarters}</span></span></li>
+              <li className="flex gap-3"><Phone size={16} className="text-gold mt-0.5 flex-shrink-0" /><span><a className="hover:text-gold block" href={`tel:${settings.phone_primary}`}>{settings.phone_primary}</a><a className="hover:text-gold block" href={`tel:${settings.phone_secondary}`}>{settings.phone_secondary}</a></span></li>
+              <li className="flex gap-3"><Mail size={16} className="text-gold mt-0.5 flex-shrink-0" /><a className="hover:text-gold break-all" href={`mailto:${settings.email}`}>{settings.email}</a></li>
+            </ul>
+            <div className="mt-6 p-4 border border-gold/15 bg-white/[0.02] rounded-sm">
+              <p className="font-display text-ivory/90 italic text-sm leading-relaxed">"In that day there will be an altar to the LORD in the midst of the land..."</p>
+              <p className="text-gold text-xs mt-2 font-accent tracking-wider"> -  Isaiah 19:19</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="border-t border-gold/10 relative">
+        <div className="container-shell py-6 flex flex-col lg:flex-row items-center justify-between gap-4 text-xs text-ivory/55">
+          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
+            <span>© {year} Altar at the Gates Ministries. All rights reserved.</span>
+            <Link to="/privacy" className="hover:text-gold">Privacy Policy</Link>
+            <Link to="/terms" className="hover:text-gold">Terms</Link>
+          </div>
+          <a href="https://reagansoftinnovation.com" target="_blank" rel="noreferrer" className="flex items-center gap-3 hover:text-gold transition group">
+            <img src="/reagansoft-logo.png" alt="Reagansoft Innovation Limited logo" className="h-8 w-auto object-contain bg-white/90 rounded-sm px-1.5 py-1" loading="lazy" />
+            <span>Designed &amp; Developed by <span className="text-ivory/80 group-hover:text-gold font-medium">Reagansoft Innovation Limited</span></span>
+            <ArrowUpRight size={13} />
+          </a>
+        </div>
+        <div className="container-shell pb-6 -mt-2 text-[11px] text-ivory/35 text-center lg:text-right">
+          Registered business name: ReaganSof Innovation. URSB Registration No. 80048847119307.
+        </div>
+      </div>
+    </footer>
+  );
+}
+

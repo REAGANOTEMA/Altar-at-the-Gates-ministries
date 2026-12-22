@@ -1,0 +1,106 @@
+<?php
+declare(strict_types=1);
+
+function load_env(string $path): void {
+    if (!file_exists($path)) return;
+    $lines = file($path, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+    foreach ($lines as $line) {
+        $line = trim($line);
+        if ($line === '' || str_starts_with($line, '#') || !str_contains($line, '=')) continue;
+        [$k, $v] = array_map('trim', explode('=', $line, 2));
+        $v = trim($v, "\"'");
+        if ($k !== '' && getenv($k) === false) {
+            putenv("$k=$v");
+            $_ENV[$k] = $v;
+            $_SERVER[$k] = $v;
+        }
+    }
+}
+
+function json_response($data, int $status = 200): void {
+    http_response_code($status);
+    header('Content-Type: application/json; charset=utf-8');
+    echo json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    exit;
+}
+
+function get_json_body(): array {
+    $raw = file_get_contents('php://input') ?: '';
+    $data = json_decode($raw, true);
+    return is_array($data) ? $data : [];
+}
+
+function request_method(): string {
+    return strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
+}
+
+function request_path(): string {
+    $uri = $_SERVER['REQUEST_URI'] ?? '/';
+    $path = parse_url($uri, PHP_URL_PATH) ?: '/';
+    // normalize when served under /.../backend/api/index.php/route
+    $script = $_SERVER['SCRIPT_NAME'] ?? '';
+    if ($script && str_starts_with($path, $script)) {
+        $path = substr($path, strlen($script)) ?: '/';
+    }
+    // also handle /backend/api prefix
+    $prefix = '/Altar at the Gates ministries/backend/api';
+    if (str_starts_with($path, $prefix)) $path = substr($path, strlen($prefix)) ?: '/';
+    $prefix2 = '/backend/api';
+    if (str_starts_with($path, $prefix2)) $path = substr($path, strlen($prefix2)) ?: '/';
+    return '/' . trim($path, '/');
+}
+
+function bearer_token(): ?string {
+    $h = $_SERVER['HTTP_AUTHORIZATION'] ?? $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? '';
+    if (preg_match('/Bearer\s+(.*)$/i', $h, $m)) return trim($m[1]);
+    return null;
+}
+
+function base64url_encode(string $data): string { return rtrim(strtr(base64_encode($data), '+/', '-_'), '='); }
+function base64url_decode(string $data): string { return base64_decode(strtr($data, '-_', '+/')); }
+
+function jwt_encode(array $payload, string $secret): string {
+    $header = base64url_encode(json_encode(['alg' => 'HS256', 'typ' => 'JWT']));
+    $payload['iat'] = $payload['iat'] ?? time();
+    $payload['exp'] = $payload['exp'] ?? (time() + 60 * 60 * 24 * 7);
+    $body = base64url_encode(json_encode($payload));
+    $sig = base64url_encode(hash_hmac('sha256', "$header.$body", $secret, true));
+    return "$header.$body.$sig";
+}
+
+function jwt_decode(string $token, string $secret): ?array {
+    $parts = explode('.', $token);
+    if (count($parts) !== 3) return null;
+    [$h, $b, $s] = $parts;
+    $expected = base64url_encode(hash_hmac('sha256', "$h.$b", $secret, true));
+    if (!hash_equals($expected, $s)) return null;
+    $payload = json_decode(base64url_decode($b), true);
+    if (!is_array($payload)) return null;
+    if (isset($payload['exp']) && time() > (int)$payload['exp']) return null;
+    return $payload;
+}
+
+function require_fields(array $data, array $fields): void {
+    $missing = [];
+    foreach ($fields as $f) if (!isset($data[$f]) || trim((string)$data[$f]) === '') $missing[] = $f;
+    if ($missing) json_response(['message' => 'Missing required fields', 'errors' => array_fill_keys($missing, ['Required'])], 422);
+}
+
+function sanitize_string($v): string { return trim((string)($v ?? '')); }
+
+function now_sql(): string { return date('Y-m-d H:i:s'); }
+
+function audit_log(PDO $pdo, ?int $userId, string $action, string $entity, $entityId = null, array $meta = []): void {
+    try {
+        $stmt = $pdo->prepare("INSERT INTO audit_logs (user_id, action, entity, entity_id, meta_json, ip_address, created_at) VALUES (?,?,?,?,?,?,?)");
+        $stmt->execute([$userId, $action, $entity, $entityId ? (string)$entityId : null, json_encode($meta), $_SERVER['REMOTE_ADDR'] ?? null, now_sql()]);
+    } catch (Throwable $e) { /* never break main flow */ }
+}
+
+function ensure_upload_dir(string $dir): void { if (!is_dir($dir)) mkdir($dir, 0775, true); }
+
+function slugify(string $s): string {
+    $s = strtolower(trim($s));
+    $s = preg_replace('/[^a-z0-9]+/', '-', $s);
+    return trim((string)$s, '-');
+}

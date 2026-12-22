@@ -1,0 +1,48 @@
+﻿import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { useAuth } from '@/contexts/AuthContext';
+import logo from '@/assets/altar-logo.svg';
+
+export default function LoginPage() {
+  const { login } = useAuth();
+  const nav = useNavigate();
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault(); setError(''); setLoading(true);
+    try {
+      const user = await login(email, password);
+      nav(user.roles.includes('member') && user.roles.length === 1 ? '/portal' : '/admin');
+    } catch (err: any) { setError(err.message || 'Login failed.'); }
+    finally { setLoading(false); }
+  };
+
+  return (
+    <div className="min-h-[80vh] bg-ivory flex items-center py-16">
+      <div className="container-shell">
+        <div className="max-w-md mx-auto bg-white border border-gold/10 shadow-premium p-8 sm:p-10 rounded-sm">
+          <div className="text-center mb-8">
+            <img src={logo} alt="Altar at the Gates Ministries" className="h-16 w-16 mx-auto mb-4" />
+            <p className="section-kicker mb-2">Welcome Back</p>
+            <h1 className="font-display text-3xl text-midnight">Sign In</h1>
+          </div>
+          {error && <div className="mb-4 p-3 bg-red-50 border border-red-200 text-red-700 text-sm rounded-sm">{error}</div>}
+          <form onSubmit={submit} className="space-y-4">
+            <div><label className="label-premium">Email Address</label><input className="input-premium" type="email" value={email} onChange={e=>setEmail(e.target.value)} required /></div>
+            <div><label className="label-premium">Password</label><input className="input-premium" type="password" value={password} onChange={e=>setPassword(e.target.value)} required /></div>
+            <div className="flex items-center justify-between text-sm">
+              <label className="flex items-center gap-2 text-midnight/70"><input type="checkbox" className="accent-[#C9A34E]" /> Remember me</label>
+              <Link to="/forgot-password" className="text-gold-dark hover:underline">Forgot password?</Link>
+            </div>
+            <button disabled={loading} className="btn-gold w-full justify-center disabled:opacity-60">{loading ? 'Signing in...' : 'Sign In'}</button>
+          </form>
+          <p className="mt-6 text-center text-sm text-midnight/65">No account yet? <Link to="/register" className="text-gold-dark font-semibold hover:underline">Create one</Link></p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
