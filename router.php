@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 // Router for PHP built-in server: php -S localhost:8080 router.php
 $uri = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
 if (preg_match('#^/api(/.*)?$#', $uri)) {

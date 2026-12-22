@@ -34,6 +34,8 @@ if (request_method() === 'OPTIONS') {
 
 $path = request_path();
 $method = request_method();
+$GLOBALS['method'] = $method;
+$GLOBALS['path'] = $path;
 
 try {
     $pdo = db();
@@ -44,8 +46,12 @@ try {
 
 function route(string $method, string $pattern, string $path): ?array {
     $regex = '#^' . preg_replace('#\{([a-zA-Z_]+)\}#', '(?P<$1>[^/]+)', $pattern) . '$#';
-    if ($method !== $GLOBALS['method']) return null;
-    if (preg_match($regex, $path, $m)) return array_filter($m, 'is_string', ARRAY_FILTER_USE_KEY);
+    if ($method !== ($GLOBALS['method'] ?? '')) return null;
+    if (preg_match($regex, $path, $m)) {
+        $params = [];
+        foreach ($m as $k => $v) { if (is_string($k)) $params[$k] = $v; }
+        return $params ?: ['_match' => true];
+    }
     return null;
 }
 

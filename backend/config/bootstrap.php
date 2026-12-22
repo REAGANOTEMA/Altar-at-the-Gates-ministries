@@ -37,22 +37,27 @@ function request_method(): string {
 function request_path(): string {
     $uri = $_SERVER['REQUEST_URI'] ?? '/';
     $path = parse_url($uri, PHP_URL_PATH) ?: '/';
-    // normalize when served under /.../backend/api/index.php/route
     $script = $_SERVER['SCRIPT_NAME'] ?? '';
-    if ($script && str_starts_with($path, $script)) {
+    if ($script && $script !== '/' && str_starts_with($path, $script)) {
         $path = substr($path, strlen($script)) ?: '/';
     }
-    // also handle /backend/api prefix
-    $prefix = '/Altar at the Gates ministries/backend/api';
-    if (str_starts_with($path, $prefix)) $path = substr($path, strlen($prefix)) ?: '/';
-    $prefix2 = '/backend/api';
-    if (str_starts_with($path, $prefix2)) $path = substr($path, strlen($prefix2)) ?: '/';
-    return '/' . trim($path, '/');
+    if (str_starts_with($path, '/api.php')) $path = substr($path, strlen('/api.php')) ?: '/';
+    if ($path === '/api') $path = '/';
+    if (str_starts_with($path, '/api/')) $path = substr($path, 4) ?: '/';
+    foreach (['/backend/api/index.php', '/backend/api'] as $prefix) {
+        if ($path === $prefix) { $path = '/'; break; }
+        if (str_starts_with($path, $prefix . '/')) { $path = substr($path, strlen($prefix)); break; }
+    }
+    $path = '/' . trim($path, '/');
+    return $path === '' ? '/' : $path;
 }
 
 function bearer_token(): ?string {
     $h = $_SERVER['HTTP_AUTHORIZATION'] ?? $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? '';
     if (preg_match('/Bearer\s+(.*)$/i', $h, $m)) return trim($m[1]);
+    $headers = function_exists('getallheaders') ? getallheaders() : [];
+    $ah = $headers['Authorization'] ?? $headers['authorization'] ?? '';
+    if (preg_match('/Bearer\s+(.*)$/i', $ah, $m)) return trim($m[1]);
     return null;
 }
 
