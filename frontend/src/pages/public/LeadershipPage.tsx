@@ -3,41 +3,44 @@ import { Reveal, SectionHeading } from '@/components/common/Reveal';
 import MediaPlaceholder from '@/components/common/MediaPlaceholder';
 import TiltCard from '@/components/common/TiltCard';
 
+const img = (name: string) => `${import.meta.env.BASE_URL}imgs/${name}`;
+
 const leaders = [
-  { name: 'Evangelist Catherine Miriam Atiang', title: 'Founder & Vision Bearer', bio: 'Called by God to restore godly altars and deal with territorial gates.' },
-  { name: 'Pr. Mulungi Joseph', title: 'Signatory / Executive Leadership', bio: 'Executive leadership member supporting the ministry mandate and governance.' },
+  { name: 'Evangelist Catherine Miriam Atiang', title: 'Founder & Vision Bearer', bio: 'Called by God to restore godly altars and deal with territorial gates.', image: img('vision-bearer-teaching-intercessors-also-use-this-image-because-it-is-the-best-of-her.jpeg') },
+  { name: 'Pr. Mulungi Joseph', title: 'Chairman / Executive Leadership', bio: 'Executive leadership member supporting the ministry mandate and governance.', image: img('chairman-pr-mulungi.jpeg') },
+  { name: 'Pr. Andrew Wakabi', title: 'Chairman of Committee / Executive Member', bio: 'Ministry operations and coordination.', image: img('chairman-of-committee-pr-andrew-wakabi.jpeg') },
+  { name: 'Pr. Mafalda Ongom', title: 'Director of Finance', bio: 'Overseeing ministry finance stewardship and accountability.', image: img('director-finance-pr-mafalda-ongom.jpeg') },
   { name: 'Pr. George Wabeyere', title: 'Executive Member', bio: 'Supporting the vision and mission of the ministry.' },
-  { name: 'Pr. Andrew Wakabi', title: 'Executive Member', bio: 'Ministry operations and coordination.' },
   { name: 'Br. Francis Obong', title: 'Executive Member', bio: 'Administrative and support services.' },
 ];
 
 const board = [
-  { name: 'Board Chairperson (Name to be updated)', title: 'Board of Directors', bio: 'Provides spiritual oversight, accountability, and strategic direction for the ministry mandate.' },
-  { name: 'Board Vice Chairperson (Name to be updated)', title: 'Board of Directors', bio: 'Supports governance, policy guidance, and ministry integrity.' },
-  { name: 'Board Secretary (Name to be updated)', title: 'Board of Directors', bio: 'Oversees records, governance documentation, and board coordination.' },
+  { name: 'Board of Directors', title: 'Spiritual Oversight', bio: 'Provides spiritual oversight, accountability, and strategic direction for the ministry mandate.', image: img('all-members-and-directors-group-images.jpeg') },
+  { name: 'Prayer Watchers Team', title: 'Altar Watchers', bio: 'Standing in intercession and watchfulness at the altar.', image: img('watchers-altar-prayer-team-members.jpeg') },
+  { name: 'Ministry Members & Directors', title: 'Serving Together', bio: 'United in service, prayer, and the mandate of altar restoration.', image: img('altar-members-prayer-watchers.jpeg') },
 ];
 
 const committees = [
-  { name: 'Prayer & Intercession Committee', title: 'Committee', bio: 'Coordinates prayer movements, altar assignments, and intercessory teams.' },
-  { name: 'Missions & Outreach Committee', title: 'Committee', bio: 'Plans territorial missions, evangelism outreaches, and gate assignments.' },
-  { name: 'Worship & Events Committee', title: 'Committee', bio: 'Supports conferences, gatherings, and ministry event coordination.' },
-  { name: 'Media & Communications Committee', title: 'Committee', bio: 'Manages communications, media, testimonies, and public ministry updates.' },
+  { name: 'Prayer & Intercession Committee', title: 'Committee', bio: 'Coordinates prayer movements, altar assignments, and intercessory teams.', image: img('prayer-room.jpeg') },
+  { name: 'Missions & Outreach Committee', title: 'Committee', bio: 'Plans territorial missions, evangelism outreaches, and gate assignments.', image: img('two-members-holding-banner-arise-uganda-arise-africa-this-is-the-time.jpeg') },
+  { name: 'Worship & Events Committee', title: 'Committee', bio: 'Supports conferences, gatherings, and ministry event coordination.', image: img('all-members-and-directors-group-images.jpeg') },
+  { name: 'Media & Communications Committee', title: 'Committee', bio: 'Manages communications, media, testimonies, and public ministry updates.', image: img('vision-bearer-preaching-to-prayer-wariors.jpeg') },
 ];
 
 const members = [
-  { name: 'Ministry Member (Photo to be uploaded)', title: 'Member', bio: 'Serving in prayer, missions, and ministry support.' },
-  { name: 'Ministry Member (Photo to be uploaded)', title: 'Member', bio: 'Standing in intercession and community outreach.' },
-  { name: 'Ministry Member (Photo to be uploaded)', title: 'Member', bio: 'Supporting worship, events, and altar assignments.' },
-  { name: 'Ministry Member (Photo to be uploaded)', title: 'Member', bio: 'Committed to the mandate and ministry growth.' },
+  { name: 'Altar Prayer Watchers', title: 'Members', bio: 'Serving in prayer, missions, and ministry support.', image: img('altar-members-prayer-watchers.jpeg') },
+  { name: 'Intercession Team', title: 'Members', bio: 'Standing in intercession and community outreach.', image: img('watchers-altar-prayer-team-members.jpeg') },
+  { name: 'Ministry Family', title: 'Members', bio: 'Supporting worship, events, and altar assignments.', image: img('all-members-and-directors-group-images.jpeg') },
+  { name: 'Arise Uganda, Arise Africa', title: 'Members', bio: 'Committed to the mandate and ministry growth.', image: img('two-members-holding-banner-arise-uganda-arise-africa-this-is-the-time.jpeg') },
 ];
 
-function PersonCard({ name, title, bio, delay = 0, aspect = 'aspect-[4/5]' }: { name: string; title: string; bio: string; delay?: number; aspect?: string }) {
+function PersonCard({ name, title, bio, delay = 0, aspect = 'aspect-[4/5]', image }: { name: string; title: string; bio: string; delay?: number; aspect?: string; image?: string }) {
   return (
     <Reveal delay={delay}>
       <TiltCard className="h-full">
         <div className="card-premium overflow-hidden h-full bg-white/95 backdrop-blur">
           <div className="relative">
-            <MediaPlaceholder label={`${name}  -  official portrait (upload from dashboard)`} aspect={aspect} />
+            <MediaPlaceholder src={image} label={`${name}  -  official portrait`} aspect={aspect} />
             <div className="absolute inset-0 bg-gradient-to-t from-midnight/60 via-transparent to-transparent pointer-events-none" />
             <div className="absolute bottom-3 left-3 right-3">
               <span className="inline-block px-3 py-1 bg-midnight/55 border border-gold/25 text-gold text-[10px] font-accent tracking-[0.2em] uppercase backdrop-blur-sm">{title}</span>
@@ -81,7 +84,7 @@ export default function LeadershipPage() {
               <Reveal key={c.name} delay={i*0.05}>
                 <TiltCard className="h-full">
                   <div className="card-premium p-7 h-full">
-                    <MediaPlaceholder label={`${c.name} cover / members photo`} aspect="aspect-[4/3]" className="mb-5 rounded-sm" />
+                    <MediaPlaceholder src={c.image} label={`${c.name} cover / members photo`} aspect="aspect-[4/3]" className="mb-5 rounded-sm" />
                     <p className="text-gold-dark font-accent text-[11px] tracking-[0.2em] uppercase mb-2">{c.title}</p>
                     <h3 className="font-display text-xl text-midnight mb-2">{c.name}</h3>
                     <p className="text-midnight/68 text-sm leading-relaxed">{c.bio}</p>
@@ -101,7 +104,7 @@ export default function LeadershipPage() {
               <Reveal key={m.name + i} delay={i*0.05}>
                 <TiltCard className="h-full">
                   <div className="h-full border border-gold/15 bg-white/[0.03] overflow-hidden rounded-sm">
-                    <MediaPlaceholder label={`${m.name}  -  official portrait`} aspect="aspect-[4/5]" />
+                    <MediaPlaceholder src={m.image} label={`${m.name}  -  official portrait`} aspect="aspect-[4/5]" />
                     <div className="p-5">
                       <p className="text-gold font-accent text-[10px] tracking-[0.2em] uppercase mb-2">{m.title}</p>
                       <h3 className="font-display text-xl text-ivory mb-2">{m.name}</h3>

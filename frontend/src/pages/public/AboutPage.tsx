@@ -3,6 +3,8 @@ import { Reveal, SectionHeading } from '@/components/common/Reveal';
 import MediaPlaceholder from '@/components/common/MediaPlaceholder';
 import { BookOpen, Heart, Shield, Flame, Users, Scale, HandHeart, Mountain } from 'lucide-react';
 
+const img = (name: string) => `${import.meta.env.BASE_URL}imgs/${name}`;
+
 const values = [
   { icon: BookOpen, title: 'Belief in Scripture', text: 'We stand on the authority of the Word of God as our foundation for faith, prayer, and ministry.' },
   { icon: Flame, title: 'Holiness', text: 'We pursue a life consecrated to God, honoring Him in character, worship, and service.' },
@@ -30,7 +32,7 @@ export default function AboutPage() {
       <section className="py-20 sm:py-28 bg-pearl">
         <div className="container-shell grid lg:grid-cols-2 gap-12 items-center">
           <Reveal>
-            <MediaPlaceholder label="Ministry prayer gathering  -  official photo to be uploaded" aspect="aspect-[4/5]" className="rounded-sm" />
+            <MediaPlaceholder src={img('altar-members-prayer-watchers.jpeg')} label="Altar at the Gates prayer watchers" aspect="aspect-[4/5]" className="rounded-sm" />
           </Reveal>
           <Reveal delay={0.1}>
             <p className="section-kicker mb-4">Who We Are</p>

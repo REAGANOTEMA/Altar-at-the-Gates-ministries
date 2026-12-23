@@ -5,6 +5,8 @@ import { Reveal, SectionHeading } from '@/components/common/Reveal';
 import MediaPlaceholder from '@/components/common/MediaPlaceholder';
 import CountUp from '@/components/common/CountUp';
 
+const img = (name: string) => `${import.meta.env.BASE_URL}imgs/${name}`;
+
 const mandates = [
   { icon: MapPin, title: 'Deal with Gates', text: 'National and international spiritual gates.' },
   { icon: Flame, title: 'Destroy Evil Altars', text: 'Dismantle spiritual strongholds.' },
@@ -48,7 +50,7 @@ export default function HomePage() {
             <Reveal>
               <div className="relative">
                 <div className="arch-frame inline-block w-full">
-                  <MediaPlaceholder label="Ministry gathering at the Source of the Nile  -  official photo to be uploaded" aspect="aspect-[4/5]" className="rounded-t-[999px] rounded-b-sm" />
+                  <MediaPlaceholder src={img('all-members-and-directors-group-images.jpeg')} label="Altar at the Gates Ministries members and directors" aspect="aspect-[4/5]" className="rounded-t-[999px] rounded-b-sm" />
                 </div>
                 <div className="absolute -bottom-6 -right-2 sm:-right-6 bg-midnight text-ivory p-6 shadow-premium max-w-[260px] hidden sm:block">
                   <p className="font-accent text-gold text-xs tracking-[0.25em] uppercase mb-2">Since 2016</p>

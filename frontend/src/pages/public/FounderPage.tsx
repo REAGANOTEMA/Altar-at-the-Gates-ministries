@@ -2,6 +2,8 @@ import PageHero from '@/components/common/PageHero';
 import { Reveal } from '@/components/common/Reveal';
 import MediaPlaceholder from '@/components/common/MediaPlaceholder';
 
+const img = (name: string) => `${import.meta.env.BASE_URL}imgs/${name}`;
+
 export default function FounderPage() {
   return (
     <>
@@ -10,12 +12,16 @@ export default function FounderPage() {
         <div className="container-shell grid lg:grid-cols-12 gap-12 items-start">
           <Reveal className="lg:col-span-5">
             <div className="arch-frame">
-              <MediaPlaceholder label="Official portrait of Evangelist Catherine Miriam Atiang Tagoboleka" aspect="aspect-[3/4]" className="rounded-t-[999px] rounded-b-sm" />
+              <MediaPlaceholder src={img('vision-bearer-teaching-intercessors-also-use-this-image-because-it-is-the-best-of-her.jpeg')} label="Evangelist Catherine Miriam Atiang Tagoboleka teaching intercessors" aspect="aspect-[3/4]" className="rounded-t-[999px] rounded-b-sm" />
             </div>
             <div className="mt-6 bg-midnight text-ivory p-6 rounded-sm">
               <p className="font-accent text-gold text-xs tracking-[0.25em] uppercase mb-2">Founder & Vision Bearer</p>
               <p className="font-display text-2xl">Evangelist Catherine Miriam Atiang Tagoboleka</p>
-              <p className="text-ivory/60 mt-2 text-sm">Born 1970, Tororo District • Saved 1991, Kenya • Based in Jinja, Uganda</p>
+              <p className="text-ivory/60 mt-2 text-sm">Born 1970, Tororo District  -  Saved 1991, Kenya  -  Based in Jinja, Uganda</p>
+            </div>
+            <div className="grid grid-cols-2 gap-4 mt-4">
+              <MediaPlaceholder src={img('vision-bearer-apostle-catherine.jpeg')} label="Apostle Catherine portrait" aspect="aspect-[4/5]" className="rounded-sm" />
+              <MediaPlaceholder src={img('vision-bearer-preaching-to-prayer-wariors.jpeg')} label="Preaching to prayer warriors" aspect="aspect-[4/5]" className="rounded-sm" />
             </div>
           </Reveal>
           <Reveal delay={0.1} className="lg:col-span-7">
@@ -68,6 +74,9 @@ export default function FounderPage() {
               <p className="font-display text-2xl sm:text-3xl italic leading-relaxed text-ivory/95">"I count it all joy to serve the Lord at the gates and altars of nations."</p>
               <footer className="mt-4 text-gold font-accent tracking-wider text-sm"> -  Evangelist Catherine Tagoboleka</footer>
             </blockquote>
+            <div className="mt-8">
+              <MediaPlaceholder src={img('vision-bearer-teaching.jpeg')} label="Evangelist Catherine teaching" aspect="aspect-[16/9]" className="rounded-sm" />
+            </div>
           </Reveal>
         </div>
       </section>
