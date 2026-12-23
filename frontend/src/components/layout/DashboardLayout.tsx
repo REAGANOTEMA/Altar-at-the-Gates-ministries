@@ -2,7 +2,8 @@
 import { NavLink, Outlet, Link } from 'react-router-dom';
 import { LayoutDashboard, FileText, Calendar, BookOpen, Heart, MessageSquare, Users, Settings, Menu, X, LogOut, Globe, Image, Bell } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
-import logo from '@/assets/altar-logo.svg';
+
+const logo = `${import.meta.env.BASE_URL}imgs/altar-logo.svg`;
 
 const adminNav = [
   { to: '/admin', label: 'Overview', icon: LayoutDashboard, end: true },

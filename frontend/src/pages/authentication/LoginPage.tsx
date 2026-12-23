@@ -1,7 +1,8 @@
 ﻿import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
-import logo from '@/assets/altar-logo.svg';
+
+const logo = `${import.meta.env.BASE_URL}imgs/altar-logo.svg`;
 
 export default function LoginPage() {
   const { login } = useAuth();

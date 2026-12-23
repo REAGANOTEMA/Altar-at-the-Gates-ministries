@@ -3,7 +3,8 @@ import { Link, NavLink, useLocation } from 'react-router-dom';
 import { Menu, X, ChevronDown, Phone, Mail, Search, Heart, User, Bell } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useSite } from '@/contexts/SiteContext';
-import logo from '@/assets/altar-logo.svg';
+
+const logo = `${import.meta.env.BASE_URL}imgs/altar-logo.svg`;
 
 const nav = [
   { label: 'Home', to: '/' },

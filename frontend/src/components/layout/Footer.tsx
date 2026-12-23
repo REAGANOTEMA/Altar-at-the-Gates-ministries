@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom';
 import { Facebook, Youtube, Instagram, Mail, Phone, MapPin, ArrowUpRight } from 'lucide-react';
-import logo from '@/assets/altar-logo.svg';
 import { useSite } from '@/contexts/SiteContext';
+
+const logo = `${import.meta.env.BASE_URL}imgs/altar-logo.svg`;
 
 export default function Footer() {
   const { settings } = useSite();
@@ -69,7 +70,7 @@ export default function Footer() {
             <Link to="/terms" className="hover:text-gold">Terms</Link>
           </div>
           <a href="https://reagansoftinnovation.com" target="_blank" rel="noreferrer" className="flex items-center gap-3 hover:text-gold transition group">
-            <img src="/reagansoft-logo.png" alt="Reagansoft Innovation Limited logo" className="h-8 w-auto object-contain bg-white/90 rounded-sm px-1.5 py-1" loading="lazy" />
+            <img src={`${import.meta.env.BASE_URL}imgs/reagansoft-logo.png`} alt="Reagansoft Innovation Limited logo" className="h-8 w-auto object-contain bg-white/90 rounded-sm px-1.5 py-1" loading="lazy" />
             <span>Designed &amp; Developed by <span className="text-ivory/80 group-hover:text-gold font-medium">Reagansoft Innovation Limited</span></span>
             <ArrowUpRight size={13} />
           </a>
