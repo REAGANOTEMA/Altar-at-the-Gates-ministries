@@ -64,6 +64,9 @@ try {
     if (route('POST', '/auth/logout', $path)) AuthController::logout($systemPdo);
     if (route('GET', '/auth/me', $path)) AuthController::me($systemPdo);
     if (route('POST', '/auth/forgot-password', $path)) AuthController::forgotPassword($systemPdo);
+    if (route('POST', '/auth/profile', $path)) AuthController::updateProfile($systemPdo);
+    if (route('POST', '/auth/change-password', $path)) AuthController::changePassword($systemPdo);
+    if (route('POST', '/auth/avatar', $path)) AuthController::uploadAvatar($systemPdo);
 
     // Public content (website)
     if (route('GET', '/settings/public', $path)) json_response(['settings' => $websitePdo ? public_settings($websitePdo) : (require __DIR__ . '/../config/config.php')]);
@@ -96,6 +99,15 @@ try {
 
     // Chatbot (website knowledge + system conversation log)
     if (route('POST', '/chatbot/message', $path)) ContentController::chatbot($systemPdo, $websitePdo);
+
+    // Engagement (daily word + events)
+    if ($params = route('GET', '/daily-words/{id}/comments', $path)) ContentController::dailyWordComments($websitePdo, (int)$params['id']);
+    if ($params = route('POST', '/daily-words/{id}/comments', $path)) ContentController::addDailyWordComment($websitePdo, $systemPdo, (int)$params['id']);
+    if ($params = route('GET', '/daily-words/{id}/reactions', $path)) ContentController::dailyWordReactions($websitePdo, (int)$params['id']);
+    if ($params = route('POST', '/daily-words/{id}/react', $path)) ContentController::reactDailyWord($websitePdo, $systemPdo, (int)$params['id']);
+    if ($params = route('POST', '/daily-words/{id}/read', $path)) ContentController::markDailyWordRead($websitePdo, $systemPdo, (int)$params['id']);
+    if ($params = route('GET', '/events/{id}/comments', $path)) ContentController::eventComments($websitePdo, (int)$params['id']);
+    if ($params = route('POST', '/events/{id}/comments', $path)) ContentController::addEventComment($websitePdo, $systemPdo, (int)$params['id']);
 
     // Admin (mixed)
     if (route('GET', '/admin/overview', $path)) ContentController::adminOverview($systemPdo, $websitePdo);

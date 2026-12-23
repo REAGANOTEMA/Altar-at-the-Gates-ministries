@@ -44,7 +44,7 @@ export default function PartnerPage() {
           <Reveal delay={0.1}>
             <div className="bg-white/[0.03] border border-gold/20 p-8 rounded-sm">
               <h3 className="font-display text-2xl mb-4">Become a Partner</h3>
-              <p className="text-ivory/70 leading-relaxed mb-6">Give once, partner monthly, or support a specific mission. Every seed helps advance the mandate.</p>
+              <p className="text-ivory/70 leading-relaxed mb-6">Give once, partner monthly, give your tithe/offering, or support a specific mission. Every seed is received with prayer and stewardship.</p>
               <div className="flex flex-col sm:flex-row gap-4">
                 <Link to="/give" className="btn-gold justify-center">Give Now</Link>
                 <Link to="/contact" className="btn-outline-light justify-center">Talk to Us</Link>
@@ -53,6 +53,7 @@ export default function PartnerPage() {
                 <p><span className="text-ivory">Mobile Money:</span> +256 787 427 243 / +256 752 205 423</p>
                 <p><span className="text-ivory">Account name:</span> Catherine Tagoboleka</p>
                 <p><span className="text-ivory">Email:</span> altaratthegatesministries@gmail.com</p>
+                <p className="text-gold/90 pt-2">We pray over every tithe, offering, and partnership seed.</p>
               </div>
             </div>
           </Reveal>

@@ -46,7 +46,7 @@ export default function MemberDashboard() {
     { to:'/give', icon:Heart, label:'My Giving', desc:'Give securely and track your partnership.' },
     { to:'/contact', icon:MessageSquare, label:'Prayer Requests', desc:'Send a prayer request to the ministry team.' },
     { to:'/portal', icon:Bell, label:'Notifications', desc:'Your ministry updates and announcements.' },
-    { to:'/portal', icon:User, label:'My Profile', desc:'Manage your account details.' },
+    { to:'/portal/profile', icon:User, label:'My Profile', desc:'Manage your account, photo and password.' },
   ];
 
   return (

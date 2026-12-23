@@ -1,10 +1,15 @@
-﻿-- Altar at the Gates Ministries Uganda
+-- Altar at the Gates Ministries Uganda
 -- WEBSITE DATABASE (public content/media)
 -- Database: altaratthegate_website
 -- Run in phpMyAdmin or: mysql -u USER -p altaratthegate_website < database/website/001_create_website_schema.sql
 
 SET NAMES utf8mb4;
 SET time_zone = '+00:00';
+
+-- IMPORTANT: Select the target database in phpMyAdmin before import, OR edit the USE line below to your real DB name (cPanel names are usually prefixed).
+-- Select the correct database before running this file.
+-- For cPanel, replace with your prefixed DB name, e.g.: USE cpuser_altaratthegate_website;
+USE altaratthegate_website;
 
 CREATE TABLE IF NOT EXISTS ministry_settings (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -226,3 +231,5 @@ CREATE TABLE IF NOT EXISTS newsletter_subscribers (
   created_at DATETIME NULL,
   updated_at DATETIME NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+

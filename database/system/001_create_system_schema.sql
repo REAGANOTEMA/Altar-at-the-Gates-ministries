@@ -1,10 +1,15 @@
-﻿-- Altar at the Gates Ministries Uganda
+-- Altar at the Gates Ministries Uganda
 -- SYSTEM DATABASE (auth, communications, notifications, admin, AI)
 -- Database: altaratthegate_system
 -- Run after creating DB: mysql -u USER -p altaratthegate_system < database/system/001_create_system_schema.sql
 
 SET NAMES utf8mb4;
 SET time_zone = '+00:00';
+
+-- IMPORTANT: Select the target database in phpMyAdmin before import, OR edit the USE line below to your real DB name (cPanel names are usually prefixed).
+-- Select the correct database before running this file.
+-- For cPanel, replace with your prefixed DB name, e.g.: USE cpuser_altaratthegate_system;
+USE altaratthegate_system;
 
 CREATE TABLE IF NOT EXISTS users (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -265,3 +270,5 @@ CREATE TABLE IF NOT EXISTS ai_messages (
   INDEX idx_ai_msg_conv (conversation_id, created_at),
   CONSTRAINT fk_ai_msg_conv FOREIGN KEY (conversation_id) REFERENCES ai_conversations(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+

@@ -28,6 +28,7 @@ import RegisterPage from '@/pages/authentication/RegisterPage';
 import ForgotPasswordPage from '@/pages/authentication/ForgotPasswordPage';
 import { useAuth } from '@/contexts/AuthContext';
 import MemberDashboard from '@/pages/member/MemberDashboard';
+import MemberProfilePage from '@/pages/member/MemberProfilePage';
 import AdminDashboard from '@/pages/admin/AdminDashboard';
 import AdminContentPage from '@/pages/admin/AdminContentPage';
 import AdminEventsPage from '@/pages/admin/AdminEventsPage';
@@ -80,6 +81,7 @@ export default function App() {
 
       <Route path="/portal" element={<Protected><DashboardLayout scope="member" /></Protected>}>
         <Route index element={<MemberDashboard />} />
+        <Route path="profile" element={<MemberProfilePage />} />
       </Route>
 
       <Route path="/admin" element={<Protected roles={['super_admin','founder','executive_director','board_member','ministry_admin','national_gate_coordinator','international_gate_coordinator','events_manager','missions_manager','daily_word_editor','communications_officer','prayer_coordinator','finance_officer','accountant','media_manager','content_editor']}><DashboardLayout scope="admin" /></Protected>}>

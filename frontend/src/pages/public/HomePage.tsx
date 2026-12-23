@@ -26,8 +26,8 @@ const gates = [
 ];
 
 const missions = [
-  { title: 'Mt. Elgon Mission', place: 'Wagagai Peak', slug: 'mt-elgon-mission', image: img('rwenzori-high-mountain.jpg') },
-  { title: 'Migingo Island', place: 'Lake Victoria', slug: 'migingo-island', image: img('Source-of-the-Nile-in-Uganda.jpg') },
+  { title: 'Mt. Elgon Mission', place: 'Wagagai Peak', slug: 'mt-elgon-mission', image: img('Mountain-Elgon.jpg') },
+  { title: 'Migingo Island / Lake Victoria', place: 'Lake Victoria', slug: 'migingo-island', image: img('Source-of-the-Nile-in-Uganda.jpg') },
   { title: 'Kaiso-Hoima Oil Region', place: 'Western Uganda', slug: 'kaiso-hoima-oil-region', image: img('west-nile-gate-pakwach.jpg') },
   { title: 'Agoro Hills', place: 'Lamwo District', slug: 'agoro-rock-hills-lamwo', image: img('agoro-mountain.jpg') },
   { title: 'Mt. Rwenzori', place: 'Mountains of the Moon', slug: 'mt-rwenzori', image: img('rwenzori-high-mountain.jpg') },
@@ -35,9 +35,9 @@ const missions = [
 ];
 
 const movements = [
-  { title: 'Wailing Faithful Women Army', text: 'Women intercessors standing in the gap for families, churches, and nations through fervent prayer.', image: img('altar-members-prayer-watchers.jpeg') },
+  { title: 'Wailing Faithful Women Army', text: 'Women intercessors standing in the gap for families, churches, and nations through fervent prayer.', image: img('woman-intercessors.jpeg') },
   { title: "Youth DSM-A on Eagle's Wings", text: 'Raising a generation of young intercessors to soar in prayer, purpose, and spiritual authority.', image: img('two-members-holding-banner-arise-uganda-arise-africa-this-is-the-time.jpeg') },
-  { title: "Men's Intercessory Teams", text: 'Men called to stand at the gates as priests, protectors, and prayer warriors.', image: img('watchers-altar-prayer-team-members.jpeg') },
+  { title: "Men's Intercessory Teams", text: 'Men called to stand at the gates as priests, protectors, and prayer warriors.', image: img('men-intercessors.jpeg') },
   { title: 'Regional Prayer Networks', text: 'Connected prayer communities carrying the altar mandate across regions and nations.', image: img('prayer-room.jpeg') },
 ];
 
@@ -359,3 +359,5 @@ export default function HomePage() {
     </>
   );
 }
+
+

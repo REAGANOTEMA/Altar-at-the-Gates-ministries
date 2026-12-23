@@ -4,6 +4,7 @@ import Navbar from './Navbar';
 import Footer from './Footer';
 import MobileAppBar from './MobileAppBar';
 import ChatbotWidget from '@/components/common/ChatbotWidget';
+import ScriptureReminder from '@/components/common/ScriptureReminder';
 
 export default function PublicLayout() {
   const { pathname, hash } = useLocation();
@@ -24,6 +25,7 @@ export default function PublicLayout() {
       <Footer />
       <MobileAppBar />
       <ChatbotWidget />
+      <ScriptureReminder />
     </div>
   );
 }

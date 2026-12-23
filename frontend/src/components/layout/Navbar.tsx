@@ -103,24 +103,28 @@ export default function Navbar() {
       </div>
 
       {/* Mobile */}
-      <div className={`xl:hidden overflow-hidden transition-all duration-300 ${open ? 'max-h-[85vh] border-t border-gold/15' : 'max-h-0'}`}>
-        <div className="bg-midnight/98 backdrop-blur-md px-4 py-4 overflow-y-auto max-h-[85vh]">
+      <div className={`xl:hidden overflow-hidden transition-all duration-300 ${open ? 'max-h-[85vh] border-t border-gold/30' : 'max-h-0'}`}>
+        <div className="bg-[#0B1224]/98 backdrop-blur-md px-4 py-4 overflow-y-auto max-h-[85vh]">
           {nav.map(item => item.children ? (
-            <div key={item.label} className="border-b border-white/5">
-              <button onClick={() => setDrop(drop===item.label?null:item.label)} className="w-full flex items-center justify-between py-3 text-ivory/90 font-medium">
-                {item.label} <ChevronDown size={16} className={`transition ${drop===item.label?'rotate-180':''}`} />
+            <div key={item.label} className="border-b border-gold/10">
+              <button onClick={() => setDrop(drop===item.label?null:item.label)} className="w-full flex items-center justify-between py-3.5 text-ivory font-semibold tracking-wide">
+                <span className="text-[15px]">{item.label}</span> <ChevronDown size={18} className={`text-gold transition ${drop===item.label?'rotate-180':''}`} />
               </button>
-              {drop===item.label && <div className="pb-2 pl-3">
-                {item.children.map(c => <NavLink key={c.to} to={c.to} className={({isActive})=>`block py-2.5 text-sm ${isActive?'text-gold':'text-ivory/75'}`}>{c.label}</NavLink>)}
+              {drop===item.label && <div className="pb-3 pl-3 space-y-1">
+                {item.children.map(c => <NavLink key={c.to} to={c.to} className={({isActive})=>`block py-2.5 text-[14px] ${isActive?'text-gold font-semibold':'text-ivory/90 hover:text-gold'}`}>{c.label}</NavLink>)}
               </div>}
             </div>
           ) : (
-            <NavLink key={item.to} to={item.to!} className={({isActive})=>`block py-3 border-b border-white/5 font-medium ${isActive?'text-gold':'text-ivory/90'}`}>{item.label}</NavLink>
+            <NavLink key={item.to} to={item.to!} className={({isActive})=>`block py-3.5 border-b border-gold/10 font-semibold text-[15px] ${isActive?'text-gold':'text-ivory hover:text-gold'}`}>{item.label}</NavLink>
           ))}
-          <a href={settings.youtube_url || 'https://www.youtube.com/@AltarAttheGatesMinistries'} target="_blank" rel="noreferrer" className="mt-4 inline-flex items-center gap-2 text-gold text-sm"><Youtube size={15} /> Watch on YouTube</a>
-          <div className="flex gap-3 pt-5">
-            <Link to="/give" className="btn-gold flex-1 justify-center text-sm">Give Now</Link>
-            <Link to={user ? '/portal' : '/login'} className="btn-outline-light flex-1 justify-center text-sm">{user ? 'Dashboard' : 'Login'}</Link>
+          <div className="mt-5 rounded-sm border border-gold/15 bg-white/[0.03] p-4">
+            <p className="text-gold font-accent text-[10px] tracking-[0.2em] uppercase mb-2">24/7 Prayer Watch</p>
+            <p className="text-ivory/85 text-sm leading-relaxed">We watch and pray every day: 6am, 9am, 12pm, 3pm, 6pm, 9pm, 12am, 3am. Day and night shifts.</p>
+          </div>
+          <a href={settings.youtube_url || 'https://www.youtube.com/@AltarAttheGatesMinistries'} target="_blank" rel="noreferrer" className="mt-4 inline-flex items-center gap-2 text-gold font-medium"><Youtube size={16} /> Watch on YouTube</a>
+          <div className="flex gap-3 pt-5 pb-2">
+            <Link to="/give" className="btn-gold flex-1 justify-center text-sm">Give / Tithe</Link>
+            <Link to={user ? (user.roles.includes('member') && user.roles.length===1 ? '/portal' : '/admin') : '/login'} className="btn-outline-light flex-1 justify-center text-sm">{user ? 'Dashboard' : 'Login'}</Link>
           </div>
         </div>
       </div>

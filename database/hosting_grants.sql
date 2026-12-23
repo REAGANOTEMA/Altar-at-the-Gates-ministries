@@ -1,4 +1,4 @@
-﻿-- Run this on the HOSTING server after importing schema files.
+-- Run this on the HOSTING server after importing schema files.
 -- 1) Replace HOST_USER / HOST_PASS with your real cPanel DB user/password.
 -- 2) Run in phpMyAdmin as a privileged user, or ask hosting support.
 

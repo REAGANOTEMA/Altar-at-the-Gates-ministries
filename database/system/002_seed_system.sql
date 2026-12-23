@@ -1,5 +1,10 @@
-﻿-- Seed roles/permissions/admin for altaratthegate_system
+-- Seed roles/permissions/admin for altaratthegate_system
 SET NAMES utf8mb4;
+SET time_zone = '+00:00';
+
+-- IMPORTANT: Select the target database in phpMyAdmin before import, OR edit the USE line below to your real DB name (cPanel names are usually prefixed).
+-- For cPanel, replace with your prefixed DB name, e.g.: USE cpuser_altaratthegate_system;
+USE altaratthegate_system;
 
 INSERT INTO roles (name,label,created_at,updated_at) VALUES
 ('super_admin','Super Admin',NOW(),NOW()),
@@ -55,3 +60,5 @@ INSERT INTO ai_knowledge_base (category,question,answer,keywords,is_active,sort_
 ('Daily Word','What is Daily Word?','Daily Word is the ministry devotional section where published scriptures, teachings, and prayer points are shared for spiritual growth and intercession.','daily word,devotional,scripture,prayer',1,6,NOW(),NOW()),
 ('Gates','What are the national gates?','The four major national gates are Eastern Gate (Source of the River Nile, Jinja), Southern Gate (Equator Zero Point, Kayabwe), Western Gate (Rwenzori Mountains), and Northern Gate (Agoro Hills, Lamwo).','gates,national,eastern,southern,western,northern',1,7,NOW(),NOW())
 ON DUPLICATE KEY UPDATE answer=VALUES(answer), updated_at=VALUES(updated_at);
+
+

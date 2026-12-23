@@ -70,16 +70,19 @@ export default function Footer() {
       </div>
 
       <div className="border-t border-gold/10 relative">
-        <div className="container-shell py-6 flex flex-col lg:flex-row items-center justify-between gap-4 text-xs text-ivory/55">
-          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
+        <div className="container-shell py-7 flex flex-col lg:flex-row items-center justify-between gap-5 text-xs text-ivory/60">
+          <div className="flex flex-wrap items-center justify-center lg:justify-start gap-x-4 gap-y-2 text-center lg:text-left">
             <span>© {year} Altar at the Gates Ministries. All rights reserved.</span>
             <Link to="/privacy" className="hover:text-gold">Privacy Policy</Link>
             <Link to="/terms" className="hover:text-gold">Terms</Link>
           </div>
-          <a href="https://reagansoftinnovation.com" target="_blank" rel="noreferrer" className="flex items-center gap-3 hover:text-gold transition group">
-            <img src={`${import.meta.env.BASE_URL}imgs/reagansoft-logo.png`} alt="Reagansoft Innovation Limited logo" className="h-8 w-auto object-contain bg-white/90 rounded-sm px-1.5 py-1" loading="lazy" />
-            <span>Designed &amp; Developed by <span className="text-ivory/80 group-hover:text-gold font-medium">Reagansoft Innovation Limited</span></span>
-            <ArrowUpRight size={13} />
+          <a href="https://reagansoftinnovation.com" target="_blank" rel="noreferrer" className="group inline-flex items-center gap-3 rounded-sm border border-gold/15 bg-white/[0.03] px-3 py-2 hover:border-gold/35 hover:bg-white/[0.05] transition max-w-full">
+            <img src={`${import.meta.env.BASE_URL}imgs/reagansoft-logo.png`} alt="Reagansoft Innovation Limited logo" className="h-9 w-auto object-contain bg-white rounded-sm px-2 py-1 shrink-0" loading="lazy" />
+            <span className="leading-snug text-left">
+              <span className="block text-[10px] uppercase tracking-[0.18em] text-ivory/40">Designed, Developed &amp; Engineered by</span>
+              <span className="block text-ivory/85 group-hover:text-gold font-medium">Reagansoft Innovation Limited</span>
+            </span>
+            <ArrowUpRight size={14} className="shrink-0 text-gold/70 group-hover:text-gold" />
           </a>
         </div>
         <div className="container-shell pb-6 -mt-2 text-[11px] text-ivory/35 text-center lg:text-right">

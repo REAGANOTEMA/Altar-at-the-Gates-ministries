@@ -47,7 +47,7 @@ export default function GivePage({ success }: { success?: boolean }) {
                 </div>
                 <div className="mt-4"><label className="label-premium">Donation Purpose</label>
                   <select className="input-premium" value={form.purpose} onChange={set('purpose')}>
-                    {['General Ministry Donation','Monthly Partnership','Mission Support','Conference Support','Altar Establishment','Intercessor Training','Youth Ministry',"Women's Prayer Movement",'International Gate Expansion'].map(p=><option key={p}>{p}</option>)}
+                    {['General Ministry Donation','Tithe / Offering','Monthly Partnership','Mission Support','Conference Support','Altar Establishment','Intercessor Training','24/7 Prayer Watch Support','Youth Ministry',"Women's Prayer Movement",'International Gate Expansion'].map(p=><option key={p}>{p}</option>)}
                   </select>
                 </div>
                 <div className="mt-4"><label className="label-premium">Message (Optional)</label><textarea className="input-premium min-h-[110px]" value={form.message} onChange={set('message')} /></div>
@@ -77,8 +77,18 @@ export default function GivePage({ success }: { success?: boolean }) {
               <div className="bg-white border border-gold/10 p-8 rounded-sm shadow-card">
                 <h3 className="font-display text-2xl text-midnight mb-4">Your Giving Supports</h3>
                 <ul className="space-y-3 text-midnight/72 text-sm">
-                  {['Territorial prayer missions','Altar establishment at gates','Intercessory training and discipleship','National and international conferences','Youth and women prayer movements','Media and ministry outreach'].map(x=><li key={x} className="flex gap-3"><span className="w-1.5 h-1.5 bg-gold rounded-full mt-1.5" />{x}</li>)}
+                  {['Territorial prayer missions','Altar establishment at gates','24/7 prayer watch (day & night shifts)','Intercessory training and discipleship','National and international conferences','Youth and women prayer movements','Media and ministry outreach'].map(x=><li key={x} className="flex gap-3"><span className="w-1.5 h-1.5 bg-gold rounded-full mt-1.5" />{x}</li>)}
                 </ul>
+              </div>
+              <div className="bg-ivory border border-gold/15 p-8 rounded-sm shadow-card">
+                <p className="section-kicker mb-3">Tithes & Offerings</p>
+                <h3 className="font-display text-2xl text-midnight mb-3">Honour the LORD with Your Substance</h3>
+                <p className="text-midnight/72 text-sm leading-relaxed mb-4">Tithing is a biblical act of worship, trust, and covenant honour. We give willingly and prayerfully—not under pressure—acknowledging God as our Source.</p>
+                <div className="space-y-3 text-sm">
+                  <div className="bg-white p-4 border-l-4 border-gold"><p className="italic text-midnight/80">"Bring ye all the tithes into the storehouse... and prove me now herewith, saith the LORD of hosts..."</p><p className="text-gold-dark font-medium mt-2">— Malachi 3:10</p></div>
+                  <div className="bg-white p-4 border-l-4 border-gold/60"><p className="italic text-midnight/80">"Honour the LORD with thy substance, and with the firstfruits of all thine increase."</p><p className="text-gold-dark font-medium mt-2">— Proverbs 3:9-10</p></div>
+                </div>
+                <p className="text-midnight/65 text-sm leading-relaxed mt-4">At Altar at the Gates Ministries, we <span className="font-semibold text-midnight">pray over every tithe, offering, and seed</span>, asking God to bless the giver, protect their household, and use every gift for kingdom impact.</p>
               </div>
             </Reveal>
           </div>

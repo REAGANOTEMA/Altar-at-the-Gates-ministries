@@ -18,6 +18,7 @@ const adminNav = [
 
 const memberNav = [
   { to: '/portal', label: 'My Dashboard', icon: LayoutDashboard, end: true },
+  { to: '/portal/profile', label: 'My Profile', icon: Users },
   { to: '/daily-word', label: 'Daily Word', icon: BookOpen },
   { to: '/events', label: 'Events', icon: Calendar },
   { to: '/give', label: 'Give', icon: Heart },
@@ -76,7 +77,7 @@ export default function DashboardLayout({ scope }: { scope: 'admin' | 'member' }
             <div className="flex items-center gap-2">
               <Link to="/" className="hidden sm:inline-flex items-center gap-2 px-3 py-2 text-sm text-midnight/70 hover:text-midnight"><Globe size={16} /> Website</Link>
               <button className="p-2 text-midnight/60 hover:text-midnight relative" aria-label="Notifications"><Bell size={18} /><span className="absolute top-1.5 right-1.5 w-2 h-2 bg-gold rounded-full" /></button>
-              <div className="w-9 h-9 rounded-full bg-midnight text-gold flex items-center justify-center font-semibold text-sm">{user?.name?.charAt(0) || 'U'}</div>
+              <div className="w-9 h-9 rounded-full bg-midnight text-gold flex items-center justify-center font-semibold text-sm overflow-hidden">{user?.avatar_url ? <img src={(user.avatar_url.startsWith('http')?user.avatar_url:`${import.meta.env.BASE_URL}${user.avatar_url.replace(/^\.\//,'')}`)} alt="" className="w-full h-full object-cover" /> : (user?.name?.charAt(0) || 'U')}</div>
             </div>
           </div>
         </header>

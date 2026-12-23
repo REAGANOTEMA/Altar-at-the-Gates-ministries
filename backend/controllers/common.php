@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 declare(strict_types=1);
 require_once __DIR__ . '/../config/bootstrap.php';
 require_once __DIR__ . '/../config/database.php';
@@ -36,7 +36,7 @@ function public_settings(?PDO $pdo): array {
 }
 
 function list_table(PDO $pdo, string $table, string $order = 'id DESC', int $limit = 100): array {
-    $allowed = ['hero_slides','daily_words','events','missions','national_gates','international_gates','leadership_members','testimonies','donations','contact_inquiries','prayer_requests','users','notifications','member_profiles','audit_logs','ministry_settings'];
+    $allowed = ['hero_slides','daily_words','events','missions','national_gates','international_gates','leadership_members','testimonies','donations','contact_inquiries','prayer_requests','users','notifications','member_profiles','audit_logs','ministry_settings','newsletter_subscribers'];
     if (!in_array($table, $allowed, true)) return [];
     $stmt = $pdo->query("SELECT * FROM `$table` ORDER BY $order LIMIT " . max(1, min(200, $limit)));
     return $stmt->fetchAll();

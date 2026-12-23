@@ -86,7 +86,6 @@ class ContentController {
         if ($systemPdo) {
             try {
                 $now = now_sql();
-                $conv = null;
                 $stmt = $systemPdo->prepare("SELECT id FROM ai_conversations WHERE session_key=? ORDER BY id DESC LIMIT 1");
                 $stmt->execute([$session]); $conv = $stmt->fetch();
                 if (!$conv) {
@@ -102,51 +101,158 @@ class ContentController {
     }
 
     private static function chatbotReply(?PDO $systemPdo, ?PDO $websitePdo, string $message): string {
-        $q = mb_strtolower($message);
-        // DB knowledge base first
+        $q = mb_strtolower(trim($message));
+        $tokens = array_values(array_filter(preg_split('/[^a-z0-9]+/i', $q), fn($w)=>strlen(trim($w))>=3));
+        $containsAny = function(array $words) use ($q): bool { foreach($words as $w){ if(str_contains($q,$w)) return true; } return false; };
+
+        $contact = "You can reach Altar at the Gates Ministries at altaratthegatesministries@gmail.com or by phone/WhatsApp +256 787 427 243 / +256 752 205 423. Headquarters: Source of the River Nile, Jinja, Uganda.";
+        $giving = "Thank you for your heart to partner with this mandate. You can use the Partner/Give page for giving intentions. Online Pesapal payment is being configured and will be enabled only after official setup is complete, so no online checkout is processed right now. For giving assistance, contact altaratthegatesministries@gmail.com or +256 787 427 243.";
+
+        // Greeting / human warmth
+        if ($containsAny(['hello','hi','hey','greetings','shalom','peace','good morning','good afternoon','good evening'])) {
+            return "Peace and welcome. I'm Altar AI, the ministry assistant for Altar at the Gates Ministries Uganda. I can help you with ministry information, events, Daily Word, national/international gates, missions, prayer requests, partnership, and contact details. How may I assist you today?";
+        }
+        if ($containsAny(['thank','thanks','god bless'])) {
+            return "You're most welcome. May the Lord bless you and strengthen you. If you need anything about the ministry, events, Daily Word, gates, or prayer support, I'm here to help.";
+        }
+        if ($containsAny(['pray for me','prayer request','pray with me','need prayer','intercede'])) {
+            return "We would be honored to stand with you in prayer. Please submit your request on the Contact/Prayer Request page so the ministry prayer team can receive it properly. " . $contact;
+        }
+
+        // DB knowledge base best match
         if ($systemPdo) {
             try {
-                $rows = $systemPdo->query("SELECT question,answer,keywords,category FROM ai_knowledge_base WHERE is_active=1 ORDER BY sort_order ASC, id ASC LIMIT 100")->fetchAll();
+                $rows = $systemPdo->query("SELECT question,answer,keywords,category FROM ai_knowledge_base WHERE is_active=1 ORDER BY sort_order ASC, id ASC LIMIT 200")->fetchAll();
                 $best = null; $bestScore = 0;
                 foreach ($rows as $r) {
-                    $hay = mb_strtolower(($r['question'] ?? '') . ' ' . ($r['keywords'] ?? '') . ' ' . ($r['category'] ?? ''));
+                    $hay = mb_strtolower(($r['question'] ?? '') . ' ' . ($r['keywords'] ?? '') . ' ' . ($r['category'] ?? '') . ' ' . ($r['answer'] ?? ''));
                     $score = 0;
-                    foreach (preg_split('/[^a-z0-9]+/i', $q) as $word) {
-                        $word = trim($word);
-                        if (strlen($word) < 3) continue;
-                        if (str_contains($hay, $word)) $score++;
-                    }
+                    foreach ($tokens as $word) { if (str_contains($hay, $word)) $score += (in_array($word,['altar','gates','ministry','founder','catherine','event','daily','give','partner','contact','mission','prayer']) ? 2 : 1); }
+                    foreach (['altar at the gates','daily word','source of the nile','prayer request','south sudan','northern gate','southern gate','western gate','eastern gate'] as $phrase) { if (str_contains($q,$phrase) && str_contains($hay,str_replace(' ','', $phrase)) || (str_contains($q,$phrase) && str_contains($hay, explode(' ',$phrase)[0]))) $score += 2; }
                     if ($score > $bestScore) { $bestScore = $score; $best = $r; }
                 }
-                if ($best && $bestScore >= 1) return (string)$best['answer'];
+                if ($best && $bestScore >= 2) return (string)$best['answer'];
             } catch (Throwable $e) {}
         }
-        // intent fallbacks using real content
-        if (str_contains($q,'event') || str_contains($q,'conference')) {
+
+        if ($containsAny(['contact','phone','email','whatsapp','call','reach','location','address','where are you'])) return $contact;
+        if ($containsAny(['give','donat','partner','support','offering','seed','pesapal'])) return $giving;
+        if ($containsAny(['founder','catherine','atiang','vision bearer','who started','who leads'])) {
+            return "Altar at the Gates Ministries Uganda was founded by Evangelist Catherine Miriam Atiang Tagoboleka (Vision Bearer/Executive Director). In 2015 she received a divine instruction to deal with spiritual gates and evil altars; the ministry was founded in 2016 and officially launched in 2017 at the Source of the River Nile in Jinja, Uganda.";
+        }
+        if ($containsAny(['about','what is altar','who are you','ministry do','mandate','vision','mission'])) {
+            return "Altar at the Gates Ministries Uganda is a prophetic intercessory ministry mandated to restore godly altars, redeem territorial gates, and raise intercessors for national and global transformation. It was founded in 2016 and officially launched in 2017 at the Source of the River Nile, Jinja, Uganda.";
+        }
+        if ($containsAny(['event','conference','gathering','calendar','upcoming'])) {
             if ($websitePdo) {
-                try { $row = $websitePdo->query("SELECT title,start_date,location FROM events WHERE is_published=1 ORDER BY COALESCE(start_date,'9999-12-31') ASC LIMIT 1")->fetch(); if ($row) return "Upcoming event: {$row['title']}" . ($row['start_date'] ? " on {$row['start_date']}" : "") . ($row['location'] ? " at {$row['location']}" : "") . ". Visit the Events page for full details."; } catch(Throwable $e){}
+                try { $row = $websitePdo->query("SELECT title,start_date,location FROM events WHERE is_published=1 ORDER BY COALESCE(start_date,'9999-12-31') ASC LIMIT 1")->fetch(); if ($row) return "The next listed event is: {$row['title']}" . ($row['start_date'] ? " ({$row['start_date']})" : "") . ($row['location'] ? " at {$row['location']}" : "") . ". For full details and updates, please visit the Events page."; } catch(Throwable $e){}
             }
-            return "You can find upcoming gatherings on the Events page. Ministry administrators publish confirmed dates and registration details there.";
+            return "You can find upcoming conferences and gatherings on the Events page. Ministry administrators publish confirmed dates and registration details there.";
         }
-        if (str_contains($q,'daily') || str_contains($q,'devotional') || str_contains($q,'scripture') || str_contains($q,'word')) {
+        if ($containsAny(['daily','devotional','scripture','word','verse'])) {
             if ($websitePdo) {
-                try { $row = $websitePdo->query("SELECT title,scripture_reference FROM daily_words WHERE status='published' ORDER BY published_at DESC, id DESC LIMIT 1")->fetch(); if ($row) return "Latest Daily Word: {$row['title']} ({$row['scripture_reference']}). You can read it on the Daily Word page."; } catch(Throwable $e){}
+                try { $row = $websitePdo->query("SELECT title,scripture_reference FROM daily_words WHERE status='published' ORDER BY published_at DESC, id DESC LIMIT 1")->fetch(); if ($row) return "The latest Daily Word is \"{$row['title']}\" ({$row['scripture_reference']}). You can read the full devotional, scripture, and prayer points on the Daily Word page."; } catch(Throwable $e){}
             }
-            return "Visit the Daily Word page for the latest published devotional and prayer points.";
+            return "You can read the latest published devotional on the Daily Word page, including scripture, teaching, and prayer points.";
         }
-        if (str_contains($q,'give') || str_contains($q,'donat') || str_contains($q,'partner') || str_contains($q,'support')) {
-            return "Thank you for your heart to support the ministry. Please visit the Partner page. Online Pesapal payment is being configured and will be enabled after official setup. For assistance, contact altaratthegatesministries@gmail.com or +256 787 427 243.";
+        if ($containsAny(['gate','nile','equator','rwenzori','agoro','jordan','northern','southern','eastern','western','south sudan','kenya','tanzania','ethiopia','congo'])) {
+            return "The ministry serves at strategic spiritual gates. Uganda's four major national gates are Eastern (Source of the River Nile, Jinja), Southern (Equator Zero Point, Kayabwe), Western (Rwenzori Mountains), and Northern (Agoro Hills, Lamwo). International gates include South Sudan (Nile Gate), Tanzania (Dar es Salaam), Kenya (Malindi), Ethiopia (Asosa), and DR Congo. You can explore details on the National and International Gates pages.";
         }
-        if (str_contains($q,'contact') || str_contains($q,'phone') || str_contains($q,'email') || str_contains($q,'whatsapp')) {
-            return "You can reach Altar at the Gates Ministries at altaratthegatesministries@gmail.com or +256 787 427 243 / +256 752 205 423 (WhatsApp available). Headquarters: Source of the River Nile, Jinja, Uganda.";
+        if ($containsAny(['mission','outreach','assignment','territorial'])) {
+            return "The ministry carries territorial prayer missions and altar assignments across Uganda and the nations. You can view mission locations, highlights, and details on the Missions page.";
         }
-        if (str_contains($q,'founder') || str_contains($q,'catherine') || str_contains($q,'vision')) {
-            return "The ministry was founded by Evangelist Catherine Miriam Atiang Tagoboleka, Vision Bearer and Executive Director. The mandate was received in 2015 and the ministry launched in 2017 at the Source of the River Nile, Jinja.";
+        if ($containsAny(['service','program','prayer time','meeting','fellowship'])) {
+            return "For service times, prayer gatherings, and ministry programs, please check the Events page or contact the ministry directly for the latest confirmed schedule. " . $contact;
         }
-        if (str_contains($q,'gate') || str_contains($q,'nile') || str_contains($q,'equator') || str_contains($q,'rwenzori') || str_contains($q,'agoro')) {
-            return "Our four major national gates are Eastern (Source of the River Nile, Jinja), Southern (Equator Zero Point, Kayabwe), Western (Rwenzori Mountains), and Northern (Agoro Hills, Lamwo). You can explore each gate on the National Gates page.";
+
+        // graceful human fallback
+        return "Thank you for your message. I can help with clear information about Altar at the Gates Ministries Uganda - including who we are, our founder, national/international gates, missions, events, Daily Word, partnership/giving, and how to contact the team. " . $contact;
+    }
+
+    public static function dailyWordComments(?PDO $pdo, int $id): void {
+        if (!$pdo) { json_response(['comments'=>[]]); return; }
+        try {
+            $stmt = $pdo->prepare("SELECT id,name,comment,created_at,user_id FROM daily_word_comments WHERE daily_word_id=? AND status='approved' ORDER BY created_at DESC LIMIT 100");
+            $stmt->execute([$id]);
+            json_response(['comments'=>$stmt->fetchAll()]);
+        } catch(Throwable $e) { json_response(['comments'=>[]]); }
+    }
+    public static function addDailyWordComment(?PDO $websitePdo, ?PDO $systemPdo, int $id): void {
+        if (!$websitePdo) json_response(['message'=>'Database not configured'], 500);
+        $d = get_json_body();
+        $comment = trim(sanitize_string($d['comment'] ?? ''));
+        if ($comment === '') json_response(['message'=>'Comment is required'], 422);
+        $user = current_user($systemPdo);
+        $name = sanitize_string($d['name'] ?? ($user['name'] ?? 'Guest'));
+        $email = strtolower(sanitize_string($d['email'] ?? ($user['email'] ?? '')));
+        $uid = $user['id'] ?? null;
+        $now = now_sql();
+        $stmt = $websitePdo->prepare("INSERT INTO daily_word_comments (daily_word_id,user_id,name,email,comment,status,created_at,updated_at) VALUES (?,?,?,?,?,'approved',?,?)");
+        $stmt->execute([$id,$uid,$name,$email,$comment,$now,$now]);
+        json_response(['ok'=>true,'message'=>'Comment posted.']);
+    }
+    public static function reactDailyWord(?PDO $pdo, int $id): void {
+        if (!$pdo) json_response(['message'=>'Database not configured'], 500);
+        $d = get_json_body();
+        $reaction = preg_replace('/[^\p{L}\p{N}\p{M}\p{So}\p{Sk}\p{Sc}\p{Sm}❤️🙏🔥✨🙌💯🕊️😀-]/u','', trim((string)($d['reaction'] ?? '❤️')));
+        if ($reaction === '') $reaction = '❤️';
+        $reaction = mb_substr($reaction, 0, 16);
+        $session = sanitize_string($d['session_key'] ?? '');
+        $user = null; // reactions can be guest or member
+        try { $user = current_user($GLOBALS['__system_pdo'] ?? null); } catch(Throwable $e) {}
+        $uid = $user['id'] ?? null;
+        $now = now_sql();
+        try {
+            $pdo->prepare("INSERT INTO daily_word_reactions (daily_word_id,user_id,reaction_type,session_key,created_at) VALUES (?,?,?,?,?)")
+                ->execute([$id,$uid,$reaction,$session ?: null,$now]);
+        } catch(Throwable $e) {
+            // duplicate means toggle off
+            try {
+                if ($uid) { $del=$pdo->prepare("DELETE FROM daily_word_reactions WHERE daily_word_id=? AND user_id=? AND reaction_type=?"); $del->execute([$id,$uid,$reaction]); }
+                else { $del=$pdo->prepare("DELETE FROM daily_word_reactions WHERE daily_word_id=? AND session_key=? AND reaction_type=? AND user_id IS NULL"); $del->execute([$id,$session,$reaction]); }
+                json_response(['ok'=>true,'toggled'=>'off']);
+                return;
+            } catch(Throwable $e2) {}
         }
-        return "I can help with ministry information, events, Daily Word, gates, missions, prayer requests, partnership, and contact details. For personal assistance, please use the Contact page or call +256 787 427 243.";
+        try { $pdo->prepare("UPDATE daily_words SET amen_count = (SELECT COUNT(*) FROM daily_word_reactions WHERE daily_word_id=?) WHERE id=?")->execute([$id,$id]); } catch(Throwable $e) {}
+        json_response(['ok'=>true,'toggled'=>'on']);
+    }
+    public static function dailyWordReactions(?PDO $pdo, int $id): void {
+        if (!$pdo) { json_response(['reactions'=>[], 'total'=>0]); return; }
+        try {
+            $stmt = $pdo->prepare("SELECT reaction_type, COUNT(*) as count FROM daily_word_reactions WHERE daily_word_id=? GROUP BY reaction_type ORDER BY count DESC LIMIT 20");
+            $stmt->execute([$id]);
+            $rows = $stmt->fetchAll();
+            $total = 0; foreach($rows as $r) $total += (int)$r['count'];
+            json_response(['reactions'=>$rows,'total'=>$total]);
+        } catch(Throwable $e) { json_response(['reactions'=>[], 'total'=>0]); }
+    }
+    public static function markDailyWordRead(?PDO $pdo, int $id): void {
+        if (!$pdo) { json_response(['ok'=>true]); return; }
+        $d = get_json_body();
+        $session = sanitize_string($d['session_key'] ?? '');
+        $user = null; try { $user = current_user($GLOBALS['__system_pdo'] ?? null); } catch(Throwable $e) {}
+        $uid = $user['id'] ?? null;
+        try {
+            $pdo->prepare("INSERT IGNORE INTO daily_word_reads (daily_word_id,user_id,session_key,read_at) VALUES (?,?,?,?)")->execute([$id,$uid,$session ?: bin2hex(random_bytes(6)), now_sql()]);
+        } catch(Throwable $e) {}
+        json_response(['ok'=>true]);
+    }
+
+    public static function eventComments(?PDO $pdo, int $id): void {
+        if (!$pdo) { json_response(['comments'=>[]]); return; }
+        try { $stmt=$pdo->prepare("SELECT id,name,comment,created_at FROM event_comments WHERE event_id=? AND status='approved' ORDER BY created_at DESC LIMIT 100"); $stmt->execute([$id]); json_response(['comments'=>$stmt->fetchAll()]); }
+        catch(Throwable $e){ json_response(['comments'=>[]]); }
+    }
+    public static function addEventComment(?PDO $websitePdo, ?PDO $systemPdo, int $id): void {
+        if (!$websitePdo) json_response(['message'=>'Database not configured'], 500);
+        $d = get_json_body(); $comment = trim(sanitize_string($d['comment'] ?? ''));
+        if ($comment==='') json_response(['message'=>'Comment is required'],422);
+        $user = current_user($systemPdo);
+        $name = sanitize_string($d['name'] ?? ($user['name'] ?? 'Guest'));
+        $uid = $user['id'] ?? null; $now = now_sql();
+        $websitePdo->prepare("INSERT INTO event_comments (event_id,user_id,name,comment,status,created_at,updated_at) VALUES (?,?,?,?, 'approved',?,?)")->execute([$id,$uid,$name,$comment,$now,$now]);
+        json_response(['ok'=>true,'message'=>'Comment posted.']);
     }
 
     public static function adminOverview(?PDO $systemPdo, ?PDO $websitePdo): void {
