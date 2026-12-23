@@ -7,7 +7,7 @@ const img = (name: string) => `${import.meta.env.BASE_URL}imgs/${name}`;
 export default function FounderPage() {
   return (
     <>
-      <PageHero kicker="The Founder" title="Evangelist Catherine Miriam Atiang Tagoboleka" subtitle="Founder & Vision Bearer  -  called by God to restore godly altars and deal with territorial gates." />
+      <PageHero image={img('vision-bearer-preaching-to-prayer-wariors.jpeg')} position="center 25%" kicker="The Founder" title="Evangelist Catherine Miriam Atiang Tagoboleka" subtitle="Founder & Vision Bearer  -  called by God to restore godly altars and deal with territorial gates." />
       <section className="py-20 sm:py-28 bg-pearl">
         <div className="container-shell grid lg:grid-cols-12 gap-12 items-start">
           <Reveal className="lg:col-span-5">

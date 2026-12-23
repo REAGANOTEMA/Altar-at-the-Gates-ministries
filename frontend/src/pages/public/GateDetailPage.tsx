@@ -1,4 +1,4 @@
-import { useParams, Link } from 'react-router-dom';
+﻿import { useParams, Link } from 'react-router-dom';
 import PageHero from '@/components/common/PageHero';
 import { Reveal } from '@/components/common/Reveal';
 import MediaPlaceholder from '@/components/common/MediaPlaceholder';
@@ -7,26 +7,28 @@ import { nationalGates } from './NationalGatesPage';
 
 type Gate = {
   slug: string; name: string; location: string; scriptureRef: string; scriptureText: string;
-  significance: string; activities: string[]; focus?: string; leader?: string;
+  significance: string; activities: string[]; focus?: string; leader?: string; image?: string;
 };
 
+const img = (name: string) => `${import.meta.env.BASE_URL}imgs/${name}`;
+
 const internationalGates: Gate[] = [
-  { slug:'south-sudan-nile-gate', name:'South Sudan  -  Nile Gate', location:'South Sudan', scriptureRef:'Isaiah 52:7', scriptureText:'"How beautiful upon the mountains."', significance:'Strategic gate covering the Nile corridor, with regular prayer meetings and intercession for the nation.', activities:['Nile corridor intercession','Prayer meetings for national peace','Altar establishment initiatives'], focus:'Peace, healing and spiritual restoration.', leader:'Pr. Jok' },
-  { slug:'tanzania-dar-es-salaam-gate', name:'Tanzania  -  Dar es Salaam Gate', location:'Dar es Salaam, Tanzania', scriptureRef:'Psalm 24:1', scriptureText:'"The earth is the LORD\'s."', significance:'A coastal gate for regional intercession and prayer movements in Tanzania.', activities:['Coastal intercession','Regional prayer movements','Leadership partnership'], focus:'Coastal intercession and regional prayer movements.', leader:'Prophetess Pamela' },
-  { slug:'kenya-malindi-gate', name:'Kenya  -  Malindi Gate', location:'Malindi, Kenya', scriptureRef:'Psalm 107:23-24', scriptureText:'"They that go down to the sea in ships..."', significance:'A maritime gate addressing coastal strongholds through prayer and altar ministry.', activities:['Maritime gate intercession','Prayer gatherings','Regional partnerships'], focus:'Maritime gates and coastal strongholds.', leader:'Pr. Dan Nganga' },
-  { slug:'ethiopia-asosa-gate', name:'Ethiopia  -  Asosa Gate', location:'Asosa, Ethiopia', scriptureRef:'Isaiah 19:19', scriptureText:'"In that day shall there be an altar to the LORD..."', significance:'An ancient gate region where intercession is raised for spiritual restoration and kingdom establishment.', activities:['Intercession for ancient gates','Prayer missions','Altar establishment'], focus:'Ancient gates and historical spiritual sites.', leader:'Pr. Sozi' },
-  { slug:'dr-congo-congo-gate', name:'DR Congo  -  Congo Gate', location:'Democratic Republic of Congo', scriptureRef:'Psalm 2:8', scriptureText:'"Ask of me, and I shall give thee the heathen for thine inheritance..."', significance:'A territorial gate for intercession and altar restoration in Central Africa.', activities:['Territorial intercession','Altar restoration','Cross-border prayer coordination'], focus:'Territorial intercession and altar restoration.', leader:'Pastor Bahat' },
+  { slug:'south-sudan-nile-gate', name:'South Sudan  -  Nile Gate', location:'South Sudan', scriptureRef:'Isaiah 52:7', scriptureText:'"How beautiful upon the mountains."', significance:'Strategic gate covering the Nile corridor, with regular prayer meetings and intercession for the nation.', activities:['Nile corridor intercession','Prayer meetings for national peace','Altar establishment initiatives'], focus:'Peace, healing and spiritual restoration.', leader:'Pr. Jok', image: img('South Sudan - Nile Gate.jpeg') },
+  { slug:'tanzania-dar-es-salaam-gate', name:'Tanzania  -  Dar es Salaam Gate', location:'Dar es Salaam, Tanzania', scriptureRef:'Psalm 24:1', scriptureText:'"The earth is the LORD\'s."', significance:'A coastal gate for regional intercession and prayer movements in Tanzania.', activities:['Coastal intercession','Regional prayer movements','Leadership partnership'], focus:'Coastal intercession and regional prayer movements.', leader:'Prophetess Pamela', image: img('Tanzania - Dar es Salaam Gate.jpg') },
+  { slug:'kenya-malindi-gate', name:'Kenya  -  Malindi Gate', location:'Malindi, Kenya', scriptureRef:'Psalm 107:23-24', scriptureText:'"They that go down to the sea in ships..."', significance:'A maritime gate addressing coastal strongholds through prayer and altar ministry.', activities:['Maritime gate intercession','Prayer gatherings','Regional partnerships'], focus:'Maritime gates and coastal strongholds.', leader:'Pr. Dan Nganga', image: img('Kenya - Malindi.webp') },
+  { slug:'ethiopia-asosa-gate', name:'Ethiopia  -  Asosa Gate', location:'Asosa, Ethiopia', scriptureRef:'Isaiah 19:19', scriptureText:'"In that day shall there be an altar to the LORD..."', significance:'An ancient gate region where intercession is raised for spiritual restoration and kingdom establishment.', activities:['Intercession for ancient gates','Prayer missions','Altar establishment'], focus:'Ancient gates and historical spiritual sites.', leader:'Pr. Sozi', image: img('Ethiopia - Asosa.jpg') },
+  { slug:'dr-congo-congo-gate', name:'DR Congo  -  Congo Gate', location:'Democratic Republic of Congo', scriptureRef:'Psalm 2:8', scriptureText:'"Ask of me, and I shall give thee the heathen for thine inheritance..."', significance:'A territorial gate for intercession and altar restoration in Central Africa.', activities:['Territorial intercession','Altar restoration','Cross-border prayer coordination'], focus:'Territorial intercession and altar restoration.', leader:'Pastor Bahat', image: img('DR Congo-gate.jpg') },
 ];
 
 export function getGate(slug?: string, type?: string): Gate | null {
-  const list: Gate[] = type === 'international' ? internationalGates : (nationalGates as Gate[]);
+  const list: Gate[] = type === 'international' ? internationalGates : (nationalGates as unknown as Gate[]);
   return list.find(g => g.slug === slug) || null;
 }
 
 export default function GateDetailPage({ type }: { type: 'national' | 'international' }) {
   const { slug } = useParams();
   const gate = getGate(slug, type);
-  const list = type === 'international' ? internationalGates : nationalGates;
+  const list = type === 'international' ? internationalGates : (nationalGates as unknown as Gate[]);
 
   if (!gate) {
     return (
@@ -42,12 +44,12 @@ export default function GateDetailPage({ type }: { type: 'national' | 'internati
 
   return (
     <>
-      <PageHero kicker={type === 'international' ? 'International Gate' : 'National Gate'} title={gate.name} subtitle={gate.significance} />
+      <PageHero image={gate.image} kicker={type === 'international' ? 'International Gate' : 'National Gate'} title={gate.name} subtitle={gate.significance} />
       <section className="py-20 sm:py-24 bg-pearl">
         <div className="container-shell grid lg:grid-cols-12 gap-10">
           <div className="lg:col-span-7 space-y-8">
             <Reveal>
-              <MediaPlaceholder label={`${gate.name}  -  official photo`} aspect="aspect-[16/9]" className="rounded-sm" />
+              <MediaPlaceholder src={gate.image} label={`${gate.name}  -  official photo`} aspect="aspect-[16/9]" className="rounded-sm" />
             </Reveal>
             <Reveal>
               <div className="bg-white border border-gold/10 p-8 rounded-sm shadow-card">

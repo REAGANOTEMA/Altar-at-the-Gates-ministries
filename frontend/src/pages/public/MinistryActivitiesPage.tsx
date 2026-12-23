@@ -1,4 +1,4 @@
-﻿import PageHero from '@/components/common/PageHero';
+import PageHero from '@/components/common/PageHero';
 import { Reveal, SectionHeading } from '@/components/common/Reveal';
 import MediaPlaceholder from '@/components/common/MediaPlaceholder';
 import { Mountain, Calendar, Globe, GraduationCap, Megaphone, Flame } from 'lucide-react';
@@ -15,7 +15,7 @@ const activities = [
 export default function MinistryActivitiesPage() {
   return (
     <>
-      <PageHero kicker="Ministry Activities" title="Serving at the Altars of Nations" subtitle="From territorial missions to prayer conferences and discipleship, every activity advances the mandate to restore godly altars." />
+      <PageHero image={`${import.meta.env.BASE_URL}imgs/watchers-altar-prayer-team-members.jpeg`} kicker="Ministry Activities" title="Serving at the Altars of Nations" subtitle="From territorial missions to prayer conferences and discipleship, every activity advances the mandate to restore godly altars." />
       <section className="py-20 sm:py-28 bg-pearl">
         <div className="container-shell">
           <Reveal><SectionHeading kicker="What We Do" title="A Ministry in Motion" text="Our activities are prayer-led, mission-driven, and anchored in obedience to God's calling." /></Reveal>

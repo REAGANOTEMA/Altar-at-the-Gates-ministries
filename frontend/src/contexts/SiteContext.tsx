@@ -11,7 +11,7 @@ const defaults: SiteSettings = {
   address: 'P.O. Box 134366, Kampala, Uganda, East Africa',
   headquarters: 'Source of the River Nile, Jinja, Uganda',
   facebook_url: '',
-  youtube_url: '',
+  youtube_url: 'https://www.youtube.com/@AltarAttheGatesMinistries',
   instagram_url: '',
   x_url: '',
 };

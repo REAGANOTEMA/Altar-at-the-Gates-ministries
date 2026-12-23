@@ -59,7 +59,7 @@ function PersonCard({ name, title, bio, delay = 0, aspect = 'aspect-[4/5]', imag
 export default function LeadershipPage() {
   return (
     <>
-      <PageHero kicker="Leadership" title="Servants Stewarding the Mandate" subtitle="Executive leadership, board of directors, committees, and members serving with humility, integrity, and prayer." />
+      <PageHero image={img('all-members-and-directors-group-images.jpeg')} kicker="Leadership" title="Servants Stewarding the Mandate" subtitle="Executive leadership, board of directors, committees, and members serving with humility, integrity, and prayer." />
       <section className="py-20 sm:py-28 bg-pearl">
         <div className="container-shell">
           <Reveal><SectionHeading kicker="Executive Leadership" title="Called to Lead. Anointed to Serve." text="Our leaders carry the ministry vision across Uganda and the nations." /></Reveal>

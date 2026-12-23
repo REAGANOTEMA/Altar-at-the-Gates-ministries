@@ -1,4 +1,4 @@
-﻿import PageHero from '@/components/common/PageHero';
+import PageHero from '@/components/common/PageHero';
 import { Reveal, SectionHeading } from '@/components/common/Reveal';
 import { Quote } from 'lucide-react';
 import { useApi } from '@/hooks/useApi';
@@ -15,7 +15,7 @@ export default function TestimoniesPage() {
   const items = (data && data.length ? data : fallback).filter(t => t.status === 'approved');
   return (
     <>
-      <PageHero kicker="Testimonies" title="God at Work Through the Altar" subtitle="Stories of transformation, answered prayer, and divine encounters." />
+      <PageHero image={`${import.meta.env.BASE_URL}imgs/altar-members-prayer-watchers.jpeg`} kicker="Testimonies" title="God at Work Through the Altar" subtitle="Stories of transformation, answered prayer, and divine encounters." />
       <section className="py-20 sm:py-28 bg-pearl">
         <div className="container-shell">
           <Reveal><SectionHeading kicker="Witnesses of Grace" title="Testimonies of Transformation" text="These testimonies glorify God and encourage faith. Members can submit testimonies for review by ministry administrators." /></Reveal>

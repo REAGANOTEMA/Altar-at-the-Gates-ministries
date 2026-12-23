@@ -1,4 +1,4 @@
-﻿import { Link } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import PageHero from '@/components/common/PageHero';
 import { Reveal, SectionHeading } from '@/components/common/Reveal';
 import { Calendar, ArrowRight, BookOpen } from 'lucide-react';
@@ -16,7 +16,7 @@ export default function DailyWordPage() {
   const featured = words[0];
   return (
     <>
-      <PageHero kicker="Daily Word" title="A Word for the Day" subtitle="Scripture, devotion, and prayer points to strengthen your walk and fuel your intercession." />
+      <PageHero image={`${import.meta.env.BASE_URL}imgs/prayer-room.jpeg`} kicker="Daily Word" title="A Word for the Day" subtitle="Scripture, devotion, and prayer points to strengthen your walk and fuel your intercession." />
       <section className="py-20 sm:py-28 bg-pearl">
         <div className="container-shell grid lg:grid-cols-12 gap-10">
           <div className="lg:col-span-7">

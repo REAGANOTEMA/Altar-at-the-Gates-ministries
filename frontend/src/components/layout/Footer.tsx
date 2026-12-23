@@ -23,10 +23,17 @@ export default function Footer() {
             </div>
             <p className="text-ivory/70 leading-relaxed mb-6 max-w-sm">Restoring godly altars and redeeming territorial gates across Uganda and the nations through prayer, intercession, and spiritual warfare.</p>
             <div className="flex items-center gap-3">
-              {[{I:Facebook,u:settings.facebook_url||'#'},{I:Youtube,u:settings.youtube_url||'#'},{I:Instagram,u:settings.instagram_url||'#'}].map(({I,u},i)=>(
-                <a key={i} href={u} target="_blank" rel="noreferrer" className="w-10 h-10 border border-gold/30 text-gold flex items-center justify-center hover:bg-gold hover:text-midnight transition rounded-sm"><I size={17} /></a>
+              {[
+                { I: Facebook, u: settings.facebook_url || 'https://www.facebook.com/', label: 'Facebook' },
+                { I: Youtube, u: settings.youtube_url || 'https://www.youtube.com/@AltarAttheGatesMinistries', label: 'YouTube' },
+                { I: Instagram, u: settings.instagram_url || 'https://www.instagram.com/', label: 'Instagram' },
+              ].map(({ I, u, label }) => (
+                <a key={label} href={u} target="_blank" rel="noreferrer" aria-label={label} className="w-10 h-10 border border-gold/30 text-gold flex items-center justify-center hover:bg-gold hover:text-midnight transition rounded-sm"><I size={17} /></a>
               ))}
             </div>
+            <a href={settings.youtube_url || 'https://www.youtube.com/@AltarAttheGatesMinistries'} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 mt-5 text-sm text-gold hover:text-ivory transition">
+              <Youtube size={16} /> Watch on YouTube
+            </a>
           </div>
 
           <div className="xl:col-span-2">

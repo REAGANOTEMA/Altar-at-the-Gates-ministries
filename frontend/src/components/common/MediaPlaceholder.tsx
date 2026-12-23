@@ -6,10 +6,11 @@ interface Props {
   className?: string;
   icon?: 'image' | 'video';
   src?: string;
+  position?: string;
 }
-export default function MediaPlaceholder({ label, aspect = 'aspect-[4/3]', className = '', icon = 'image', src }: Props) {
+export default function MediaPlaceholder({ label, aspect = 'aspect-[4/3]', className = '', icon = 'image', src, position = 'object-center' }: Props) {
   if (src) {
-    return <div className={`${aspect} ${className} overflow-hidden bg-midnight/5`}><img src={src} alt={label} className="w-full h-full object-cover" loading="lazy" /></div>;
+    return <div className={`${aspect} ${className} overflow-hidden bg-midnight/5`}><img src={src} alt={label} className={`w-full h-full object-cover ${position}`} loading="lazy" /></div>;
   }
   const Icon = icon === 'video' ? Play : ImageIcon;
   return (

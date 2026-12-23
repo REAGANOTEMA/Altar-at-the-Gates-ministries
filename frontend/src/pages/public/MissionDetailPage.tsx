@@ -1,9 +1,22 @@
-import { useParams, Link } from 'react-router-dom';
+﻿import { useParams, Link } from 'react-router-dom';
 import PageHero from '@/components/common/PageHero';
 import { Reveal } from '@/components/common/Reveal';
 import MediaPlaceholder from '@/components/common/MediaPlaceholder';
 import { MapPin, Calendar, User, Flame, ArrowRight } from 'lucide-react';
 import { missions } from './MissionsPage';
+
+const img = (name: string) => `${import.meta.env.BASE_URL}imgs/${name}`;
+const missionImages: Record<string, string> = {
+  'agoro-rock-hills-lamwo': img('agoro-mountain.jpg'),
+  'mt-rwenzori': img('rwenzori-high-mountain.jpg'),
+  'mt-elgon-mission': img('rwenzori-high-mountain.jpg'),
+  'migingo-island': img('Source-of-the-Nile-in-Uganda.jpg'),
+  'nkonse-ssese-island': img('Source-of-the-Nile-in-Uganda.jpg'),
+  'equator-zero-point': img('Uganda_Equator_at_Kikorongo_equator_line_in_Kasese_District_02.jpg'),
+  'kaiso-hoima-oil-region': img('west-nile-gate-pakwach.jpg'),
+  'moroto-napak': img('agoro-mountain.jpg'),
+  'south-sudan-altar-parliament': img('South Sudan - Nile Gate.jpeg'),
+};
 
 export default function MissionDetailPage() {
   const { slug } = useParams();
@@ -11,13 +24,14 @@ export default function MissionDetailPage() {
   if (!mission) {
     return <div className="min-h-[60vh] flex items-center justify-center bg-pearl"><div className="text-center"><h1 className="font-display text-4xl text-midnight mb-4">Mission Not Found</h1><Link to="/ministry/missions" className="btn-gold">Back to Missions</Link></div></div>;
   }
+  const image = (slug && missionImages[slug]) || img('all-members-and-directors-group-images.jpeg');
   return (
     <>
-      <PageHero kicker="Mission" title={mission.title} subtitle={mission.description} />
+      <PageHero image={image} kicker="Mission" title={mission.title} subtitle={mission.description} />
       <section className="py-20 sm:py-24 bg-pearl">
         <div className="container-shell grid lg:grid-cols-12 gap-10">
           <div className="lg:col-span-7 space-y-8">
-            <Reveal><MediaPlaceholder label={`${mission.title}  -  official mission photo`} aspect="aspect-[16/9]" className="rounded-sm" /></Reveal>
+            <Reveal><MediaPlaceholder src={image} label={`${mission.title}  -  official mission photo`} aspect="aspect-[16/9]" className="rounded-sm" /></Reveal>
             <Reveal>
               <div className="bg-white border border-gold/10 p-8 rounded-sm shadow-card">
                 <p className="section-kicker mb-3">Mission Overview</p>
@@ -34,8 +48,8 @@ export default function MissionDetailPage() {
             </Reveal>
             <Reveal>
               <div className="grid sm:grid-cols-2 gap-4">
-                <MediaPlaceholder label="Mission gallery photo 1" aspect="aspect-[4/3]" className="rounded-sm" />
-                <MediaPlaceholder label="Mission gallery photo 2" aspect="aspect-[4/3]" className="rounded-sm" />
+                <MediaPlaceholder src={img('prayer-room.jpeg')} label="Prayer and intercession" aspect="aspect-[4/3]" className="rounded-sm" />
+                <MediaPlaceholder src={img('altar-members-prayer-watchers.jpeg')} label="Ministry prayer team" aspect="aspect-[4/3]" className="rounded-sm" />
               </div>
             </Reveal>
           </div>

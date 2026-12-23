@@ -14,7 +14,7 @@ export default function PartnerPage() {
   ];
   return (
     <>
-      <PageHero kicker="Partner With Us" title="Stand With the Mandate" subtitle="Your partnership helps restore godly altars, raise intercessors, and carry the gospel to the gates of nations." />
+      <PageHero image={`${import.meta.env.BASE_URL}imgs/all-members-and-directors-group-images.jpeg`} kicker="Partner With Us" title="Stand With the Mandate" subtitle="Your partnership helps restore godly altars, raise intercessors, and carry the gospel to the gates of nations." />
       <section className="py-20 sm:py-28 bg-pearl">
         <div className="container-shell">
           <Reveal><SectionHeading kicker="Why Partner" title="Together We Advance the Kingdom" text="Partnership is more than giving  -  it is standing together in faith, prayer, and mission." /></Reveal>

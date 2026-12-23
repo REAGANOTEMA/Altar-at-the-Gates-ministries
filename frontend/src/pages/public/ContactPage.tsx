@@ -20,7 +20,7 @@ export default function ContactPage() {
   };
   return (
     <>
-      <PageHero kicker="Contact" title="Get in Touch" subtitle="We would love to hear from you. Reach out for prayer, partnership, missions, or ministry inquiries." />
+      <PageHero image={`${import.meta.env.BASE_URL}imgs/prayer-room.jpeg`} kicker="Contact" title="Get in Touch" subtitle="We would love to hear from you. Reach out for prayer, partnership, missions, or ministry inquiries." />
       <section className="py-20 sm:py-24 bg-pearl">
         <div className="container-shell grid lg:grid-cols-12 gap-10">
           <div className="lg:col-span-5">

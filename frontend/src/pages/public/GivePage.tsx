@@ -24,7 +24,7 @@ export default function GivePage({ success }: { success?: boolean }) {
 
   return (
     <>
-      <PageHero kicker="Giving" title="Your Seed Advances the Mandate" subtitle="Support altar restoration, missions, intercessory training, and global expansion." />
+      <PageHero image={`${import.meta.env.BASE_URL}imgs/altar-members-prayer-watchers.jpeg`} kicker="Giving" title="Your Seed Advances the Mandate" subtitle="Support altar restoration, missions, intercessory training, and global expansion." />
       <section className="py-20 sm:py-24 bg-pearl">
         <div className="container-shell grid lg:grid-cols-12 gap-10">
           <div className="lg:col-span-7">

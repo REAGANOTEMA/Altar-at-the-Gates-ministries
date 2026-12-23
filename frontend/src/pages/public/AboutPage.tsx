@@ -27,7 +27,7 @@ const timeline = [
 export default function AboutPage() {
   return (
     <>
-      <PageHero kicker="About Us" title="A Ministry Raised to Restore Godly Altars" subtitle="Called by God to redeem territorial gates and establish godly altars across Uganda and the nations." />
+      <PageHero image={img('altar-members-prayer-watchers.jpeg')} kicker="About Us" title="A Ministry Raised to Restore Godly Altars" subtitle="Called by God to redeem territorial gates and establish godly altars across Uganda and the nations." />
 
       <section className="py-20 sm:py-28 bg-pearl">
         <div className="container-shell grid lg:grid-cols-2 gap-12 items-center">

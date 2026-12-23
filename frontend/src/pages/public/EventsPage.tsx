@@ -22,7 +22,7 @@ export default function EventsPage() {
   const events = (data && data.length ? data : fallback).filter(e => e.is_published !== false);
   return (
     <>
-      <PageHero kicker="Events" title="Gather at the Altar" subtitle="Conferences, prayer gatherings, and ministry events across Uganda and the nations." />
+      <PageHero image={`${import.meta.env.BASE_URL}imgs/all-members-and-directors-group-images.jpeg`} kicker="Events" title="Gather at the Altar" subtitle="Conferences, prayer gatherings, and ministry events across Uganda and the nations." />
       <section className="py-20 sm:py-28 bg-pearl">
         <div className="container-shell">
           <Reveal><SectionHeading kicker="Ministry Calendar" title="Upcoming & Annual Events" text="Join us in prayer, worship, and intercession. Administrators confirm actual dates before publishing scheduled events." /></Reveal>

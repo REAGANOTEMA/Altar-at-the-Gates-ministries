@@ -1,6 +1,6 @@
 ﻿import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { Menu, X, ChevronDown, Phone, Mail, Search, Heart, User, Bell } from 'lucide-react';
+import { Menu, X, ChevronDown, Phone, Mail, Search, Heart, User, Bell, Youtube } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useSite } from '@/contexts/SiteContext';
 
@@ -52,7 +52,8 @@ export default function Navbar() {
             <a href={`mailto:${settings.email}`} className="flex items-center gap-1.5 hover:text-gold transition"><Mail size={13} className="text-gold" />{settings.email}</a>
           </div>
           <div className="flex items-center gap-4">
-            <span className="font-accent tracking-[0.2em] text-gold/90">Restoring Godly Altars • Redeeming Gates</span>
+            <a href={settings.youtube_url || 'https://www.youtube.com/@AltarAttheGatesMinistries'} target="_blank" rel="noreferrer" className="hover:text-gold transition inline-flex items-center gap-2"><Youtube size={13} /> YouTube</a>
+            <span className="font-accent tracking-[0.2em] text-gold/90">Restoring Godly Altars  Redeeming Gates</span>
           </div>
         </div>
       </div>
@@ -116,6 +117,7 @@ export default function Navbar() {
           ) : (
             <NavLink key={item.to} to={item.to!} className={({isActive})=>`block py-3 border-b border-white/5 font-medium ${isActive?'text-gold':'text-ivory/90'}`}>{item.label}</NavLink>
           ))}
+          <a href={settings.youtube_url || 'https://www.youtube.com/@AltarAttheGatesMinistries'} target="_blank" rel="noreferrer" className="mt-4 inline-flex items-center gap-2 text-gold text-sm"><Youtube size={15} /> Watch on YouTube</a>
           <div className="flex gap-3 pt-5">
             <Link to="/give" className="btn-gold flex-1 justify-center text-sm">Give Now</Link>
             <Link to={user ? '/portal' : '/login'} className="btn-outline-light flex-1 justify-center text-sm">{user ? 'Dashboard' : 'Login'}</Link>
