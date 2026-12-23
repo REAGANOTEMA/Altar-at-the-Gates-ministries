@@ -9,9 +9,9 @@ const img = (name: string) => `${import.meta.env.BASE_URL}imgs/${name}`;
 const missionImages: Record<string, string> = {
   'agoro-rock-hills-lamwo': img('agoro-mountain.jpg'),
   'mt-rwenzori': img('rwenzori-high-mountain.jpg'),
-  'mt-elgon-mission': img('rwenzori-high-mountain.jpg'),
+  'mt-elgon-mission': img('Mountain-Elgon.jpg'),
   'migingo-island': img('Source-of-the-Nile-in-Uganda.jpg'),
-  'nkonse-ssese-island': img('Source-of-the-Nile-in-Uganda.jpg'),
+  'nkonse-ssese-island': img('Ssese-Islands.jpg'),
   'equator-zero-point': img('Uganda_Equator_at_Kikorongo_equator_line_in_Kasese_District_02.jpg'),
   'kaiso-hoima-oil-region': img('west-nile-gate-pakwach.jpg'),
   'moroto-napak': img('agoro-mountain.jpg'),
@@ -24,14 +24,14 @@ export default function MissionDetailPage() {
   if (!mission) {
     return <div className="min-h-[60vh] flex items-center justify-center bg-pearl"><div className="text-center"><h1 className="font-display text-4xl text-midnight mb-4">Mission Not Found</h1><Link to="/ministry/missions" className="btn-gold">Back to Missions</Link></div></div>;
   }
-  const image = (slug && missionImages[slug]) || img('all-members-and-directors-group-images.jpeg');
+  const image = (slug && missionImages[slug]) || mission.image || img('all-members-and-directors-group-images.jpeg');
   return (
     <>
       <PageHero image={image} kicker="Mission" title={mission.title} subtitle={mission.description} />
       <section className="py-20 sm:py-24 bg-pearl">
         <div className="container-shell grid lg:grid-cols-12 gap-10">
           <div className="lg:col-span-7 space-y-8">
-            <Reveal><MediaPlaceholder src={image} label={`${mission.title}  -  official mission photo`} aspect="aspect-[16/9]" className="rounded-sm" /></Reveal>
+            <Reveal><MediaPlaceholder src={image} label={`${mission.title} — official mission photo`} aspect="aspect-[16/9]" className="rounded-sm" /></Reveal>
             <Reveal>
               <div className="bg-white border border-gold/10 p-8 rounded-sm shadow-card">
                 <p className="section-kicker mb-3">Mission Overview</p>

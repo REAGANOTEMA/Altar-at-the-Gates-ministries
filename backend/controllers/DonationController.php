@@ -3,6 +3,17 @@ declare(strict_types=1);
 
 class DonationController {
     public static function initiate(?PDO $pdo): void {
+        $cfg = app_config();
+        $pesapal = $cfg['pesapal'] ?? [];
+        $enabled = !empty($pesapal['enabled']) && !empty($pesapal['consumer_key']) && !empty($pesapal['consumer_secret']);
+        if (!$enabled) {
+            json_response([
+                'ok' => false,
+                'message' => 'Online giving is being configured and will be enabled soon. Please contact the ministry for giving assistance.',
+                'contact' => ['email'=>'altaratthegatesministries@gmail.com','phone'=>'+256 787 427 243']
+            ], 503);
+        }
+
         if (!$pdo) json_response(['message' => 'Database not configured'], 500);
         $d = get_json_body();
         require_fields($d, ['donor_name','email','amount','currency','purpose']);
@@ -21,13 +32,6 @@ class DonationController {
             'pending', $ref, $now, $now
         ]);
         $donationId = (int)$pdo->lastInsertId();
-
-        $cfg = app_config();
-        $pesapal = $cfg['pesapal'];
-        if (empty($pesapal['consumer_key']) || empty($pesapal['consumer_secret'])) {
-            audit_log($pdo, null, 'donation_initiated_no_pesapal', 'donation', $donationId, ['reference'=>$ref]);
-            json_response(['ok'=>true,'reference'=>$ref,'message'=>'Pesapal credentials are not configured. Donation recorded as pending. Please configure PESAPAL_CONSUMER_KEY/SECRET or use Mobile Money.'], 200);
-        }
 
         try {
             $token = self::getToken($pesapal);
@@ -63,24 +67,23 @@ class DonationController {
             json_response(['ok'=>true,'reference'=>$ref,'order_tracking_id'=>$orderTrackingId,'redirect_url'=>$redirectUrl]);
         } catch (Throwable $e) {
             $pdo->prepare("UPDATE donations SET status='failed', updated_at=? WHERE id=?")->execute([now_sql(), $donationId]);
-            json_response(['message'=>'Could not initiate Pesapal payment: '.$e->getMessage()], 500);
+            json_response(['message'=>'Could not initiate Pesapal payment. Please contact ministry support.'], 500);
         }
     }
 
     public static function callback(?PDO $pdo): void {
-        // Pesapal redirects user here with OrderTrackingId, OrderMerchantReference
         $tracking = sanitize_string($_GET['OrderTrackingId'] ?? '');
         $ref = sanitize_string($_GET['OrderMerchantReference'] ?? '');
         $cfg = app_config();
         $frontend = $cfg['frontend_url'];
         if ($pdo && $tracking) {
-            try { self::verifyAndUpdate($pdo, $tracking, $ref); } catch (Throwable $e) { /* continue redirect */ }
+            try { self::verifyAndUpdate($pdo, $tracking, $ref); } catch (Throwable $e) { }
         }
         $status = 'pending';
         if ($pdo && $ref) {
             try { $s = $pdo->prepare("SELECT status FROM donations WHERE merchant_reference=? LIMIT 1"); $s->execute([$ref]); $status = $s->fetchColumn() ?: 'pending'; } catch(Throwable $e){}
         }
-        $dest = $frontend . '/give/success?reference=' . urlencode($ref) . '&status=' . urlencode((string)$status);
+        $dest = $frontend . '/#/give?reference=' . urlencode($ref) . '&status=' . urlencode((string)$status);
         header('Location: ' . $dest);
         exit;
     }
@@ -95,7 +98,7 @@ class DonationController {
                     ->execute([$tracking,$ref,$notificationType,file_get_contents('php://input') ?: json_encode($_GET), now_sql()]);
             } catch(Throwable $e){}
             if ($tracking) {
-                try { self::verifyAndUpdate($pdo, $tracking, $ref); } catch(Throwable $e) { json_response(['status'=>500,'message'=>$e->getMessage()],500); }
+                try { self::verifyAndUpdate($pdo, $tracking, $ref); } catch(Throwable $e) { json_response(['status'=>500,'message'=>'IPN processing failed'],500); }
             }
         }
         json_response(['orderNotificationType'=>$notificationType,'orderTrackingId'=>$tracking,'orderMerchantReference'=>$ref,'status'=>200]);
@@ -113,13 +116,14 @@ class DonationController {
     public static function adminList(?PDO $pdo): void {
         $user = require_auth($pdo);
         require_role($user, ['super_admin','founder','executive_director','finance_officer','accountant','ministry_admin']);
+        if (!$pdo) { json_response(['data'=>[]]); return; }
         try { json_response(['data'=>$pdo->query("SELECT id,donor_name,email,phone,amount,currency,purpose,status,merchant_reference,order_tracking_id,created_at FROM donations ORDER BY id DESC LIMIT 300")->fetchAll()]); }
         catch(Throwable $e){ json_response(['data'=>[]]); }
     }
 
     private static function verifyAndUpdate(PDO $pdo, string $trackingId, string $ref = ''): void {
         $cfg = app_config(); $pesapal = $cfg['pesapal'];
-        if (empty($pesapal['consumer_key']) || empty($pesapal['consumer_secret'])) return;
+        if (empty($pesapal['consumer_key']) || empty($pesapal['consumer_secret']) || empty($pesapal['enabled'])) return;
         $token = self::getToken($pesapal);
         $url = self::baseUrl($pesapal) . '/Transactions/GetTransactionStatus?orderTrackingId=' . urlencode($trackingId);
         $res = self::apiGet($url, $token);
@@ -173,7 +177,7 @@ class DonationController {
         $body = curl_exec($ch); $err = curl_error($ch); $code = curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);
         if ($body === false) throw new RuntimeException('HTTP error: '.$err);
         $json = json_decode($body, true);
-        if ($code >= 400) throw new RuntimeException('Pesapal error: ' . ($json['message'] ?? $json['error']['message'] ?? $body));
+        if ($code >= 400) throw new RuntimeException('Pesapal error');
         return is_array($json) ? $json : [];
     }
     private static function apiGet(string $url, string $token): array {
@@ -182,7 +186,7 @@ class DonationController {
         $body = curl_exec($ch); $err = curl_error($ch); $code = curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);
         if ($body === false) throw new RuntimeException('HTTP error: '.$err);
         $json = json_decode($body, true);
-        if ($code >= 400) throw new RuntimeException('Pesapal error: ' . ($json['message'] ?? $body));
+        if ($code >= 400) throw new RuntimeException('Pesapal error');
         return is_array($json) ? $json : [];
     }
 }

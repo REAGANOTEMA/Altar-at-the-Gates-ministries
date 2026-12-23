@@ -1,6 +1,5 @@
 <?php
 declare(strict_types=1);
-
 require_once __DIR__ . '/../config/bootstrap.php';
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../middleware/auth.php';
@@ -37,12 +36,12 @@ $method = request_method();
 $GLOBALS['method'] = $method;
 $GLOBALS['path'] = $path;
 
-try {
-    $pdo = db();
-} catch (Throwable $e) {
-    // Allow health/static responses even without DB
-    $pdo = null;
-}
+$websitePdo = null;
+$systemPdo = null;
+try { $websitePdo = db_website(); } catch (Throwable $e) { $websitePdo = null; }
+try { $systemPdo = db_system(); } catch (Throwable $e) { $systemPdo = null; }
+// legacy
+$pdo = $websitePdo;
 
 function route(string $method, string $pattern, string $path): ?array {
     $regex = '#^' . preg_replace('#\{([a-zA-Z_]+)\}#', '(?P<$1>[^/]+)', $pattern) . '$#';
@@ -56,50 +55,61 @@ function route(string $method, string $pattern, string $path): ?array {
 }
 
 try {
-    // Health
     if ($params = route('GET', '/', $path)) json_response(['ok' => true, 'service' => 'Altar at the Gates Ministries API']);
-    if ($params = route('GET', '/health', $path)) json_response(['ok' => true, 'time' => now_sql()]);
+    if ($params = route('GET', '/health', $path)) json_response(['ok' => true, 'time' => now_sql(), 'db' => ['website'=>db_available('website'),'system'=>db_available('system')]]);
 
-    // Auth
-    if (route('POST', '/auth/register', $path)) AuthController::register($pdo);
-    if (route('POST', '/auth/login', $path)) AuthController::login($pdo);
-    if (route('POST', '/auth/logout', $path)) AuthController::logout($pdo);
-    if (route('GET', '/auth/me', $path)) AuthController::me($pdo);
-    if (route('POST', '/auth/forgot-password', $path)) AuthController::forgotPassword($pdo);
+    // Auth (system)
+    if (route('POST', '/auth/register', $path)) AuthController::register($systemPdo);
+    if (route('POST', '/auth/login', $path)) AuthController::login($systemPdo);
+    if (route('POST', '/auth/logout', $path)) AuthController::logout($systemPdo);
+    if (route('GET', '/auth/me', $path)) AuthController::me($systemPdo);
+    if (route('POST', '/auth/forgot-password', $path)) AuthController::forgotPassword($systemPdo);
 
-    // Public content
-    if (route('GET', '/settings/public', $path)) json_response(['settings' => $pdo ? public_settings($pdo) : (require __DIR__ . '/../config/config.php')]);
-    if (route('GET', '/hero-slides', $path)) ContentController::heroSlides($pdo);
-    if (route('GET', '/daily-words', $path)) ContentController::dailyWords($pdo);
-    if ($params = route('GET', '/daily-words/{id}', $path)) ContentController::dailyWord($pdo, (int)$params['id']);
-    if (route('GET', '/events', $path)) ContentController::events($pdo);
-    if ($params = route('GET', '/events/{slug}', $path)) ContentController::event($pdo, $params['slug']);
-    if (route('GET', '/missions', $path)) ContentController::missions($pdo);
-    if ($params = route('GET', '/missions/{slug}', $path)) ContentController::mission($pdo, $params['slug']);
-    if (route('GET', '/gates/national', $path)) ContentController::nationalGates($pdo);
-    if ($params = route('GET', '/gates/national/{slug}', $path)) ContentController::nationalGate($pdo, $params['slug']);
-    if (route('GET', '/gates/international', $path)) ContentController::internationalGates($pdo);
-    if ($params = route('GET', '/gates/international/{slug}', $path)) ContentController::internationalGate($pdo, $params['slug']);
-    if (route('GET', '/leadership', $path)) ContentController::leadership($pdo);
-    if (route('GET', '/testimonies', $path)) ContentController::testimonies($pdo);
-    if (route('POST', '/contact', $path)) ContentController::contact($pdo);
-    if (route('POST', '/prayer-requests', $path)) ContentController::prayerRequest($pdo);
+    // Public content (website)
+    if (route('GET', '/settings/public', $path)) json_response(['settings' => $websitePdo ? public_settings($websitePdo) : (require __DIR__ . '/../config/config.php')]);
+    if (route('GET', '/hero-slides', $path)) ContentController::heroSlides($websitePdo);
+    if (route('GET', '/daily-words', $path)) ContentController::dailyWords($websitePdo);
+    if ($params = route('GET', '/daily-words/{id}', $path)) ContentController::dailyWord($websitePdo, (int)$params['id']);
+    if (route('GET', '/events', $path)) ContentController::events($websitePdo);
+    if ($params = route('GET', '/events/{slug}', $path)) ContentController::event($websitePdo, $params['slug']);
+    if (route('GET', '/missions', $path)) ContentController::missions($websitePdo);
+    if ($params = route('GET', '/missions/{slug}', $path)) ContentController::mission($websitePdo, $params['slug']);
+    if (route('GET', '/gates/national', $path)) ContentController::nationalGates($websitePdo);
+    if ($params = route('GET', '/gates/national/{slug}', $path)) ContentController::nationalGate($websitePdo, $params['slug']);
+    if (route('GET', '/gates/international', $path)) ContentController::internationalGates($websitePdo);
+    if ($params = route('GET', '/gates/international/{slug}', $path)) ContentController::internationalGate($websitePdo, $params['slug']);
+    if (route('GET', '/leadership', $path)) ContentController::leadership($websitePdo);
+    if (route('GET', '/testimonies', $path)) ContentController::testimonies($websitePdo);
 
-    // Donations / Pesapal
-    if (route('POST', '/donations/initiate', $path)) DonationController::initiate($pdo);
-    if (route('GET', '/donations/callback', $path)) DonationController::callback($pdo);
-    if (route('POST', '/donations/ipn', $path)) DonationController::ipn($pdo);
-    if (route('GET', '/donations/status/{reference}', $path)) { /* handled below */ }
-    if ($params = route('GET', '/donations/status/{reference}', $path)) DonationController::status($pdo, $params['reference']);
+    // Forms (system)
+    if (route('POST', '/contact', $path)) ContentController::contact($systemPdo);
+    if (route('POST', '/prayer-requests', $path)) ContentController::prayerRequest($systemPdo);
 
-    // Admin (basic)
-    if (route('GET', '/admin/overview', $path)) ContentController::adminOverview($pdo);
-    if (route('GET', '/admin/messages', $path)) ContentController::adminMessages($pdo);
-    if (route('GET', '/admin/donations', $path)) DonationController::adminList($pdo);
-    if (route('GET', '/admin/users', $path)) ContentController::adminUsers($pdo);
-    if (route('POST', '/admin/daily-words', $path)) ContentController::adminCreateDailyWord($pdo);
-    if (route('POST', '/admin/events', $path)) ContentController::adminCreateEvent($pdo);
-    if (route('POST', '/admin/settings', $path)) ContentController::adminSaveSettings($pdo);
+    // Newsletter (website)
+    if (route('POST', '/newsletter', $path)) ContentController::newsletter($websitePdo);
+
+    // Donations / Pesapal (system) - DISABLED until go-live
+    if (route('POST', '/donations/initiate', $path)) DonationController::initiate($systemPdo);
+    if (route('GET', '/donations/callback', $path)) DonationController::callback($systemPdo);
+    if (route('POST', '/donations/ipn', $path)) DonationController::ipn($systemPdo);
+    if ($params = route('GET', '/donations/status/{reference}', $path)) DonationController::status($systemPdo, $params['reference']);
+
+    // Chatbot (website knowledge + system conversation log)
+    if (route('POST', '/chatbot/message', $path)) ContentController::chatbot($systemPdo, $websitePdo);
+
+    // Admin (mixed)
+    if (route('GET', '/admin/overview', $path)) ContentController::adminOverview($systemPdo, $websitePdo);
+    if (route('GET', '/admin/messages', $path)) ContentController::adminMessages($systemPdo);
+    if (route('GET', '/admin/prayer-requests', $path)) ContentController::adminPrayerRequests($systemPdo);
+    if (route('GET', '/admin/donations', $path)) DonationController::adminList($systemPdo);
+    if (route('GET', '/admin/users', $path)) ContentController::adminUsers($systemPdo);
+    if (route('POST', '/admin/daily-words', $path)) ContentController::adminCreateDailyWord($websitePdo, $systemPdo);
+    if (route('POST', '/admin/events', $path)) ContentController::adminCreateEvent($websitePdo, $systemPdo);
+    if (route('POST', '/admin/settings', $path)) ContentController::adminSaveSettings($websitePdo, $systemPdo);
+    if (route('GET', '/admin/notifications', $path)) ContentController::notifications($systemPdo);
+
+    // Member
+    if (route('GET', '/member/overview', $path)) ContentController::memberOverview($systemPdo, $websitePdo);
 
     json_response(['message' => 'Not found', 'path' => $path], 404);
 } catch (Throwable $e) {
@@ -111,4 +121,3 @@ try {
     }
     json_response($payload, $code);
 }
-

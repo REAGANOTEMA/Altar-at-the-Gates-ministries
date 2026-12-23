@@ -1,4 +1,4 @@
-import PageHero from '@/components/common/PageHero';
+﻿import PageHero from '@/components/common/PageHero';
 import { Reveal, SectionHeading } from '@/components/common/Reveal';
 import MediaPlaceholder from '@/components/common/MediaPlaceholder';
 import TiltCard from '@/components/common/TiltCard';
@@ -6,12 +6,12 @@ import TiltCard from '@/components/common/TiltCard';
 const img = (name: string) => `${import.meta.env.BASE_URL}imgs/${name}`;
 
 const leaders = [
-  { name: 'Evangelist Catherine Miriam Atiang', title: 'Founder & Vision Bearer', bio: 'Called by God to restore godly altars and deal with territorial gates.', image: img('vision-bearer-teaching-intercessors-also-use-this-image-because-it-is-the-best-of-her.jpeg') },
-  { name: 'Pr. Mulungi Joseph', title: 'Chairman / Executive Leadership', bio: 'Executive leadership member supporting the ministry mandate and governance.', image: img('chairman-pr-mulungi.jpeg') },
-  { name: 'Pr. Andrew Wakabi', title: 'Chairman of Committee / Executive Member', bio: 'Ministry operations and coordination.', image: img('chairman-of-committee-pr-andrew-wakabi.jpeg') },
-  { name: 'Pr. Mafalda Ongom', title: 'Director of Finance', bio: 'Overseeing ministry finance stewardship and accountability.', image: img('director-finance-pr-mafalda-ongom.jpeg') },
-  { name: 'Pr. George Wabeyere', title: 'Executive Member', bio: 'Supporting the vision and mission of the ministry.' },
-  { name: 'Br. Francis Obong', title: 'Executive Member', bio: 'Administrative and support services.' },
+  { name: 'Evangelist Catherine Miriam Atiang Tagoboleka', title: 'Founder & Vision Bearer / Executive Director', bio: 'Called by God to restore godly altars and deal with territorial gates across Uganda and the nations.', image: img('vision-bearer-teaching-intercessors-also-use-this-image-because-it-is-the-best-of-her.jpeg') },
+  { name: 'Pr. Mulungi Joseph', title: 'Chairman, Board of Directors / Patron, Southern Gate', bio: 'Provides board leadership and spiritual oversight for the ministry mandate and the Southern Gate assignment.', image: img('chairman-board-of-directors-pr-mulungi.jpeg') },
+  { name: 'Pr. Andrew Wakabi', title: 'Executive Chairman of Committee / Patron, Northern Gate', bio: 'Leads executive committee operations and supports Northern Gate assignments with prayerful governance.', image: img('executive-chairman-of-committee-pr-wakabi.jpeg') },
+  { name: 'Pr. Nyaketcho Grace', title: 'Assistant Chairperson', bio: 'Supports executive committee leadership, coordination, and ministry administration.', image: img('assistant-chairman-committee.jpeg') },
+  { name: 'Pr. Mafalda Ongom', title: 'Director of Finance', bio: 'Oversees ministry finance stewardship and accountability with integrity.', image: img('director-finance-pr-mafalda-ongom.jpeg') },
+  { name: 'Evangelist Catherine (Apostle Catherine)', title: 'Vision Bearer / Intercessory Leader', bio: 'Leads territorial prayer missions, altar restoration assignments, and intercessory training.', image: img('apostle-catherine.jpeg') },
 ];
 
 const board = [
@@ -23,15 +23,15 @@ const board = [
 const committees = [
   { name: 'Prayer & Intercession Committee', title: 'Committee', bio: 'Coordinates prayer movements, altar assignments, and intercessory teams.', image: img('prayer-room.jpeg') },
   { name: 'Missions & Outreach Committee', title: 'Committee', bio: 'Plans territorial missions, evangelism outreaches, and gate assignments.', image: img('two-members-holding-banner-arise-uganda-arise-africa-this-is-the-time.jpeg') },
-  { name: 'Worship & Events Committee', title: 'Committee', bio: 'Supports conferences, gatherings, and ministry event coordination.', image: img('all-members-and-directors-group-images.jpeg') },
-  { name: 'Media & Communications Committee', title: 'Committee', bio: 'Manages communications, media, testimonies, and public ministry updates.', image: img('vision-bearer-preaching-to-prayer-wariors.jpeg') },
+  { name: 'Worship & Events Committee', title: 'Committee', bio: 'Supports conferences, gatherings, and ministry event coordination.', image: img('vision-bearer-preaching-to-prayer-wariors.jpeg') },
+  { name: 'Media & Communications Committee', title: 'Committee', bio: 'Manages communications, media, testimonies, and public ministry updates.', image: img('vision-bearer-teaching.jpeg') },
 ];
 
 const members = [
   { name: 'Altar Prayer Watchers', title: 'Members', bio: 'Serving in prayer, missions, and ministry support.', image: img('altar-members-prayer-watchers.jpeg') },
   { name: 'Intercession Team', title: 'Members', bio: 'Standing in intercession and community outreach.', image: img('watchers-altar-prayer-team-members.jpeg') },
-  { name: 'Ministry Family', title: 'Members', bio: 'Supporting worship, events, and altar assignments.', image: img('all-members-and-directors-group-images.jpeg') },
-  { name: 'Arise Uganda, Arise Africa', title: 'Members', bio: 'Committed to the mandate and ministry growth.', image: img('two-members-holding-banner-arise-uganda-arise-africa-this-is-the-time.jpeg') },
+  { name: 'Women Intercessors', title: 'Members', bio: 'Women standing in the gap for families, churches, and nations.', image: img('woman-intercessors.jpeg') },
+  { name: 'Men Intercessors', title: 'Members', bio: 'Men called to stand at the gates as priests and prayer warriors.', image: img('men-intercessors.jpeg') },
 ];
 
 function PersonCard({ name, title, bio, delay = 0, aspect = 'aspect-[4/5]', image }: { name: string; title: string; bio: string; delay?: number; aspect?: string; image?: string }) {
@@ -40,7 +40,7 @@ function PersonCard({ name, title, bio, delay = 0, aspect = 'aspect-[4/5]', imag
       <TiltCard className="h-full">
         <div className="card-premium overflow-hidden h-full bg-white/95 backdrop-blur">
           <div className="relative">
-            <MediaPlaceholder src={image} label={`${name}  -  official portrait`} aspect={aspect} />
+            <MediaPlaceholder src={image} label={`${name} — official portrait`} aspect={aspect} />
             <div className="absolute inset-0 bg-gradient-to-t from-midnight/60 via-transparent to-transparent pointer-events-none" />
             <div className="absolute bottom-3 left-3 right-3">
               <span className="inline-block px-3 py-1 bg-midnight/55 border border-gold/25 text-gold text-[10px] font-accent tracking-[0.2em] uppercase backdrop-blur-sm">{title}</span>
@@ -104,7 +104,7 @@ export default function LeadershipPage() {
               <Reveal key={m.name + i} delay={i*0.05}>
                 <TiltCard className="h-full">
                   <div className="h-full border border-gold/15 bg-white/[0.03] overflow-hidden rounded-sm">
-                    <MediaPlaceholder src={m.image} label={`${m.name}  -  official portrait`} aspect="aspect-[4/5]" />
+                    <MediaPlaceholder src={m.image} label={`${m.name} — official portrait`} aspect="aspect-[4/5]" />
                     <div className="p-5">
                       <p className="text-gold font-accent text-[10px] tracking-[0.2em] uppercase mb-2">{m.title}</p>
                       <h3 className="font-display text-xl text-ivory mb-2">{m.name}</h3>

@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import Navbar from './Navbar';
 import Footer from './Footer';
 import MobileAppBar from './MobileAppBar';
+import ChatbotWidget from '@/components/common/ChatbotWidget';
 
 export default function PublicLayout() {
   const { pathname, hash } = useLocation();
@@ -22,7 +23,7 @@ export default function PublicLayout() {
       </main>
       <Footer />
       <MobileAppBar />
+      <ChatbotWidget />
     </div>
   );
 }
-
