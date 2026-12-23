@@ -1,0 +1,804 @@
+-- phpMyAdmin SQL Dump
+-- version 5.2.3
+-- https://www.phpmyadmin.net/
+--
+-- Host: localhost:3306
+-- Generation Time: Dec 23, 2026 at 04:07 PM
+-- Server version: 10.11.19-MariaDB
+-- PHP Version: 7.4.33
+
+SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
+START TRANSACTION;
+SET time_zone = "+00:00";
+
+
+/*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
+/*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
+/*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
+/*!40101 SET NAMES utf8mb4 */;
+
+--
+-- Database: `altaratthegate_system`
+--
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `ai_conversations`
+--
+
+CREATE TABLE `ai_conversations` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `user_id` int(10) UNSIGNED DEFAULT NULL,
+  `session_key` varchar(120) DEFAULT NULL,
+  `created_at` datetime DEFAULT NULL,
+  `updated_at` datetime DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `ai_knowledge_base`
+--
+
+CREATE TABLE `ai_knowledge_base` (
+  `id` int(10) UNSIGNED NOT NULL,
+  `category` varchar(120) DEFAULT NULL,
+  `question` varchar(500) NOT NULL,
+  `answer` text NOT NULL,
+  `keywords` varchar(500) DEFAULT NULL,
+  `is_active` tinyint(1) NOT NULL DEFAULT 1,
+  `sort_order` int(11) NOT NULL DEFAULT 0,
+  `created_at` datetime DEFAULT NULL,
+  `updated_at` datetime DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `ai_knowledge_base`
+--
+
+INSERT INTO `ai_knowledge_base` (`id`, `category`, `question`, `answer`, `keywords`, `is_active`, `sort_order`, `created_at`, `updated_at`) VALUES
+(1, 'About', 'What is Altar at the Gates Ministries Uganda?', 'Altar at the Gates Ministries Uganda is a prophetic intercessory ministry founded in 2016 and officially launched in 2017 at the Source of the River Nile in Jinja, Uganda. It is mandated to restore godly altars, redeem gates, and raise intercessors for national and global transformation.', 'about,ministry,altar,gates,uganda,mission', 1, 1, '2026-12-23 22:05:38', '2026-12-23 22:05:38'),
+(2, 'Founder', 'Who is the founder?', 'The ministry was founded by Evangelist Catherine Miriam Atiang Tagoboleka, Vision Bearer and Executive Director, following a divine instruction in 2015 to deal with spiritual gates and evil altars.', 'founder,catherine,vision bearer,leader', 1, 2, '2026-12-23 22:05:38', '2026-12-23 22:05:38'),
+(3, 'Contact', 'How can I contact the ministry?', 'You can contact Altar at the Gates Ministries via email at altaratthegatesministries@gmail.com or phone/WhatsApp +256 787 427 243 / +256 752 205 423. Headquarters: Source of the River Nile, Jinja, Uganda.', 'contact,phone,email,whatsapp,address', 1, 3, '2026-12-23 22:05:38', '2026-12-23 22:05:38'),
+(4, 'Giving', 'How can I give or partner?', 'You can support the ministry through the Partner page. Online Pesapal payment is being configured and will be enabled when official payment setup is complete. For giving assistance, contact the ministry at altaratthegatesministries@gmail.com or +256 787 427 243.', 'give,donate,partner,support,pesapal,offering', 1, 4, '2026-12-23 22:05:38', '2026-12-23 22:05:38'),
+(5, 'Events', 'Where can I find events?', 'Visit the Events page to see upcoming conferences and gatherings. Ministry administrators publish confirmed dates and registration details.', 'events,conference,gathering,calendar', 1, 5, '2026-12-23 22:05:38', '2026-12-23 22:05:38'),
+(6, 'Daily Word', 'What is Daily Word?', 'Daily Word is the ministry devotional section where published scriptures, teachings, and prayer points are shared for spiritual growth and intercession.', 'daily word,devotional,scripture,prayer', 1, 6, '2026-12-23 22:05:38', '2026-12-23 22:05:38'),
+(7, 'Gates', 'What are the national gates?', 'The four major national gates are Eastern Gate (Source of the River Nile, Jinja), Southern Gate (Equator Zero Point, Kayabwe), Western Gate (Rwenzori Mountains), and Northern Gate (Agoro Hills, Lamwo).', 'gates,national,eastern,southern,western,northern', 1, 7, '2026-12-23 22:05:38', '2026-12-23 22:05:38');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `ai_messages`
+--
+
+CREATE TABLE `ai_messages` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `conversation_id` bigint(20) UNSIGNED NOT NULL,
+  `role` enum('user','assistant','system') NOT NULL,
+  `message` text NOT NULL,
+  `created_at` datetime DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `audit_logs`
+--
+
+CREATE TABLE `audit_logs` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `user_id` int(10) UNSIGNED DEFAULT NULL,
+  `action` varchar(120) NOT NULL,
+  `entity` varchar(120) NOT NULL,
+  `entity_id` varchar(120) DEFAULT NULL,
+  `meta_json` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`meta_json`)),
+  `ip_address` varchar(64) DEFAULT NULL,
+  `created_at` datetime DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `contact_inquiries`
+--
+
+CREATE TABLE `contact_inquiries` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `name` varchar(180) NOT NULL,
+  `email` varchar(180) NOT NULL,
+  `phone` varchar(60) DEFAULT NULL,
+  `subject` varchar(255) DEFAULT NULL,
+  `category` varchar(120) DEFAULT NULL,
+  `message` text NOT NULL,
+  `consent` tinyint(1) NOT NULL DEFAULT 0,
+  `status` enum('new','in_progress','responded','closed') NOT NULL DEFAULT 'new',
+  `assigned_to` int(10) UNSIGNED DEFAULT NULL,
+  `handled_by` int(10) UNSIGNED DEFAULT NULL,
+  `responded_at` datetime DEFAULT NULL,
+  `created_at` datetime DEFAULT NULL,
+  `updated_at` datetime DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `conversations`
+--
+
+CREATE TABLE `conversations` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `subject` varchar(255) DEFAULT NULL,
+  `type` enum('direct','support','prayer','admin') NOT NULL DEFAULT 'direct',
+  `created_by` int(10) UNSIGNED DEFAULT NULL,
+  `status` enum('open','closed') NOT NULL DEFAULT 'open',
+  `created_at` datetime DEFAULT NULL,
+  `updated_at` datetime DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `conversation_participants`
+--
+
+CREATE TABLE `conversation_participants` (
+  `conversation_id` bigint(20) UNSIGNED NOT NULL,
+  `user_id` int(10) UNSIGNED NOT NULL,
+  `last_read_at` datetime DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `donations`
+--
+
+CREATE TABLE `donations` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `donor_name` varchar(180) NOT NULL,
+  `email` varchar(180) NOT NULL,
+  `phone` varchar(60) DEFAULT NULL,
+  `country` varchar(120) DEFAULT NULL,
+  `amount` decimal(12,2) NOT NULL,
+  `currency` varchar(10) NOT NULL DEFAULT 'UGX',
+  `purpose` varchar(255) DEFAULT NULL,
+  `message` text DEFAULT NULL,
+  `is_monthly` tinyint(1) NOT NULL DEFAULT 0,
+  `is_anonymous` tinyint(1) NOT NULL DEFAULT 0,
+  `consent` tinyint(1) NOT NULL DEFAULT 0,
+  `status` varchar(40) NOT NULL DEFAULT 'pending',
+  `merchant_reference` varchar(120) DEFAULT NULL,
+  `order_tracking_id` varchar(120) DEFAULT NULL,
+  `ipn_id` varchar(120) DEFAULT NULL,
+  `payment_method` varchar(80) DEFAULT NULL,
+  `created_at` datetime DEFAULT NULL,
+  `updated_at` datetime DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `donation_receipts`
+--
+
+CREATE TABLE `donation_receipts` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `donation_id` bigint(20) UNSIGNED NOT NULL,
+  `receipt_number` varchar(80) NOT NULL,
+  `issued_at` datetime DEFAULT NULL,
+  `created_at` datetime DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `member_profiles`
+--
+
+CREATE TABLE `member_profiles` (
+  `id` int(10) UNSIGNED NOT NULL,
+  `user_id` int(10) UNSIGNED NOT NULL,
+  `bio` text DEFAULT NULL,
+  `ministry_role` varchar(180) DEFAULT NULL,
+  `location` varchar(180) DEFAULT NULL,
+  `joined_at` datetime DEFAULT NULL,
+  `created_at` datetime DEFAULT NULL,
+  `updated_at` datetime DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `messages`
+--
+
+CREATE TABLE `messages` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `conversation_id` bigint(20) UNSIGNED NOT NULL,
+  `sender_user_id` int(10) UNSIGNED DEFAULT NULL,
+  `body` text NOT NULL,
+  `is_system` tinyint(1) NOT NULL DEFAULT 0,
+  `created_at` datetime DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `notifications`
+--
+
+CREATE TABLE `notifications` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `user_id` int(10) UNSIGNED DEFAULT NULL,
+  `role_name` varchar(80) DEFAULT NULL,
+  `type` varchar(80) NOT NULL,
+  `title` varchar(255) NOT NULL,
+  `body` text DEFAULT NULL,
+  `link` varchar(500) DEFAULT NULL,
+  `is_read` tinyint(1) NOT NULL DEFAULT 0,
+  `created_at` datetime DEFAULT NULL,
+  `read_at` datetime DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `password_resets`
+--
+
+CREATE TABLE `password_resets` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `user_id` int(10) UNSIGNED NOT NULL,
+  `token` varchar(255) NOT NULL,
+  `expires_at` datetime NOT NULL,
+  `used_at` datetime DEFAULT NULL,
+  `created_at` datetime DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `payment_transactions`
+--
+
+CREATE TABLE `payment_transactions` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `donation_id` bigint(20) UNSIGNED DEFAULT NULL,
+  `merchant_reference` varchar(120) DEFAULT NULL,
+  `order_tracking_id` varchar(120) DEFAULT NULL,
+  `status` varchar(40) DEFAULT NULL,
+  `amount` decimal(12,2) DEFAULT NULL,
+  `currency` varchar(10) DEFAULT NULL,
+  `provider` varchar(40) DEFAULT NULL,
+  `raw_request` longtext DEFAULT NULL,
+  `raw_response` longtext DEFAULT NULL,
+  `raw_status_response` longtext DEFAULT NULL,
+  `created_at` datetime DEFAULT NULL,
+  `updated_at` datetime DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `payment_webhooks`
+--
+
+CREATE TABLE `payment_webhooks` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `provider` varchar(40) DEFAULT NULL,
+  `order_tracking_id` varchar(120) DEFAULT NULL,
+  `merchant_reference` varchar(120) DEFAULT NULL,
+  `notification_type` varchar(80) DEFAULT NULL,
+  `payload` longtext DEFAULT NULL,
+  `created_at` datetime DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `permissions`
+--
+
+CREATE TABLE `permissions` (
+  `id` int(10) UNSIGNED NOT NULL,
+  `name` varchar(120) NOT NULL,
+  `label` varchar(180) DEFAULT NULL,
+  `created_at` datetime DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `permissions`
+--
+
+INSERT INTO `permissions` (`id`, `name`, `label`, `created_at`) VALUES
+(1, 'manage_users', 'Manage users', '2026-12-23 22:05:38'),
+(2, 'manage_content', 'Manage content', '2026-12-23 22:05:38'),
+(3, 'manage_events', 'Manage events', '2026-12-23 22:05:38'),
+(4, 'manage_daily_words', 'Manage daily words', '2026-12-23 22:05:38'),
+(5, 'manage_media', 'Manage media', '2026-12-23 22:05:38'),
+(6, 'manage_communications', 'Manage communications', '2026-12-23 22:05:38'),
+(7, 'view_donations', 'View donations', '2026-12-23 22:05:38'),
+(8, 'manage_settings', 'Manage settings', '2026-12-23 22:05:38'),
+(9, 'view_reports', 'View reports', '2026-12-23 22:05:38');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `prayer_requests`
+--
+
+CREATE TABLE `prayer_requests` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `name` varchar(180) NOT NULL,
+  `email` varchar(180) DEFAULT NULL,
+  `phone` varchar(60) DEFAULT NULL,
+  `category` varchar(120) DEFAULT NULL,
+  `request_text` text NOT NULL,
+  `is_confidential` tinyint(1) NOT NULL DEFAULT 0,
+  `is_public_approved` tinyint(1) NOT NULL DEFAULT 0,
+  `status` enum('new','praying','responded','closed') NOT NULL DEFAULT 'new',
+  `assigned_to` int(10) UNSIGNED DEFAULT NULL,
+  `responded_at` datetime DEFAULT NULL,
+  `created_at` datetime DEFAULT NULL,
+  `updated_at` datetime DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `roles`
+--
+
+CREATE TABLE `roles` (
+  `id` int(10) UNSIGNED NOT NULL,
+  `name` varchar(80) NOT NULL,
+  `label` varchar(120) NOT NULL,
+  `created_at` datetime DEFAULT NULL,
+  `updated_at` datetime DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `roles`
+--
+
+INSERT INTO `roles` (`id`, `name`, `label`, `created_at`, `updated_at`) VALUES
+(1, 'super_admin', 'Super Admin', '2026-12-23 22:05:38', '2026-12-23 22:05:38'),
+(2, 'founder', 'Founder / Vision Bearer', '2026-12-23 22:05:38', '2026-12-23 22:05:38'),
+(3, 'executive_director', 'Executive Director', '2026-12-23 22:05:38', '2026-12-23 22:05:38'),
+(4, 'board_member', 'Board Member', '2026-12-23 22:05:38', '2026-12-23 22:05:38'),
+(5, 'ministry_admin', 'Ministry Admin', '2026-12-23 22:05:38', '2026-12-23 22:05:38'),
+(6, 'national_gate_coordinator', 'National Gate Coordinator', '2026-12-23 22:05:38', '2026-12-23 22:05:38'),
+(7, 'international_gate_coordinator', 'International Gate Coordinator', '2026-12-23 22:05:38', '2026-12-23 22:05:38'),
+(8, 'events_manager', 'Events Manager', '2026-12-23 22:05:38', '2026-12-23 22:05:38'),
+(9, 'missions_manager', 'Missions Manager', '2026-12-23 22:05:38', '2026-12-23 22:05:38'),
+(10, 'daily_word_editor', 'Daily Word Editor', '2026-12-23 22:05:38', '2026-12-23 22:05:38'),
+(11, 'communications_officer', 'Communications Officer', '2026-12-23 22:05:38', '2026-12-23 22:05:38'),
+(12, 'prayer_coordinator', 'Prayer Coordinator', '2026-12-23 22:05:38', '2026-12-23 22:05:38'),
+(13, 'finance_officer', 'Finance Officer', '2026-12-23 22:05:38', '2026-12-23 22:05:38'),
+(14, 'accountant', 'Accountant', '2026-12-23 22:05:38', '2026-12-23 22:05:38'),
+(15, 'media_manager', 'Media Manager', '2026-12-23 22:05:38', '2026-12-23 22:05:38'),
+(16, 'content_editor', 'Content Editor', '2026-12-23 22:05:38', '2026-12-23 22:05:38'),
+(17, 'member', 'Registered Member', '2026-12-23 22:05:38', '2026-12-23 22:05:38');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `role_permissions`
+--
+
+CREATE TABLE `role_permissions` (
+  `role_id` int(10) UNSIGNED NOT NULL,
+  `permission_id` int(10) UNSIGNED NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `role_permissions`
+--
+
+INSERT INTO `role_permissions` (`role_id`, `permission_id`) VALUES
+(1, 1),
+(1, 2),
+(1, 3),
+(1, 4),
+(1, 5),
+(1, 6),
+(1, 7),
+(1, 8),
+(1, 9),
+(2, 1),
+(2, 2),
+(2, 3),
+(2, 4),
+(2, 5),
+(2, 6),
+(2, 7),
+(2, 8),
+(2, 9),
+(3, 1),
+(3, 2),
+(3, 3),
+(3, 4),
+(3, 5),
+(3, 6),
+(3, 7),
+(3, 8),
+(3, 9),
+(5, 1),
+(5, 2),
+(5, 3),
+(5, 4),
+(5, 5),
+(5, 6),
+(5, 7),
+(5, 8),
+(5, 9);
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `users`
+--
+
+CREATE TABLE `users` (
+  `id` int(10) UNSIGNED NOT NULL,
+  `name` varchar(180) NOT NULL,
+  `email` varchar(180) NOT NULL,
+  `phone` varchar(60) DEFAULT NULL,
+  `country` varchar(120) DEFAULT NULL,
+  `password_hash` varchar(255) NOT NULL,
+  `avatar_url` varchar(500) DEFAULT NULL,
+  `status` enum('active','disabled','pending') NOT NULL DEFAULT 'active',
+  `email_verified_at` datetime DEFAULT NULL,
+  `last_login_at` datetime DEFAULT NULL,
+  `created_at` datetime DEFAULT NULL,
+  `updated_at` datetime DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `users`
+--
+
+INSERT INTO `users` (`id`, `name`, `email`, `phone`, `country`, `password_hash`, `avatar_url`, `status`, `email_verified_at`, `last_login_at`, `created_at`, `updated_at`) VALUES
+(1, 'Ministry Super Admin', 'admin@altaratthegatesministries.org', '+256787427243', 'Uganda', '$2y$10$Mmj57t9GGDUAgCaGNDQyTOAISagQdRPVmR9TB13sRxjE6UKY4wlEq', NULL, 'active', '2026-12-23 22:05:38', NULL, '2026-12-23 22:05:38', '2026-12-23 22:05:38');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `user_roles`
+--
+
+CREATE TABLE `user_roles` (
+  `user_id` int(10) UNSIGNED NOT NULL,
+  `role_id` int(10) UNSIGNED NOT NULL,
+  `created_at` datetime DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `user_roles`
+--
+
+INSERT INTO `user_roles` (`user_id`, `role_id`, `created_at`) VALUES
+(1, 1, '2026-12-23 22:05:38');
+
+--
+-- Indexes for dumped tables
+--
+
+--
+-- Indexes for table `ai_conversations`
+--
+ALTER TABLE `ai_conversations`
+  ADD PRIMARY KEY (`id`);
+
+--
+-- Indexes for table `ai_knowledge_base`
+--
+ALTER TABLE `ai_knowledge_base`
+  ADD PRIMARY KEY (`id`);
+ALTER TABLE `ai_knowledge_base` ADD FULLTEXT KEY `ft_ai_qa` (`question`,`answer`,`keywords`);
+
+--
+-- Indexes for table `ai_messages`
+--
+ALTER TABLE `ai_messages`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `idx_ai_msg_conv` (`conversation_id`,`created_at`);
+
+--
+-- Indexes for table `audit_logs`
+--
+ALTER TABLE `audit_logs`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `idx_audit_user` (`user_id`),
+  ADD KEY `idx_audit_entity` (`entity`,`entity_id`),
+  ADD KEY `idx_audit_created` (`created_at`);
+
+--
+-- Indexes for table `contact_inquiries`
+--
+ALTER TABLE `contact_inquiries`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `idx_contact_status` (`status`),
+  ADD KEY `idx_contact_created` (`created_at`);
+
+--
+-- Indexes for table `conversations`
+--
+ALTER TABLE `conversations`
+  ADD PRIMARY KEY (`id`);
+
+--
+-- Indexes for table `conversation_participants`
+--
+ALTER TABLE `conversation_participants`
+  ADD PRIMARY KEY (`conversation_id`,`user_id`),
+  ADD KEY `fk_cp_user` (`user_id`);
+
+--
+-- Indexes for table `donations`
+--
+ALTER TABLE `donations`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `idx_don_status` (`status`),
+  ADD KEY `idx_don_ref` (`merchant_reference`);
+
+--
+-- Indexes for table `donation_receipts`
+--
+ALTER TABLE `donation_receipts`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `uniq_receipt_donation` (`donation_id`);
+
+--
+-- Indexes for table `member_profiles`
+--
+ALTER TABLE `member_profiles`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `user_id` (`user_id`);
+
+--
+-- Indexes for table `messages`
+--
+ALTER TABLE `messages`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `idx_msg_conv` (`conversation_id`,`created_at`);
+
+--
+-- Indexes for table `notifications`
+--
+ALTER TABLE `notifications`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `idx_notif_user_read` (`user_id`,`is_read`),
+  ADD KEY `idx_notif_role` (`role_name`),
+  ADD KEY `idx_notif_created` (`created_at`);
+
+--
+-- Indexes for table `password_resets`
+--
+ALTER TABLE `password_resets`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `idx_pr_user` (`user_id`),
+  ADD KEY `idx_pr_token` (`token`);
+
+--
+-- Indexes for table `payment_transactions`
+--
+ALTER TABLE `payment_transactions`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `idx_pt_ref` (`merchant_reference`);
+
+--
+-- Indexes for table `payment_webhooks`
+--
+ALTER TABLE `payment_webhooks`
+  ADD PRIMARY KEY (`id`);
+
+--
+-- Indexes for table `permissions`
+--
+ALTER TABLE `permissions`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `name` (`name`);
+
+--
+-- Indexes for table `prayer_requests`
+--
+ALTER TABLE `prayer_requests`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `idx_prayer_status` (`status`),
+  ADD KEY `idx_prayer_created` (`created_at`);
+
+--
+-- Indexes for table `roles`
+--
+ALTER TABLE `roles`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `name` (`name`);
+
+--
+-- Indexes for table `role_permissions`
+--
+ALTER TABLE `role_permissions`
+  ADD PRIMARY KEY (`role_id`,`permission_id`),
+  ADD KEY `fk_rp_perm` (`permission_id`);
+
+--
+-- Indexes for table `users`
+--
+ALTER TABLE `users`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `email` (`email`);
+
+--
+-- Indexes for table `user_roles`
+--
+ALTER TABLE `user_roles`
+  ADD PRIMARY KEY (`user_id`,`role_id`),
+  ADD KEY `idx_ur_role` (`role_id`);
+
+--
+-- AUTO_INCREMENT for dumped tables
+--
+
+--
+-- AUTO_INCREMENT for table `ai_conversations`
+--
+ALTER TABLE `ai_conversations`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `ai_knowledge_base`
+--
+ALTER TABLE `ai_knowledge_base`
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
+
+--
+-- AUTO_INCREMENT for table `ai_messages`
+--
+ALTER TABLE `ai_messages`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `audit_logs`
+--
+ALTER TABLE `audit_logs`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `contact_inquiries`
+--
+ALTER TABLE `contact_inquiries`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `conversations`
+--
+ALTER TABLE `conversations`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `donations`
+--
+ALTER TABLE `donations`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `donation_receipts`
+--
+ALTER TABLE `donation_receipts`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `member_profiles`
+--
+ALTER TABLE `member_profiles`
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `messages`
+--
+ALTER TABLE `messages`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `notifications`
+--
+ALTER TABLE `notifications`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `password_resets`
+--
+ALTER TABLE `password_resets`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `payment_transactions`
+--
+ALTER TABLE `payment_transactions`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `payment_webhooks`
+--
+ALTER TABLE `payment_webhooks`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `permissions`
+--
+ALTER TABLE `permissions`
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
+
+--
+-- AUTO_INCREMENT for table `prayer_requests`
+--
+ALTER TABLE `prayer_requests`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `roles`
+--
+ALTER TABLE `roles`
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=18;
+
+--
+-- AUTO_INCREMENT for table `users`
+--
+ALTER TABLE `users`
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+
+--
+-- Constraints for dumped tables
+--
+
+--
+-- Constraints for table `ai_messages`
+--
+ALTER TABLE `ai_messages`
+  ADD CONSTRAINT `fk_ai_msg_conv` FOREIGN KEY (`conversation_id`) REFERENCES `ai_conversations` (`id`) ON DELETE CASCADE;
+
+--
+-- Constraints for table `conversation_participants`
+--
+ALTER TABLE `conversation_participants`
+  ADD CONSTRAINT `fk_cp_conv` FOREIGN KEY (`conversation_id`) REFERENCES `conversations` (`id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `fk_cp_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE;
+
+--
+-- Constraints for table `member_profiles`
+--
+ALTER TABLE `member_profiles`
+  ADD CONSTRAINT `fk_member_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE;
+
+--
+-- Constraints for table `messages`
+--
+ALTER TABLE `messages`
+  ADD CONSTRAINT `fk_msg_conv` FOREIGN KEY (`conversation_id`) REFERENCES `conversations` (`id`) ON DELETE CASCADE;
+
+--
+-- Constraints for table `password_resets`
+--
+ALTER TABLE `password_resets`
+  ADD CONSTRAINT `fk_pr_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE;
+
+--
+-- Constraints for table `role_permissions`
+--
+ALTER TABLE `role_permissions`
+  ADD CONSTRAINT `fk_rp_perm` FOREIGN KEY (`permission_id`) REFERENCES `permissions` (`id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `fk_rp_role` FOREIGN KEY (`role_id`) REFERENCES `roles` (`id`) ON DELETE CASCADE;
+
+--
+-- Constraints for table `user_roles`
+--
+ALTER TABLE `user_roles`
+  ADD CONSTRAINT `fk_ur_role` FOREIGN KEY (`role_id`) REFERENCES `roles` (`id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `fk_ur_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE;
+COMMIT;
+
+/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
+/*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
+/*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
