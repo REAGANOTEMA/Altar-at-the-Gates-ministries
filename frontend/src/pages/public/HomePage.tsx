@@ -1,4 +1,4 @@
-﻿import { useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, MapPin, Calendar, Clock, Flame, Shield, BookOpen, Heart, Users, Globe, ChevronRight, Quote, Mail, Youtube, Play } from 'lucide-react';
 import HeroSlider from '@/components/cinematic/HeroSlider';
@@ -107,7 +107,7 @@ export default function HomePage() {
               </Reveal>
             ))}
           </div>
-          <Reveal delay={0.2}><div className="mt-14 text-center"><p className="font-display text-2xl sm:text-3xl text-gold/90 italic">"I have called you to deal with spiritual gates and evil altars."</p><p className="text-ivory/50 mt-3 font-accent tracking-[0.2em] text-sm"> — The Lord, 2015</p></div></Reveal>
+          <Reveal delay={0.2}><div className="mt-14 text-center"><p className="font-display text-2xl sm:text-3xl text-gold/90 italic">"I have called you to deal with spiritual gates and evil altars."</p><p className="text-ivory/50 mt-3 font-accent tracking-[0.2em] text-sm">, The Lord, 2015</p></div></Reveal>
         </div>
       </section>
 
@@ -119,7 +119,7 @@ export default function HomePage() {
               <Reveal key={g.slug} delay={i * 0.08}>
                 <Link to={`/gates/national/${g.slug}`} className="card-premium card-3d group block h-full overflow-hidden">
                   <div className="relative overflow-hidden">
-                    <MediaPlaceholder src={g.image} label={`${g.name} — ${g.place}`} aspect="aspect-[4/3]" className="group-hover:scale-[1.03] transition-transform duration-700" />
+                    <MediaPlaceholder src={g.image} label={`${g.name}, ${g.place}`} aspect="aspect-[4/3]" className="group-hover:scale-[1.03] transition-transform duration-700" />
                     <div className="absolute inset-0 bg-gradient-to-t from-midnight/70 via-transparent to-transparent" />
                     <div className="absolute bottom-4 left-4"><span className="font-accent text-gold text-[10px] tracking-[0.25em] uppercase bg-midnight/50 backdrop-blur-sm px-3 py-1.5 border border-gold/20">{g.name}</span></div>
                   </div>
@@ -160,8 +160,8 @@ export default function HomePage() {
                   <h2 className="font-display text-3xl sm:text-4xl text-ivory mb-4">Gather at the Altar</h2>
                   <div className="gold-rule mb-6" />
                   <div className="space-y-5 mb-8">
-                    <div className="flex gap-4 items-start"><div className="w-14 h-14 bg-gold/10 border border-gold/30 flex items-center justify-center text-gold flex-shrink-0"><Calendar size={22} /></div><div><p className="font-display text-xl">Prophetic Prayer Conference</p><p className="text-ivory/60 text-sm mt-1">Annual gathering — May (date to be announced)</p></div></div>
-                    <div className="flex gap-4 items-start"><div className="w-14 h-14 bg-gold/10 border border-gold/30 flex items-center justify-center text-gold flex-shrink-0"><MapPin size={22} /></div><div><p className="font-display text-xl">Source of the River Nile</p><p className="text-ivory/60 text-sm mt-1">Jinja, Uganda — Headquarters Altar</p></div></div>
+                    <div className="flex gap-4 items-start"><div className="w-14 h-14 bg-gold/10 border border-gold/30 flex items-center justify-center text-gold flex-shrink-0"><Calendar size={22} /></div><div><p className="font-display text-xl">Prophetic Prayer Conference</p><p className="text-ivory/60 text-sm mt-1">Annual gathering, May (date to be announced)</p></div></div>
+                    <div className="flex gap-4 items-start"><div className="w-14 h-14 bg-gold/10 border border-gold/30 flex items-center justify-center text-gold flex-shrink-0"><MapPin size={22} /></div><div><p className="font-display text-xl">Source of the River Nile</p><p className="text-ivory/60 text-sm mt-1">Jinja, Uganda, Headquarters Altar</p></div></div>
                     <div className="flex gap-4 items-start"><div className="w-14 h-14 bg-gold/10 border border-gold/30 flex items-center justify-center text-gold flex-shrink-0"><Clock size={22} /></div><div><p className="font-display text-xl">Prayer • Worship • Intercession</p><p className="text-ivory/60 text-sm mt-1">Watch for official schedule from ministry directors</p></div></div>
                   </div>
                   <Link to="/events" className="btn-gold">View All Events <ArrowRight size={16} /></Link>
@@ -193,7 +193,7 @@ export default function HomePage() {
                 <div className="relative">
                   <p className="font-accent text-gold text-xs tracking-[0.25em] uppercase mb-6">International Gates</p>
                   <div className="space-y-4">
-                    {[['South Sudan — Nile Gate', 'Pr. Jok'],['Tanzania — Dar es Salaam Gate', 'Prophetess Pamela'],['Kenya — Malindi Gate', 'Pr. Dan Nganga'],['Ethiopia — Asosa Gate', 'Pr. Sozi'],['DR Congo — Congo Gate', 'Pastor Bahat']].map(([gate, leader]) => (
+                    {[['South Sudan, Nile Gate', 'Pr. Jok'],['Tanzania, Dar es Salaam Gate', 'Prophetess Pamela'],['Kenya, Malindi Gate', 'Pr. Dan Nganga'],['Ethiopia, Asosa Gate', 'Pr. Sozi'],['DR Congo, Congo Gate', 'Pastor Bahat']].map(([gate, leader]) => (
                       <div key={gate} className="flex items-start justify-between gap-4 py-3 border-b border-ivory/10 last:border-0">
                         <div><p className="text-ivory font-medium">{gate}</p><p className="text-ivory/50 text-sm">{leader}</p></div>
                         <ChevronRight size={16} className="text-gold mt-1 flex-shrink-0" />
@@ -209,12 +209,12 @@ export default function HomePage() {
 
       <section className="py-20 sm:py-28 bg-pearl">
         <div className="container-shell">
-          <Reveal><SectionHeading kicker="Latest Missions" title="Territorial Assignments Across the Land" text="From mountains to islands, border gates to oil regions — carrying the altar mandate to strategic territories." /></Reveal>
+          <Reveal><SectionHeading kicker="Latest Missions" title="Territorial Assignments Across the Land" text="From mountains to islands, border gates to oil regions, carrying the altar mandate to strategic territories." /></Reveal>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {missions.map((m, i) => (
               <Reveal key={m.slug} delay={i * 0.05}>
                 <Link to={`/ministry/missions/${m.slug}`} className="card-premium card-3d group block overflow-hidden">
-                  <MediaPlaceholder src={m.image} label={`${m.title} — official mission photo`} aspect="aspect-[4/3]" className="group-hover:scale-[1.03] transition-transform duration-700" />
+                  <MediaPlaceholder src={m.image} label={`${m.title}, official mission photo`} aspect="aspect-[4/3]" className="group-hover:scale-[1.03] transition-transform duration-700" />
                   <div className="p-6">
                     <p className="text-gold-dark text-xs font-semibold tracking-wider uppercase mb-2">{m.place}</p>
                     <h3 className="font-display text-xl text-midnight group-hover:text-burgundy transition">{m.title}</h3>

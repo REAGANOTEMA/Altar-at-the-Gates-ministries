@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { api } from '@/services/api';
 import { Users, Calendar, BookOpen, Heart, MessageSquare, HandHeart, Map, Quote } from 'lucide-react';
 import { formatDate, formatMoney } from '@/utilities/format';
@@ -9,14 +9,14 @@ export default function AdminDashboard() {
   useEffect(() => { api.get('/admin/overview').then(setData).catch((e)=>setErr(e.message)); }, []);
   const counts = data?.counts || {};
   const cards = [
-    { label:'Members', value:counts.members ?? counts.users ?? '—', icon:Users },
-    { label:'Events', value:counts.events ?? '—', icon:Calendar },
-    { label:'Daily Words', value:counts.daily_words ?? '—', icon:BookOpen },
+    { label:'Members', value:counts.members ?? counts.users ?? 'N/A', icon:Users },
+    { label:'Events', value:counts.events ?? 'N/A', icon:Calendar },
+    { label:'Daily Words', value:counts.daily_words ?? 'N/A', icon:BookOpen },
     { label:'Donations (Completed)', value: formatMoney(Number(counts.donations_total || 0), 'UGX'), icon:Heart },
-    { label:'Messages', value:counts.messages ?? '—', icon:MessageSquare },
-    { label:'Prayer Requests', value:counts.prayer_requests ?? '—', icon:HandHeart },
-    { label:'Missions', value:counts.missions ?? '—', icon:Map },
-    { label:'Testimonies', value:counts.testimonies ?? '—', icon:Quote },
+    { label:'Messages', value:counts.messages ?? 'N/A', icon:MessageSquare },
+    { label:'Prayer Requests', value:counts.prayer_requests ?? 'N/A', icon:HandHeart },
+    { label:'Missions', value:counts.missions ?? 'N/A', icon:Map },
+    { label:'Testimonies', value:counts.testimonies ?? 'N/A', icon:Quote },
   ];
   return (
     <div>

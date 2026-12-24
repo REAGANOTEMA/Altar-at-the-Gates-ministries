@@ -1,8 +1,8 @@
-﻿import { useState } from 'react';
+import { useState } from 'react';
 import { api } from '@/services/api';
 
 export default function AdminContentPage() {
-  const [settings, setSettings] = useState({ ministry_name:'Altar at the Gates Ministries Uganda', tagline:'Restoring Godly Altars. Redeeming Gates. Transforming Nations.', email:'altaratthegatesministries@gmail.com', phone_primary:'+256 787 427 243', phone_secondary:'+256 752 205 423', headquarters:'Source of the River Nile, Jinja, Uganda' });
+  const [settings, setSettings] = useState({ ministry_name:'Altar at the Gates Ministries Uganda', tagline:'Restoring Godly Altars. Redeeming Gates. Transforming Nations.', email:'info@altaratthegatesministries.org', phone_primary:'+256 787 427 243', phone_secondary:'+256 752 205 423', headquarters:'Source of the River Nile, Jinja, Uganda' });
   const [msg, setMsg] = useState('');
   const set = (k:string)=>(e:any)=>setSettings(s=>({...s,[k]:e.target.value}));
   const save = async (e:React.FormEvent) => {

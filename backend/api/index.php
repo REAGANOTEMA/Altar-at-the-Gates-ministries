@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+
 require_once __DIR__ . '/../config/bootstrap.php';
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../middleware/auth.php';
@@ -10,21 +11,40 @@ require_once __DIR__ . '/../controllers/DonationController.php';
 
 load_env(__DIR__ . '/../../.env');
 
-$origin = $_SERVER['HTTP_ORIGIN'] ?? '';
-$allowed = [
-    'http://localhost:5173',
-    'http://127.0.0.1:5173',
-    'http://localhost',
-    'https://altaratthegatesministries.org',
-    'https://www.altaratthegatesministries.org',
-];
-if ($origin && (in_array($origin, $allowed, true) || str_starts_with($origin, 'http://localhost'))) {
-    header("Access-Control-Allow-Origin: $origin");
-    header('Access-Control-Allow-Credentials: true');
+function send_cors_headers(): void {
+    $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
+    $appUrl = app_config()['app_url'] ?? '';
+    $frontend = app_config()['frontend_url'] ?? '';
+    $allowed = array_filter([
+        'http://localhost:5173',
+        'http://127.0.0.1:5173',
+        'http://localhost',
+        'http://127.0.0.1',
+        $appUrl,
+        $frontend,
+        'https://altaratthegatesministries.org',
+        'https://www.altaratthegatesministries.org',
+    ]);
+    $isAllowed = false;
+    if ($origin) {
+        foreach ($allowed as $a) {
+            if (rtrim($a, '/') === rtrim($origin, '/')) { $isAllowed = true; break; }
+        }
+        if (!$isAllowed && (str_starts_with($origin, 'http://localhost') || str_starts_with($origin, 'http://127.0.0.1'))) $isAllowed = true;
+        // allow same-host origin
+        $host = $_SERVER['HTTP_HOST'] ?? '';
+        if (!$isAllowed && $host && str_contains($origin, $host)) $isAllowed = true;
+    }
+    if ($isAllowed && $origin) {
+        header("Access-Control-Allow-Origin: $origin");
+        header('Access-Control-Allow-Credentials: true');
+        header('Vary: Origin');
+    }
+    header('Access-Control-Allow-Headers: Content-Type, Authorization, X-Requested-With, Accept');
+    header('Access-Control-Allow-Methods: GET, POST, PUT, PATCH, DELETE, OPTIONS');
 }
-header('Access-Control-Allow-Headers: Content-Type, Authorization, X-Requested-With');
-header('Access-Control-Allow-Methods: GET, POST, PUT, PATCH, DELETE, OPTIONS');
-header('Vary: Origin');
+
+send_cors_headers();
 
 if (request_method() === 'OPTIONS') {
     http_response_code(204);
@@ -38,8 +58,8 @@ $GLOBALS['path'] = $path;
 
 $websitePdo = null;
 $systemPdo = null;
-try { $websitePdo = db_website(); } catch (Throwable $e) { $websitePdo = null; }
-try { $systemPdo = db_system(); } catch (Throwable $e) { $systemPdo = null; }
+try { $websitePdo = db_website(); } catch (Throwable $e) { app_log('website_db_connection_failed', ['error' => $e->getMessage()]); $websitePdo = null; }
+try { $systemPdo = db_system(); } catch (Throwable $e) { app_log('system_db_connection_failed', ['error' => $e->getMessage()]); $systemPdo = null; }
 // legacy
 $pdo = $websitePdo;
 
@@ -48,88 +68,91 @@ function route(string $method, string $pattern, string $path): ?array {
     if ($method !== ($GLOBALS['method'] ?? '')) return null;
     if (preg_match($regex, $path, $m)) {
         $params = [];
-        foreach ($m as $k => $v) { if (is_string($k)) $params[$k] = $v; }
+        foreach ($m as $k => $v) { if (is_string($k)) $params[$k] = urldecode($v); }
         return $params ?: ['_match' => true];
     }
     return null;
 }
 
 try {
-    if ($params = route('GET', '/', $path)) json_response(['ok' => true, 'service' => 'Altar at the Gates Ministries API']);
-    if ($params = route('GET', '/health', $path)) json_response(['ok' => true, 'time' => now_sql(), 'db' => ['website'=>db_available('website'),'system'=>db_available('system')]]);
+    // Public/health
+    if (route('GET', '/', $path)) json_response(['ok' => true, 'service' => 'Altar at the Gates Ministries API']);
+    if (route('GET', '/health', $path)) json_response(['ok' => true, 'time' => now_sql(), 'db' => ['website'=>db_available('website'),'system'=>db_available('system')]]);
 
     // Auth (system)
-    if (route('POST', '/auth/register', $path)) AuthController::register($systemPdo);
-    if (route('POST', '/auth/login', $path)) AuthController::login($systemPdo);
-    if (route('POST', '/auth/logout', $path)) AuthController::logout($systemPdo);
-    if (route('GET', '/auth/me', $path)) AuthController::me($systemPdo);
-    if (route('POST', '/auth/forgot-password', $path)) AuthController::forgotPassword($systemPdo);
-    if (route('POST', '/auth/profile', $path)) AuthController::updateProfile($systemPdo);
-    if (route('POST', '/auth/change-password', $path)) AuthController::changePassword($systemPdo);
-    if (route('POST', '/auth/avatar', $path)) AuthController::uploadAvatar($systemPdo);
+    if (route('POST', '/auth/register', $path)) { AuthController::register($systemPdo); exit; }
+    if (route('POST', '/auth/login', $path)) { AuthController::login($systemPdo); exit; }
+    if (route('POST', '/auth/logout', $path)) { AuthController::logout($systemPdo); exit; }
+    if (route('GET', '/auth/me', $path)) { AuthController::me($systemPdo); exit; }
+    if (route('POST', '/auth/forgot-password', $path)) { AuthController::forgotPassword($systemPdo); exit; }
+    if (route('POST', '/auth/profile', $path)) { AuthController::updateProfile($systemPdo); exit; }
+    if (route('POST', '/auth/change-password', $path)) { AuthController::changePassword($systemPdo); exit; }
+    if (route('POST', '/auth/avatar', $path)) { AuthController::uploadAvatar($systemPdo); exit; }
 
-    // Public content (website)
+    // Public content (website), must never require auth
     if (route('GET', '/settings/public', $path)) json_response(['settings' => $websitePdo ? public_settings($websitePdo) : (require __DIR__ . '/../config/config.php')]);
-    if (route('GET', '/hero-slides', $path)) ContentController::heroSlides($websitePdo);
-    if (route('GET', '/daily-words', $path)) ContentController::dailyWords($websitePdo);
-    if ($params = route('GET', '/daily-words/{id}', $path)) ContentController::dailyWord($websitePdo, (int)$params['id']);
-    if (route('GET', '/events', $path)) ContentController::events($websitePdo);
-    if ($params = route('GET', '/events/{slug}', $path)) ContentController::event($websitePdo, $params['slug']);
-    if (route('GET', '/missions', $path)) ContentController::missions($websitePdo);
-    if ($params = route('GET', '/missions/{slug}', $path)) ContentController::mission($websitePdo, $params['slug']);
-    if (route('GET', '/gates/national', $path)) ContentController::nationalGates($websitePdo);
-    if ($params = route('GET', '/gates/national/{slug}', $path)) ContentController::nationalGate($websitePdo, $params['slug']);
-    if (route('GET', '/gates/international', $path)) ContentController::internationalGates($websitePdo);
-    if ($params = route('GET', '/gates/international/{slug}', $path)) ContentController::internationalGate($websitePdo, $params['slug']);
-    if (route('GET', '/leadership', $path)) ContentController::leadership($websitePdo);
-    if (route('GET', '/testimonies', $path)) ContentController::testimonies($websitePdo);
+    if (route('GET', '/hero-slides', $path)) { ContentController::heroSlides($websitePdo); exit; }
+    if (route('GET', '/daily-words', $path)) { ContentController::dailyWords($websitePdo); exit; }
+    if ($params = route('GET', '/daily-words/{id}', $path)) { ContentController::dailyWord($websitePdo, (int)$params['id']); exit; }
+    if (route('GET', '/events', $path)) { ContentController::events($websitePdo); exit; }
+    if ($params = route('GET', '/events/{slug}', $path)) { ContentController::event($websitePdo, $params['slug']); exit; }
+    if (route('GET', '/missions', $path)) { ContentController::missions($websitePdo); exit; }
+    if ($params = route('GET', '/missions/{slug}', $path)) { ContentController::mission($websitePdo, $params['slug']); exit; }
+    if (route('GET', '/gates/national', $path)) { ContentController::nationalGates($websitePdo); exit; }
+    if ($params = route('GET', '/gates/national/{slug}', $path)) { ContentController::nationalGate($websitePdo, $params['slug']); exit; }
+    if (route('GET', '/gates/international', $path)) { ContentController::internationalGates($websitePdo); exit; }
+    if ($params = route('GET', '/gates/international/{slug}', $path)) { ContentController::internationalGate($websitePdo, $params['slug']); exit; }
+    if (route('GET', '/leadership', $path)) { ContentController::leadership($websitePdo); exit; }
+    if (route('GET', '/testimonies', $path)) { ContentController::testimonies($websitePdo); exit; }
 
     // Forms (system)
-    if (route('POST', '/contact', $path)) ContentController::contact($systemPdo);
-    if (route('POST', '/prayer-requests', $path)) ContentController::prayerRequest($systemPdo);
+    if (route('POST', '/contact', $path)) { ContentController::contact($systemPdo); exit; }
+    if (route('POST', '/prayer-requests', $path)) { ContentController::prayerRequest($systemPdo); exit; }
 
     // Newsletter (website)
-    if (route('POST', '/newsletter', $path)) ContentController::newsletter($websitePdo);
+    if (route('POST', '/newsletter', $path)) { ContentController::newsletter($websitePdo); exit; }
 
-    // Donations / Pesapal (system) - DISABLED until go-live
-    if (route('POST', '/donations/initiate', $path)) DonationController::initiate($systemPdo);
-    if (route('GET', '/donations/callback', $path)) DonationController::callback($systemPdo);
-    if (route('POST', '/donations/ipn', $path)) DonationController::ipn($systemPdo);
-    if ($params = route('GET', '/donations/status/{reference}', $path)) DonationController::status($systemPdo, $params['reference']);
+    // Donations / Pesapal (system), DISABLED until go-live
+    if (route('POST', '/donations/initiate', $path)) { DonationController::initiate($systemPdo); exit; }
+    if (route('GET', '/donations/callback', $path)) { DonationController::callback($systemPdo); exit; }
+    if (route('POST', '/donations/ipn', $path)) { DonationController::ipn($systemPdo); exit; }
+    if ($params = route('GET', '/donations/status/{reference}', $path)) { DonationController::status($systemPdo, $params['reference']); exit; }
 
     // Chatbot (website knowledge + system conversation log)
-    if (route('POST', '/chatbot/message', $path)) ContentController::chatbot($systemPdo, $websitePdo);
+    if (route('POST', '/chatbot/message', $path)) { ContentController::chatbot($systemPdo, $websitePdo); exit; }
 
     // Engagement (daily word + events)
-    if ($params = route('GET', '/daily-words/{id}/comments', $path)) ContentController::dailyWordComments($websitePdo, (int)$params['id']);
-    if ($params = route('POST', '/daily-words/{id}/comments', $path)) ContentController::addDailyWordComment($websitePdo, $systemPdo, (int)$params['id']);
-    if ($params = route('GET', '/daily-words/{id}/reactions', $path)) ContentController::dailyWordReactions($websitePdo, (int)$params['id']);
-    if ($params = route('POST', '/daily-words/{id}/react', $path)) ContentController::reactDailyWord($websitePdo, $systemPdo, (int)$params['id']);
-    if ($params = route('POST', '/daily-words/{id}/read', $path)) ContentController::markDailyWordRead($websitePdo, $systemPdo, (int)$params['id']);
-    if ($params = route('GET', '/events/{id}/comments', $path)) ContentController::eventComments($websitePdo, (int)$params['id']);
-    if ($params = route('POST', '/events/{id}/comments', $path)) ContentController::addEventComment($websitePdo, $systemPdo, (int)$params['id']);
+    if ($params = route('GET', '/daily-words/{id}/comments', $path)) { ContentController::dailyWordComments($websitePdo, (int)$params['id']); exit; }
+    if ($params = route('POST', '/daily-words/{id}/comments', $path)) { ContentController::addDailyWordComment($websitePdo, $systemPdo, (int)$params['id']); exit; }
+    if ($params = route('GET', '/daily-words/{id}/reactions', $path)) { ContentController::dailyWordReactions($websitePdo, (int)$params['id']); exit; }
+    if ($params = route('POST', '/daily-words/{id}/react', $path)) { ContentController::reactDailyWord($websitePdo, $systemPdo, (int)$params['id']); exit; }
+    if ($params = route('POST', '/daily-words/{id}/read', $path)) { ContentController::markDailyWordRead($websitePdo, $systemPdo, (int)$params['id']); exit; }
+    if ($params = route('GET', '/events/{id}/comments', $path)) { ContentController::eventComments($websitePdo, (int)$params['id']); exit; }
+    if ($params = route('POST', '/events/{id}/comments', $path)) { ContentController::addEventComment($websitePdo, $systemPdo, (int)$params['id']); exit; }
 
     // Admin (mixed)
-    if (route('GET', '/admin/overview', $path)) ContentController::adminOverview($systemPdo, $websitePdo);
-    if (route('GET', '/admin/messages', $path)) ContentController::adminMessages($systemPdo);
-    if (route('GET', '/admin/prayer-requests', $path)) ContentController::adminPrayerRequests($systemPdo);
-    if (route('GET', '/admin/donations', $path)) DonationController::adminList($systemPdo);
-    if (route('GET', '/admin/users', $path)) ContentController::adminUsers($systemPdo);
-    if (route('POST', '/admin/daily-words', $path)) ContentController::adminCreateDailyWord($websitePdo, $systemPdo);
-    if (route('POST', '/admin/events', $path)) ContentController::adminCreateEvent($websitePdo, $systemPdo);
-    if (route('POST', '/admin/settings', $path)) ContentController::adminSaveSettings($websitePdo, $systemPdo);
-    if (route('GET', '/admin/notifications', $path)) ContentController::notifications($systemPdo);
+    if (route('GET', '/admin/overview', $path)) { ContentController::adminOverview($systemPdo, $websitePdo); exit; }
+    if (route('GET', '/admin/messages', $path)) { ContentController::adminMessages($systemPdo); exit; }
+    if (route('GET', '/admin/prayer-requests', $path)) { ContentController::adminPrayerRequests($systemPdo); exit; }
+    if (route('GET', '/admin/donations', $path)) { DonationController::adminList($systemPdo); exit; }
+    if (route('GET', '/admin/users', $path)) { ContentController::adminUsers($systemPdo); exit; }
+    if (route('POST', '/admin/daily-words', $path)) { ContentController::adminCreateDailyWord($websitePdo, $systemPdo); exit; }
+    if (route('POST', '/admin/events', $path)) { ContentController::adminCreateEvent($websitePdo, $systemPdo); exit; }
+    if (route('POST', '/admin/settings', $path)) { ContentController::adminSaveSettings($websitePdo, $systemPdo); exit; }
+    if (route('GET', '/admin/notifications', $path)) { ContentController::notifications($systemPdo); exit; }
 
     // Member
-    if (route('GET', '/member/overview', $path)) ContentController::memberOverview($systemPdo, $websitePdo);
+    if (route('GET', '/member/overview', $path)) { ContentController::memberOverview($systemPdo, $websitePdo); exit; }
 
     json_response(['message' => 'Not found', 'path' => $path], 404);
 } catch (Throwable $e) {
     $code = is_int($e->getCode()) && $e->getCode() >= 400 && $e->getCode() < 600 ? $e->getCode() : 500;
-    $payload = ['message' => 'Server error'];
+    app_log('api_error', ['path' => $path, 'method' => $method, 'error' => $e->getMessage(), 'file' => $e->getFile(), 'line' => $e->getLine()]);
+    $payload = ['message' => $code === 500 ? 'Server error. Please try again or contact support.' : $e->getMessage()];
     $cfg = require __DIR__ . '/../config/config.php';
     if (($cfg['app_env'] ?? 'local') !== 'production') {
         $payload['debug'] = $e->getMessage();
+        $payload['debug_file'] = basename($e->getFile()) . ':' . $e->getLine();
     }
     json_response($payload, $code);
 }

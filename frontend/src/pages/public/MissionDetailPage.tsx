@@ -1,4 +1,4 @@
-﻿import { useParams, Link } from 'react-router-dom';
+import { useParams, Link } from 'react-router-dom';
 import PageHero from '@/components/common/PageHero';
 import { Reveal } from '@/components/common/Reveal';
 import MediaPlaceholder from '@/components/common/MediaPlaceholder';
@@ -31,7 +31,7 @@ export default function MissionDetailPage() {
       <section className="py-20 sm:py-24 bg-pearl">
         <div className="container-shell grid lg:grid-cols-12 gap-10">
           <div className="lg:col-span-7 space-y-8">
-            <Reveal><MediaPlaceholder src={image} label={`${mission.title} — official mission photo`} aspect="aspect-[16/9]" className="rounded-sm" /></Reveal>
+            <Reveal><MediaPlaceholder src={image} label={`${mission.title}, official mission photo`} aspect="aspect-[16/9]" className="rounded-sm" /></Reveal>
             <Reveal>
               <div className="bg-white border border-gold/10 p-8 rounded-sm shadow-card">
                 <p className="section-kicker mb-3">Mission Overview</p>

@@ -14,9 +14,9 @@ export default defineConfig({
     port: 5173,
     proxy: {
       '/api': {
-        target: 'http://localhost',
+        target: 'http://localhost/Altar%20at%20the%20Gates%20ministries',
         changeOrigin: true,
-        rewrite: (p) => p.replace(/^\/api/, '/api'),
+        secure: false,
       },
     },
   },
@@ -25,5 +25,3 @@ export default defineConfig({
     sourcemap: false,
   },
 })
-
-

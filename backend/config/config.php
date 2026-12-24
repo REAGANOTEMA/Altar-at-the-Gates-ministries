@@ -47,7 +47,7 @@ return [
         'callback_url' => getenv('PESAPAL_CALLBACK_URL') ?: '',
     ],
     'mail' => [
-        'from_address' => getenv('MAIL_FROM_ADDRESS') ?: 'altaratthegatesministries@gmail.com',
+        'from_address' => getenv('MAIL_FROM_ADDRESS') ?: 'info@altaratthegatesministries.org',
         'from_name' => getenv('MAIL_FROM_NAME') ?: 'Altar at the Gates Ministries',
         'host' => getenv('MAIL_HOST') ?: '',
         'port' => getenv('MAIL_PORT') ?: '587',

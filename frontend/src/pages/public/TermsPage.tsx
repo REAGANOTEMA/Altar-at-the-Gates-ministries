@@ -1,4 +1,4 @@
-﻿import PageHero from '@/components/common/PageHero';
+import PageHero from '@/components/common/PageHero';
 import { Reveal } from '@/components/common/Reveal';
 export default function TermsPage() {
   return (<><PageHero kicker="Legal" title="Terms and Conditions" subtitle="Guidelines for using the Altar at the Gates Ministries website and digital services." compact />
@@ -8,6 +8,6 @@ export default function TermsPage() {
     <p><strong className="text-midnight">Donations:</strong> Donations are voluntary and are used to support ministry activities. Payment processing is handled through Pesapal where configured. Receipts are issued after successful verification.</p>
     <p><strong className="text-midnight">Content:</strong> Ministry content may not be reproduced for commercial use without permission.</p>
     <p><strong className="text-midnight">Conduct:</strong> Users must not post abusive, defamatory, or unlawful content in comments, messages, or submissions.</p>
-    <p><strong className="text-midnight">Contact:</strong> altaratthegatesministries@gmail.com</p>
+    <p><strong className="text-midnight">Contact:</strong> info@altaratthegatesministries.org</p>
   </div></Reveal></div></section></>);
 }

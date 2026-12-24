@@ -1,4 +1,4 @@
-﻿import PageHero from '@/components/common/PageHero';
+import PageHero from '@/components/common/PageHero';
 import { Reveal, SectionHeading } from '@/components/common/Reveal';
 import MediaPlaceholder from '@/components/common/MediaPlaceholder';
 import TiltCard from '@/components/common/TiltCard';
@@ -40,7 +40,7 @@ function PersonCard({ name, title, bio, delay = 0, aspect = 'aspect-[4/5]', imag
       <TiltCard className="h-full">
         <div className="card-premium overflow-hidden h-full bg-white/95 backdrop-blur">
           <div className="relative">
-            <MediaPlaceholder src={image} label={`${name} — official portrait`} aspect={aspect} />
+            <MediaPlaceholder src={image} label={`${name}, official portrait`} aspect={aspect} />
             <div className="absolute inset-0 bg-gradient-to-t from-midnight/60 via-transparent to-transparent pointer-events-none" />
             <div className="absolute bottom-3 left-3 right-3">
               <span className="inline-block px-3 py-1 bg-midnight/55 border border-gold/25 text-gold text-[10px] font-accent tracking-[0.2em] uppercase backdrop-blur-sm">{title}</span>
@@ -104,7 +104,7 @@ export default function LeadershipPage() {
               <Reveal key={m.name + i} delay={i*0.05}>
                 <TiltCard className="h-full">
                   <div className="h-full border border-gold/15 bg-white/[0.03] overflow-hidden rounded-sm">
-                    <MediaPlaceholder src={m.image} label={`${m.name} — official portrait`} aspect="aspect-[4/5]" />
+                    <MediaPlaceholder src={m.image} label={`${m.name}, official portrait`} aspect="aspect-[4/5]" />
                     <div className="p-5">
                       <p className="text-gold font-accent text-[10px] tracking-[0.2em] uppercase mb-2">{m.title}</p>
                       <h3 className="font-display text-xl text-ivory mb-2">{m.name}</h3>

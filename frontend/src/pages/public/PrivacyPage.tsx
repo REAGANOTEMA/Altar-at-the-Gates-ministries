@@ -1,4 +1,4 @@
-﻿import PageHero from '@/components/common/PageHero';
+import PageHero from '@/components/common/PageHero';
 import { Reveal } from '@/components/common/Reveal';
 export default function PrivacyPage() {
   return (<><PageHero kicker="Legal" title="Privacy Policy" subtitle="How Altar at the Gates Ministries handles personal information with care and responsibility." compact />
@@ -8,7 +8,7 @@ export default function PrivacyPage() {
     <h3>How We Use Information</h3><p>To respond to inquiries, manage memberships, process event registrations, verify donations, issue receipts, send ministry communications you consent to, and improve ministry services.</p>
     <h3>Donations</h3><p>Payments are processed through Pesapal. We do not store full card or mobile money credentials on our servers. Transaction records are kept securely for accounting and verification.</p>
     <h3>Data Protection</h3><p>We use reasonable administrative and technical safeguards. Access to sensitive data is restricted to authorized personnel.</p>
-    <h3>Contact</h3><p>For privacy requests, contact altaratthegatesministries@gmail.com.</p>
+    <h3>Contact</h3><p>For privacy requests, contact info@altaratthegatesministries.org.</p>
   </div></Reveal></div></section></>);
 }
 

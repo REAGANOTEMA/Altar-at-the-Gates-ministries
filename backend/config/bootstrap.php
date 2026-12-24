@@ -4,6 +4,7 @@ declare(strict_types=1);
 function load_env(string $path): void {
     if (!file_exists($path)) return;
     $lines = file($path, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+    if ($lines === false) return;
     foreach ($lines as $line) {
         $line = trim($line);
         if ($line === '' || str_starts_with($line, '#') || !str_contains($line, '=')) continue;
@@ -19,7 +20,9 @@ function load_env(string $path): void {
 
 function json_response($data, int $status = 200): void {
     http_response_code($status);
-    header('Content-Type: application/json; charset=utf-8');
+    if (!headers_sent()) {
+        header('Content-Type: application/json; charset=utf-8');
+    }
     echo json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     exit;
 }
@@ -27,7 +30,10 @@ function json_response($data, int $status = 200): void {
 function get_json_body(): array {
     $raw = file_get_contents('php://input') ?: '';
     $data = json_decode($raw, true);
-    return is_array($data) ? $data : [];
+    if (is_array($data)) return $data;
+    // fallback for form-encoded requests
+    if (!empty($_POST)) return $_POST;
+    return [];
 }
 
 function request_method(): string {
@@ -37,17 +43,23 @@ function request_method(): string {
 function request_path(): string {
     $uri = $_SERVER['REQUEST_URI'] ?? '/';
     $path = parse_url($uri, PHP_URL_PATH) ?: '/';
-    $script = $_SERVER['SCRIPT_NAME'] ?? '';
+
+    $script = str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? '');
+    $scriptName = $script ? basename($script) : '';
+    // If called via /api.php or /backend/api/index.php, strip the script prefix.
     if ($script && $script !== '/' && str_starts_with($path, $script)) {
         $path = substr($path, strlen($script)) ?: '/';
+    } elseif ($scriptName && str_ends_with($path, '/' . $scriptName)) {
+        $path = '/';
     }
-    if (str_starts_with($path, '/api.php')) $path = substr($path, strlen('/api.php')) ?: '/';
-    if ($path === '/api') $path = '/';
-    if (str_starts_with($path, '/api/')) $path = substr($path, 4) ?: '/';
-    foreach (['/backend/api/index.php', '/backend/api'] as $prefix) {
+
+    // Common entrypoints / aliases
+    $prefixes = ['/api.php', '/api', '/backend/api/index.php', '/backend/api'];
+    foreach ($prefixes as $prefix) {
         if ($path === $prefix) { $path = '/'; break; }
         if (str_starts_with($path, $prefix . '/')) { $path = substr($path, strlen($prefix)); break; }
     }
+
     $path = '/' . trim($path, '/');
     return $path === '' ? '/' : $path;
 }
@@ -55,14 +67,16 @@ function request_path(): string {
 function bearer_token(): ?string {
     $h = $_SERVER['HTTP_AUTHORIZATION'] ?? $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? '';
     if (preg_match('/Bearer\s+(.*)$/i', $h, $m)) return trim($m[1]);
-    $headers = function_exists('getallheaders') ? getallheaders() : [];
-    $ah = $headers['Authorization'] ?? $headers['authorization'] ?? '';
-    if (preg_match('/Bearer\s+(.*)$/i', $ah, $m)) return trim($m[1]);
+    if (function_exists('getallheaders')) {
+        $headers = getallheaders();
+        $ah = $headers['Authorization'] ?? $headers['authorization'] ?? '';
+        if (preg_match('/Bearer\s+(.*)$/i', (string)$ah, $m)) return trim($m[1]);
+    }
     return null;
 }
 
 function base64url_encode(string $data): string { return rtrim(strtr(base64_encode($data), '+/', '-_'), '='); }
-function base64url_decode(string $data): string { return base64_decode(strtr($data, '-_', '+/')); }
+function base64url_decode(string $data): string { $pad = strlen($data) % 4; if ($pad) $data .= str_repeat('=', 4 - $pad); return (string)base64_decode(strtr($data, '-_', '+/')); }
 
 function jwt_encode(array $payload, string $secret): string {
     $header = base64url_encode(json_encode(['alg' => 'HS256', 'typ' => 'JWT']));
@@ -87,13 +101,25 @@ function jwt_decode(string $token, string $secret): ?array {
 
 function require_fields(array $data, array $fields): void {
     $missing = [];
-    foreach ($fields as $f) if (!isset($data[$f]) || trim((string)$data[$f]) === '') $missing[] = $f;
-    if ($missing) json_response(['message' => 'Missing required fields', 'errors' => array_fill_keys($missing, ['Required'])], 422);
+    foreach ($fields as $f) {
+        if (!isset($data[$f]) || trim((string)$data[$f]) === '') $missing[$f] = ['Required'];
+    }
+    if ($missing) json_response(['message' => 'Missing required fields', 'errors' => $missing], 422);
 }
 
 function sanitize_string($v): string { return trim((string)($v ?? '')); }
 
 function now_sql(): string { return date('Y-m-d H:i:s'); }
+
+function app_log(string $message, array $context = []): void {
+    try {
+        $dir = __DIR__ . '/../logs';
+        if (!is_dir($dir)) @mkdir($dir, 0775, true);
+        $line = '[' . date('Y-m-d H:i:s') . '] ' . $message;
+        if ($context) $line .= ' ' . json_encode($context, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+        @file_put_contents($dir . '/app.log', $line . PHP_EOL, FILE_APPEND);
+    } catch (Throwable $e) { /* never break app */ }
+}
 
 function audit_log(PDO $pdo, ?int $userId, string $action, string $entity, $entityId = null, array $meta = []): void {
     try {
@@ -102,7 +128,7 @@ function audit_log(PDO $pdo, ?int $userId, string $action, string $entity, $enti
     } catch (Throwable $e) { /* never break main flow */ }
 }
 
-function ensure_upload_dir(string $dir): void { if (!is_dir($dir)) mkdir($dir, 0775, true); }
+function ensure_upload_dir(string $dir): void { if (!is_dir($dir)) @mkdir($dir, 0775, true); }
 
 function slugify(string $s): string {
     $s = strtolower(trim($s));

@@ -52,7 +52,7 @@ export default function PartnerPage() {
               <div className="mt-8 pt-6 border-t border-white/10 text-sm text-ivory/65 space-y-2">
                 <p><span className="text-ivory">Mobile Money:</span> +256 787 427 243 / +256 752 205 423</p>
                 <p><span className="text-ivory">Account name:</span> Catherine Tagoboleka</p>
-                <p><span className="text-ivory">Email:</span> altaratthegatesministries@gmail.com</p>
+                <p><span className="text-ivory">Email:</span> info@altaratthegatesministries.org</p>
                 <p className="text-gold/90 pt-2">We pray over every tithe, offering, and partnership seed.</p>
               </div>
             </div>

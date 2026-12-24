@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 declare(strict_types=1);
 require_once __DIR__ . '/../config/bootstrap.php';
 require_once __DIR__ . '/../config/database.php';
@@ -8,7 +8,7 @@ function public_settings(?PDO $pdo): array {
     $defaults = [
         'ministry_name' => 'Altar at the Gates Ministries Uganda',
         'tagline' => 'Restoring Godly Altars. Redeeming Gates. Transforming Nations.',
-        'email' => 'altaratthegatesministries@gmail.com',
+        'email' => 'info@altaratthegatesministries.org',
         'phone_primary' => '+256 787 427 243',
         'phone_secondary' => '+256 752 205 423',
         'address' => 'P.O. Box 134366, Kampala, Uganda, East Africa',
@@ -17,6 +17,8 @@ function public_settings(?PDO $pdo): array {
         'facebook_url' => '',
         'instagram_url' => '',
         'x_url' => '',
+        'verse_ref' => 'Isaiah 19:19',
+        'verse_text' => 'In that day shall there be an altar to the LORD in the midst of the land of Egypt, and a pillar at the border thereof to the LORD.',
     ];
     if (!$pdo) return $defaults;
     try {

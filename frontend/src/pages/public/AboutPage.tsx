@@ -42,7 +42,7 @@ export default function AboutPage() {
             <p className="text-midnight/75 leading-relaxed mb-5">Founded in 2016 and officially launched in 2017 at the Source of the River Nile, the ministry conducts territorial missions, annual conferences and prayer movements, raising intercessors for national transformation.</p>
             <div className="bg-ivory border-l-4 border-gold p-6 mt-8">
               <p className="font-display text-xl text-midnight italic">"I have called you to deal with spiritual gates and evil altars."</p>
-              <p className="text-gold-dark font-accent text-sm tracking-wider mt-3"> -  The Lord, 2015</p>
+              <p className="text-gold-dark font-accent text-sm tracking-wider mt-3">The Lord, 2015</p>
             </div>
           </Reveal>
         </div>

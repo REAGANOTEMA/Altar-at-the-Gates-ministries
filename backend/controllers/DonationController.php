@@ -10,7 +10,7 @@ class DonationController {
             json_response([
                 'ok' => false,
                 'message' => 'Online giving is being configured and will be enabled soon. Please contact the ministry for giving assistance.',
-                'contact' => ['email'=>'altaratthegatesministries@gmail.com','phone'=>'+256 787 427 243']
+                'contact' => ['email'=>'info@altaratthegatesministries.org','phone'=>'+256 787 427 243']
             ], 503);
         }
 

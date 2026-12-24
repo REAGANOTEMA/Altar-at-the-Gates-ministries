@@ -1,4 +1,4 @@
-﻿import { useState } from 'react';
+import { useState } from 'react';
 import PageHero from '@/components/common/PageHero';
 import { Reveal } from '@/components/common/Reveal';
 import { Heart, Shield, CheckCircle, Phone, Mail } from 'lucide-react';
@@ -68,8 +68,8 @@ export default function GivePage({ success }: { success?: boolean }) {
                 <h3 className="font-display text-2xl mb-5">Contact the Ministry</h3>
                 <div className="space-y-4 text-sm text-ivory/75">
                   <div><p className="text-gold font-semibold mb-1">Phone / WhatsApp</p><p>+256 787 427 243</p><p>+256 752 205 423</p></div>
-                  <div className="border-t border-white/10 pt-4"><p className="text-gold font-semibold mb-1">Email</p><p>altaratthegatesministries@gmail.com</p></div>
-                  <div className="flex gap-3 pt-2"><a href="tel:+256787427243" className="btn-gold !py-2 !px-4 text-sm"><Phone size={14}/>Call</a><a href="mailto:altaratthegatesministries@gmail.com" className="btn-outline-light !py-2 !px-4 text-sm"><Mail size={14}/>Email</a></div>
+                  <div className="border-t border-white/10 pt-4"><p className="text-gold font-semibold mb-1">Email</p><p>info@altaratthegatesministries.org</p></div>
+                  <div className="flex gap-3 pt-2"><a href="tel:+256787427243" className="btn-gold !py-2 !px-4 text-sm"><Phone size={14}/>Call</a><a href="mailto:info@altaratthegatesministries.org" className="btn-outline-light !py-2 !px-4 text-sm"><Mail size={14}/>Email</a></div>
                 </div>
               </div>
             </Reveal>
@@ -83,10 +83,10 @@ export default function GivePage({ success }: { success?: boolean }) {
               <div className="bg-ivory border border-gold/15 p-8 rounded-sm shadow-card">
                 <p className="section-kicker mb-3">Tithes & Offerings</p>
                 <h3 className="font-display text-2xl text-midnight mb-3">Honour the LORD with Your Substance</h3>
-                <p className="text-midnight/72 text-sm leading-relaxed mb-4">Tithing is a biblical act of worship, trust, and covenant honour. We give willingly and prayerfully—not under pressure—acknowledging God as our Source.</p>
+                <p className="text-midnight/72 text-sm leading-relaxed mb-4">Tithing is a biblical act of worship, trust, and covenant honour. We give willingly and prayerfullynot under pressureacknowledging God as our Source.</p>
                 <div className="space-y-3 text-sm">
-                  <div className="bg-white p-4 border-l-4 border-gold"><p className="italic text-midnight/80">"Bring ye all the tithes into the storehouse... and prove me now herewith, saith the LORD of hosts..."</p><p className="text-gold-dark font-medium mt-2">— Malachi 3:10</p></div>
-                  <div className="bg-white p-4 border-l-4 border-gold/60"><p className="italic text-midnight/80">"Honour the LORD with thy substance, and with the firstfruits of all thine increase."</p><p className="text-gold-dark font-medium mt-2">— Proverbs 3:9-10</p></div>
+                  <div className="bg-white p-4 border-l-4 border-gold"><p className="italic text-midnight/80">"Bring ye all the tithes into the storehouse... and prove me now herewith, saith the LORD of hosts..."</p><p className="text-gold-dark font-medium mt-2"> Malachi 3:10</p></div>
+                  <div className="bg-white p-4 border-l-4 border-gold/60"><p className="italic text-midnight/80">"Honour the LORD with thy substance, and with the firstfruits of all thine increase."</p><p className="text-gold-dark font-medium mt-2"> Proverbs 3:9-10</p></div>
                 </div>
                 <p className="text-midnight/65 text-sm leading-relaxed mt-4">At Altar at the Gates Ministries, we <span className="font-semibold text-midnight">pray over every tithe, offering, and seed</span>, asking God to bless the giver, protect their household, and use every gift for kingdom impact.</p>
               </div>

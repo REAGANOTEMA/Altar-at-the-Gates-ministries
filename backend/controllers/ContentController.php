@@ -105,12 +105,12 @@ class ContentController {
         $tokens = array_values(array_filter(preg_split('/[^a-z0-9]+/i', $q), fn($w)=>strlen(trim($w))>=3));
         $containsAny = function(array $words) use ($q): bool { foreach($words as $w){ if(str_contains($q,$w)) return true; } return false; };
 
-        $contact = "You can reach Altar at the Gates Ministries at altaratthegatesministries@gmail.com or by phone/WhatsApp +256 787 427 243 / +256 752 205 423. Headquarters: Source of the River Nile, Jinja, Uganda.";
-        $giving = "Thank you for your heart to partner with this mandate. You can use the Partner/Give page for giving intentions. Online Pesapal payment is being configured and will be enabled only after official setup is complete, so no online checkout is processed right now. For giving assistance, contact altaratthegatesministries@gmail.com or +256 787 427 243.";
+        $contact = "You can reach Altar at the Gates Ministries at info@altaratthegatesministries.org or by phone/WhatsApp +256 787 427 243 / +256 752 205 423. Headquarters: Source of the River Nile, Jinja, Uganda.";
+        $giving = "Thank you for your heart to partner with this mandate. You can use the Partner/Give page for giving intentions. Online Pesapal payment is being configured and will be enabled only after official setup is complete, so no online checkout is processed right now. For giving assistance, contact info@altaratthegatesministries.org or +256 787 427 243.";
 
         // Greeting / human warmth
         if ($containsAny(['hello','hi','hey','greetings','shalom','peace','good morning','good afternoon','good evening'])) {
-            return "Peace and welcome. I'm Altar AI, the ministry assistant for Altar at the Gates Ministries Uganda. I can help you with ministry information, events, Daily Word, national/international gates, missions, prayer requests, partnership, and contact details. How may I assist you today?";
+            return "Peace and welcome. I'm Ministry Assistant, the ministry assistant for Altar at the Gates Ministries Uganda. I can help you with ministry information, events, Daily Word, national/international gates, missions, prayer requests, partnership, and contact details. How may I assist you today?";
         }
         if ($containsAny(['thank','thanks','god bless'])) {
             return "You're most welcome. May the Lord bless you and strengthen you. If you need anything about the ministry, events, Daily Word, gates, or prayer support, I'm here to help.";
@@ -191,31 +191,32 @@ class ContentController {
         $stmt->execute([$id,$uid,$name,$email,$comment,$now,$now]);
         json_response(['ok'=>true,'message'=>'Comment posted.']);
     }
-    public static function reactDailyWord(?PDO $pdo, int $id): void {
-        if (!$pdo) json_response(['message'=>'Database not configured'], 500);
+    public static function reactDailyWord(?PDO $websitePdo, ?PDO $systemPdo, int $id): void {
+        if (!$websitePdo) json_response(['message'=>'Database not configured'], 500);
         $d = get_json_body();
-        $reaction = preg_replace('/[^\p{L}\p{N}\p{M}\p{So}\p{Sk}\p{Sc}\p{Sm}❤️🙏🔥✨🙌💯🕊️😀-]/u','', trim((string)($d['reaction'] ?? '❤️')));
-        if ($reaction === '') $reaction = '❤️';
-        $reaction = mb_substr($reaction, 0, 16);
+        $reaction = trim((string)($d['reaction'] ?? 'amen'));
+        $reaction = preg_replace('/[^\p{L}\p{N}\p{M}\s\-_]/u', '', $reaction);
+        if ($reaction === '') $reaction = 'amen';
+        $reaction = mb_substr($reaction, 0, 24);
         $session = sanitize_string($d['session_key'] ?? '');
-        $user = null; // reactions can be guest or member
-        try { $user = current_user($GLOBALS['__system_pdo'] ?? null); } catch(Throwable $e) {}
+        $user = null;
+        try { $user = current_user($systemPdo); } catch (Throwable $e) {}
         $uid = $user['id'] ?? null;
         $now = now_sql();
         try {
-            $pdo->prepare("INSERT INTO daily_word_reactions (daily_word_id,user_id,reaction_type,session_key,created_at) VALUES (?,?,?,?,?)")
-                ->execute([$id,$uid,$reaction,$session ?: null,$now]);
-        } catch(Throwable $e) {
-            // duplicate means toggle off
+            $websitePdo->prepare("INSERT INTO daily_word_reactions (daily_word_id,user_id,reaction_type,session_key,created_at) VALUES (?,?,?,?,?)")
+                ->execute([$id, $uid, $reaction, $session ?: null, $now]);
+            json_response(['ok'=>true,'toggled'=>'on']);
+            return;
+        } catch (Throwable $e) {
             try {
-                if ($uid) { $del=$pdo->prepare("DELETE FROM daily_word_reactions WHERE daily_word_id=? AND user_id=? AND reaction_type=?"); $del->execute([$id,$uid,$reaction]); }
-                else { $del=$pdo->prepare("DELETE FROM daily_word_reactions WHERE daily_word_id=? AND session_key=? AND reaction_type=? AND user_id IS NULL"); $del->execute([$id,$session,$reaction]); }
+                if ($uid) { $del=$websitePdo->prepare("DELETE FROM daily_word_reactions WHERE daily_word_id=? AND user_id=? AND reaction_type=?"); $del->execute([$id,$uid,$reaction]); }
+                else { $del=$websitePdo->prepare("DELETE FROM daily_word_reactions WHERE daily_word_id=? AND session_key=? AND reaction_type=? AND user_id IS NULL"); $del->execute([$id,$session,$reaction]); }
                 json_response(['ok'=>true,'toggled'=>'off']);
                 return;
-            } catch(Throwable $e2) {}
+            } catch (Throwable $e2) {}
         }
-        try { $pdo->prepare("UPDATE daily_words SET amen_count = (SELECT COUNT(*) FROM daily_word_reactions WHERE daily_word_id=?) WHERE id=?")->execute([$id,$id]); } catch(Throwable $e) {}
-        json_response(['ok'=>true,'toggled'=>'on']);
+        json_response(['ok'=>true]);
     }
     public static function dailyWordReactions(?PDO $pdo, int $id): void {
         if (!$pdo) { json_response(['reactions'=>[], 'total'=>0]); return; }
@@ -225,20 +226,21 @@ class ContentController {
             $rows = $stmt->fetchAll();
             $total = 0; foreach($rows as $r) $total += (int)$r['count'];
             json_response(['reactions'=>$rows,'total'=>$total]);
-        } catch(Throwable $e) { json_response(['reactions'=>[], 'total'=>0]); }
+        } catch (Throwable $e) { json_response(['reactions'=>[], 'total'=>0]); }
     }
-    public static function markDailyWordRead(?PDO $pdo, int $id): void {
-        if (!$pdo) { json_response(['ok'=>true]); return; }
+    public static function markDailyWordRead(?PDO $websitePdo, ?PDO $systemPdo, int $id): void {
+        if (!$websitePdo) { json_response(['ok'=>true]); return; }
         $d = get_json_body();
         $session = sanitize_string($d['session_key'] ?? '');
-        $user = null; try { $user = current_user($GLOBALS['__system_pdo'] ?? null); } catch(Throwable $e) {}
+        $user = null;
+        try { $user = current_user($systemPdo); } catch (Throwable $e) {}
         $uid = $user['id'] ?? null;
         try {
-            $pdo->prepare("INSERT IGNORE INTO daily_word_reads (daily_word_id,user_id,session_key,read_at) VALUES (?,?,?,?)")->execute([$id,$uid,$session ?: bin2hex(random_bytes(6)), now_sql()]);
-        } catch(Throwable $e) {}
+            $websitePdo->prepare("INSERT IGNORE INTO daily_word_reads (daily_word_id,user_id,session_key,read_at) VALUES (?,?,?,?)")
+                ->execute([$id, $uid, $session ?: bin2hex(random_bytes(6)), now_sql()]);
+        } catch (Throwable $e) {}
         json_response(['ok'=>true]);
     }
-
     public static function eventComments(?PDO $pdo, int $id): void {
         if (!$pdo) { json_response(['comments'=>[]]); return; }
         try { $stmt=$pdo->prepare("SELECT id,name,comment,created_at FROM event_comments WHERE event_id=? AND status='approved' ORDER BY created_at DESC LIMIT 100"); $stmt->execute([$id]); json_response(['comments'=>$stmt->fetchAll()]); }

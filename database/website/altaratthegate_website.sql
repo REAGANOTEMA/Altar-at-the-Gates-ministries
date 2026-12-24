@@ -398,7 +398,7 @@ CREATE TABLE `ministry_settings` (
 INSERT INTO `ministry_settings` (`id`, `setting_key`, `setting_value`, `updated_at`, `created_at`) VALUES
 (1, 'ministry_name', 'Altar at the Gates Ministries Uganda', '2026-12-24 01:02:08', '2026-12-24 00:18:02'),
 (2, 'tagline', 'Restoring Godly Altars. Redeeming Gates. Transforming Nations.', '2026-12-24 01:02:08', '2026-12-24 00:18:02'),
-(3, 'email', 'altaratthegatesministries@gmail.com', '2026-12-24 01:02:08', '2026-12-24 00:18:02'),
+(3, 'email', 'info@altaratthegatesministries.org', '2026-12-24 01:02:08', '2026-12-24 00:18:02'),
 (4, 'phone_primary', '+256 787 427 243', '2026-12-24 01:02:08', '2026-12-24 00:18:02'),
 (5, 'phone_secondary', '+256 752 205 423', '2026-12-24 01:02:08', '2026-12-24 00:18:02'),
 (6, 'address', 'P.O. Box 134366, Kampala, Uganda, East Africa', '2026-12-24 01:02:08', '2026-12-24 00:18:02'),

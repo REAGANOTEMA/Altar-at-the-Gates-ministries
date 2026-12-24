@@ -1,4 +1,4 @@
-﻿import PageHero from '@/components/common/PageHero';
+import PageHero from '@/components/common/PageHero';
 import { Reveal, SectionHeading } from '@/components/common/Reveal';
 import MediaPlaceholder from '@/components/common/MediaPlaceholder';
 import { Mountain, Calendar, Globe, GraduationCap, Megaphone, Flame } from 'lucide-react';
@@ -27,11 +27,11 @@ export default function MinistryActivitiesPage() {
               <div className="p-7 sm:p-10 grid lg:grid-cols-2 gap-8 items-start">
                 <div>
                   <p className="section-kicker mb-3">24/7 Prayer Watch</p>
-                  <h3 className="font-display text-3xl sm:text-4xl mb-4">We Watch and Pray — Day and Night</h3>
+                  <h3 className="font-display text-3xl sm:text-4xl mb-4">We Watch and Pray, Day and Night</h3>
                   <div className="gold-rule mb-6" />
-                  <p className="text-ivory/75 leading-relaxed mb-4">The most active ministry at the altar is prayer. We keep a daily prayer watch at <span className="text-gold font-semibold">6:00 AM, 9:00 AM, 12:00 PM, 3:00 PM, 6:00 PM, 9:00 PM, 12:00 AM, and 3:00 AM</span> — every day.</p>
+                  <p className="text-ivory/75 leading-relaxed mb-4">The most active ministry at the altar is prayer. We keep a daily prayer watch at <span className="text-gold font-semibold">6:00 AM, 9:00 AM, 12:00 PM, 3:00 PM, 6:00 PM, 9:00 PM, 12:00 AM, and 3:00 AM</span>, every day.</p>
                   <p className="text-ivory/75 leading-relaxed mb-4">People come for <span className="text-gold font-semibold">day shifts</span> and <span className="text-gold font-semibold">night shifts</span>. We pray against evil altars, for families, churches, leaders, Uganda, Africa, and the entire world. We pray over every need, every gate, and every tithe/offering given to God's work.</p>
-                  <p className="font-display text-xl text-gold/90 italic">"Watch and pray." — Matthew 26:41</p>
+                  <p className="font-display text-xl text-gold/90 italic">"Watch and pray.", Matthew 26:41</p>
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                   {['6:00 AM','9:00 AM','12:00 PM','3:00 PM','6:00 PM','9:00 PM','12:00 AM','3:00 AM'].map((t,i)=> (

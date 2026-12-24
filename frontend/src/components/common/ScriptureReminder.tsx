@@ -34,7 +34,7 @@ export default function ScriptureReminder() {
         </div>
         <div className="p-4">
           <p className="font-display text-lg text-midnight leading-relaxed italic">"{verse.text}"</p>
-          <p className="text-gold-dark text-sm mt-2 font-medium">— {verse.ref}</p>
+          <p className="text-gold-dark text-sm mt-2 font-medium">{verse.ref}</p>
           <div className="mt-4 flex flex-wrap gap-2">
             <button onClick={markRead} className="btn-gold !py-2 !px-3 text-sm"><Check size={14}/> Mark as Read</button>
             <Link to="/daily-word" onClick={markRead} className="btn-outline-gold !py-2 !px-3 text-sm">Read Daily Word</Link>

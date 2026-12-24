@@ -63,7 +63,7 @@ export default function Footer() {
             </ul>
             <div className="mt-6 p-4 border border-gold/15 bg-white/[0.02] rounded-sm">
               <p className="font-display text-ivory/90 italic text-sm leading-relaxed">"In that day there will be an altar to the LORD in the midst of the land..."</p>
-              <p className="text-gold text-xs mt-2 font-accent tracking-wider"> -  Isaiah 19:19</p>
+              <p className="text-gold text-xs mt-2 font-accent tracking-wider">Isaiah 19:19</p>
             </div>
           </div>
         </div>
@@ -76,14 +76,21 @@ export default function Footer() {
             <Link to="/privacy" className="hover:text-gold">Privacy Policy</Link>
             <Link to="/terms" className="hover:text-gold">Terms</Link>
           </div>
-          <a href="https://reagansoftinnovation.com" target="_blank" rel="noreferrer" className="group inline-flex items-center gap-3 rounded-sm border border-gold/15 bg-white/[0.03] px-3 py-2 hover:border-gold/35 hover:bg-white/[0.05] transition max-w-full">
-            <img src={`${import.meta.env.BASE_URL}imgs/reagansoft-logo.png`} alt="Reagansoft Innovation Limited logo" className="h-9 w-auto object-contain bg-white rounded-sm px-2 py-1 shrink-0" loading="lazy" />
-            <span className="leading-snug text-left">
-              <span className="block text-[10px] uppercase tracking-[0.18em] text-ivory/40">Designed, Developed &amp; Engineered by</span>
-              <span className="block text-ivory/85 group-hover:text-gold font-medium">Reagansoft Innovation Limited</span>
-            </span>
-            <ArrowUpRight size={14} className="shrink-0 text-gold/70 group-hover:text-gold" />
-          </a>
+          <div className="flex flex-col items-center lg:items-end gap-2">
+            <a href="https://reagansoftinnovation.com" target="_blank" rel="noreferrer" className="group inline-flex items-center gap-3 rounded-sm border border-gold/15 bg-white/[0.03] px-3 py-2 hover:border-gold/35 hover:bg-white/[0.05] transition max-w-full">
+              <img src={`${import.meta.env.BASE_URL}imgs/reagansoft-logo.png`} alt="Reagansoft Innovation Limited logo" className="h-9 w-auto object-contain bg-white rounded-sm px-2 py-1 shrink-0" loading="lazy" />
+              <span className="leading-snug text-left">
+                <span className="block text-[10px] uppercase tracking-[0.18em] text-ivory/40">Designed, Developed &amp; Engineered by</span>
+                <span className="block text-ivory/85 group-hover:text-gold font-medium">Reagansoft Innovation Limited</span>
+              </span>
+              <ArrowUpRight size={14} className="shrink-0 text-gold/70 group-hover:text-gold" />
+            </a>
+            <div className="flex flex-wrap items-center justify-center lg:justify-end gap-x-3 gap-y-1 text-[11px] text-ivory/55">
+              <a href="https://wa.me/256772514889" target="_blank" rel="noreferrer" className="hover:text-gold transition">WhatsApp +256772514889</a>
+              <span className="text-gold/40">|</span>
+              <a href="mailto:info@reagansoftinnovation.com" className="hover:text-gold transition">info@reagansoftinnovation.com</a>
+            </div>
+          </div>
         </div>
         <div className="container-shell pb-6 -mt-2 text-[11px] text-ivory/35 text-center lg:text-right">
           Registered business name: ReaganSof Innovation. URSB Registration No. 80048847119307.

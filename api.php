@@ -1,4 +1,5 @@
 <?php
 declare(strict_types=1);
-// Public entrypoint for shared hosting. Place website/ as doc root or point domain here.
-require __DIR__ . '/backend/api/index.php';
+// Public API entrypoint.
+// Works when called directly (Apache/Nginx/PHP built-in) and when included by router.php.
+require_once __DIR__ . '/backend/api/index.php';

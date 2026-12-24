@@ -53,7 +53,7 @@ export default function Navbar() {
           </div>
           <div className="flex items-center gap-4">
             <a href={settings.youtube_url || 'https://www.youtube.com/@AltarAttheGatesMinistries'} target="_blank" rel="noreferrer" className="hover:text-gold transition inline-flex items-center gap-2"><Youtube size={13} /> YouTube</a>
-            <span className="font-accent tracking-[0.2em] text-gold/90">Restoring Godly Altars  Redeeming Gates</span>
+            <span className="font-accent tracking-[0.2em] text-gold/90">Restoring Godly Altars • Redeeming Gates</span>
           </div>
         </div>
       </div>
