@@ -34,3 +34,9 @@ SELECT u.id, r.id, NOW() FROM users u JOIN roles r ON r.name='super_admin' WHERE
 ## Notes
 - Official images/videos are uploaded later; premium branded placeholders are in place for all media (including leadership/board/committees/members).
 - Do not commit `.env` or secrets.
+
+## Cross-device installable app
+
+The frontend includes a Progressive Web App manifest, platform-sized ministry icons, a service worker, offline shell fallback and an install prompt with Android/desktop browser and iPhone/iPad Safari instructions. See `docs/PWA_CROSS_DEVICE_INSTALL_AND_DESIGN_UPDATE.md` for platform requirements and deployment steps.
+
+Build the frontend before publishing: `cd frontend && npm ci && npm run build`. Upload the contents of `frontend/dist/` to the public document root; do not publish the TypeScript source tree directly. PWA installation requires HTTPS. The PWA is not a native Play Store/App Store package.

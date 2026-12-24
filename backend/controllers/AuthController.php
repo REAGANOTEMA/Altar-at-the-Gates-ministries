@@ -2,6 +2,13 @@
 declare(strict_types=1);
 
 class AuthController {
+    private static function ensureJwtSecret(): void {
+        $secret = (string)(app_config()['jwt_secret'] ?? '');
+        if (strlen($secret) < 32 || str_starts_with($secret, 'GENERATE_') || str_contains($secret, 'change-this')) {
+            json_response(['message' => 'Sign-in is not configured yet. Please contact the ministry administrator.'], 503);
+        }
+    }
+
     private static function ensureRoles(PDO $pdo): void {
         $now = now_sql();
         $roles = [
@@ -18,6 +25,7 @@ class AuthController {
 
     public static function register(?PDO $pdo): void {
         if (!$pdo) json_response(['message' => 'Registration service is temporarily unavailable. Please try again later.'], 503);
+        self::ensureJwtSecret();
         $d = get_json_body();
         require_fields($d, ['name','email','password']);
         $name = sanitize_string($d['name'] ?? '');
@@ -25,7 +33,7 @@ class AuthController {
         $phone = sanitize_string($d['phone'] ?? '');
         $country = sanitize_string($d['country'] ?? '');
         $password = (string)($d['password'] ?? '');
-        if ($name === '' || mb_strlen($name) < 2) json_response(['message' => 'Please enter your full name.'], 422);
+        if ($name === '' || app_mb_strlen($name) < 2) json_response(['message' => 'Please enter your full name.'], 422);
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) json_response(['message' => 'Please enter a valid email address.'], 422);
         if (strlen($password) < 8) json_response(['message' => 'Password must be at least 8 characters.'], 422);
         if (isset($d['password_confirmation']) && (string)$d['password_confirmation'] !== $password) json_response(['message' => 'Passwords do not match.'], 422);
@@ -55,18 +63,53 @@ class AuthController {
         json_response(['user' => $user, 'token' => $token, 'message' => 'Account created successfully.'], 201);
     }
 
+    private static function loginAttemptCount(PDO $pdo, string $identifier, string $ip): ?int {
+        try {
+            $stmt = $pdo->prepare('SELECT COUNT(*) FROM login_attempts WHERE successful=0 AND attempted_at >= DATE_SUB(NOW(), INTERVAL 15 MINUTE) AND (identifier=? OR ip_address=?)');
+            $stmt->execute([$identifier, $ip]);
+            return (int)$stmt->fetchColumn();
+        } catch (Throwable $e) {
+            // The additive login_attempts migration is required to activate throttling.
+            app_log('login_rate_limit_unavailable', ['error' => $e->getMessage()]);
+            return null;
+        }
+    }
+
+    private static function recordLoginAttempt(PDO $pdo, string $identifier, string $ip, bool $successful): void {
+        try {
+            $stmt = $pdo->prepare('INSERT INTO login_attempts (identifier,ip_address,attempted_at,successful) VALUES (?,?,?,?)');
+            $stmt->execute([$identifier, $ip, now_sql(), $successful ? 1 : 0]);
+        } catch (Throwable $e) {
+            app_log('login_attempt_record_failed', ['error' => $e->getMessage()]);
+        }
+    }
+
     public static function login(?PDO $pdo): void {
         if (!$pdo) json_response(['message' => 'Sign-in service is temporarily unavailable. Please try again later.'], 503);
+        self::ensureJwtSecret();
         $d = get_json_body();
         require_fields($d, ['email','password']);
-        $email = strtolower(sanitize_string($d['email'] ?? ''));
+        $email = substr(strtolower(sanitize_string($d['email'] ?? '')), 0, 190);
         $password = (string)($d['password'] ?? '');
-        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) json_response(['message' => 'Invalid email or password.'], 401);
+        $ip = substr((string)($_SERVER['REMOTE_ADDR'] ?? 'unknown'), 0, 64);
+        $attempts = self::loginAttemptCount($pdo, $email, $ip);
+        if ($attempts !== null && $attempts >= 10) {
+            header('Retry-After: 900');
+            json_response(['message' => 'Too many unsuccessful sign-in attempts. Please wait 15 minutes and try again.'], 429);
+        }
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            self::recordLoginAttempt($pdo, $email, $ip, false);
+            json_response(['message' => 'Invalid email or password.'], 401);
+        }
         $stmt = $pdo->prepare('SELECT * FROM users WHERE email = ? LIMIT 1');
         $stmt->execute([$email]);
         $user = $stmt->fetch();
-        if (!$user || !password_verify($password, $user['password_hash'])) json_response(['message' => 'Invalid email or password.'], 401);
+        if (!$user || !password_verify($password, $user['password_hash'])) {
+            self::recordLoginAttempt($pdo, $email, $ip, false);
+            json_response(['message' => 'Invalid email or password.'], 401);
+        }
         if (($user['status'] ?? 'active') !== 'active') json_response(['message' => 'Your account is not active. Please contact the ministry administrator.'], 403);
+        self::recordLoginAttempt($pdo, $email, $ip, true);
         $pdo->prepare('UPDATE users SET last_login_at=? WHERE id=?')->execute([now_sql(), $user['id']]);
         audit_log($pdo, (int)$user['id'], 'login', 'user', $user['id']);
         $payload = self::userPayload($pdo, (int)$user['id']);
@@ -104,7 +147,7 @@ class AuthController {
                 }
             }
         }
-        json_response(['message' => 'If an account exists for this email, password reset instructions will be provided by the ministry administrator.']);
+        json_response(['message' => 'If an account exists for this email, contact the ministry administrator to complete your password reset.']);
     }
 
     public static function updateProfile(?PDO $pdo): void {
@@ -151,12 +194,14 @@ class AuthController {
         $mime = $finfo->file($file['tmp_name']);
         $allowed = ['image/jpeg'=>'jpg','image/png'=>'png','image/webp'=>'webp'];
         if (!isset($allowed[$mime])) json_response(['message'=>'Invalid image type. Use JPG, PNG, or WebP.'], 422);
-        $dir = __DIR__ . '/../../uploads/avatars';
+        $uploadConfig = app_config()['uploads'] ?? [];
+        $baseDir = rtrim((string)($uploadConfig['path'] ?? (__DIR__ . '/../storage/uploads')), '/\\');
+        $dir = $baseDir . '/avatars';
         if (!is_dir($dir)) @mkdir($dir, 0775, true);
         $name = 'avatar_' . (int)$user['id'] . '_' . time() . '.' . $allowed[$mime];
         $dest = $dir . '/' . $name;
         if (!move_uploaded_file($file['tmp_name'], $dest)) json_response(['message'=>'Upload failed.'], 500);
-        $url = './uploads/avatars/' . $name;
+        $url = rtrim((string)($uploadConfig['url'] ?? '/backend/storage/uploads'), '/') . '/avatars/' . rawurlencode($name);
         $pdo->prepare('UPDATE users SET avatar_url=?, updated_at=? WHERE id=?')->execute([$url, now_sql(), $user['id']]);
         audit_log($pdo, (int)$user['id'], 'avatar_uploaded', 'user', $user['id']);
         json_response(['ok'=>true,'avatar_url'=>$url,'user'=>self::userPayload($pdo,(int)$user['id'])]);

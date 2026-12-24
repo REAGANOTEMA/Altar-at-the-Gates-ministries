@@ -2,23 +2,24 @@ import { Link } from 'react-router-dom';
 import { Facebook, Youtube, Instagram, Mail, Phone, MapPin, ArrowUpRight } from 'lucide-react';
 import { useSite } from '@/contexts/SiteContext';
 
-const logo = `${import.meta.env.BASE_URL}imgs/altar-logo.svg`;
+const logo = `${import.meta.env.BASE_URL}imgs/altar-logo-transparent.png`;
 
 export default function Footer() {
   const { settings } = useSite();
   const year = new Date().getFullYear();
   return (
-    <footer className="bg-midnight text-ivory/85 relative overflow-hidden">
+    <footer className="ministry-footer bg-midnight text-ivory/85 relative overflow-hidden">
       <div className="absolute inset-0 pattern-lines opacity-40 pointer-events-none" />
       <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-gold/60 to-transparent" />
-      <div className="container-shell relative py-16">
+      <div className="flag-ribbon absolute top-0 left-0 right-0 z-[3]" aria-hidden="true" />
+      <div className="container-shell relative py-12 sm:py-16">
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-12 gap-10 xl:gap-8">
           <div className="xl:col-span-4">
-            <div className="flex items-center gap-4 mb-5">
-              <img src={logo} alt="Altar at the Gates Ministries logo" className="h-16 w-16 object-contain" />
+            <div className="flex items-center gap-3 sm:gap-4 mb-5 min-w-0">
+              <img src={logo} alt="Altar at the Gates Ministries logo" className="logo-emblem h-16 w-16 sm:h-20 sm:w-20 shrink-0 bg-transparent" />
               <div>
-                <div className="font-accent text-gold text-sm tracking-[0.2em] uppercase">Altar at the Gates</div>
-                <div className="font-display text-ivory text-xl">Ministries Uganda</div>
+                <div className="font-accent text-gold text-xs sm:text-sm tracking-[0.16em] sm:tracking-[0.2em] uppercase break-words">Altar at the Gates</div>
+                <div className="font-display text-ivory text-lg sm:text-xl">Ministries Uganda</div>
               </div>
             </div>
             <p className="text-ivory/70 leading-relaxed mb-6 max-w-sm">Restoring godly altars and redeeming territorial gates across Uganda and the nations through prayer, intercession, and spiritual warfare.</p>
@@ -28,7 +29,7 @@ export default function Footer() {
                 { I: Youtube, u: settings.youtube_url || 'https://www.youtube.com/@AltarAttheGatesMinistries', label: 'YouTube' },
                 { I: Instagram, u: settings.instagram_url || 'https://www.instagram.com/', label: 'Instagram' },
               ].map(({ I, u, label }) => (
-                <a key={label} href={u} target="_blank" rel="noreferrer" aria-label={label} className="w-10 h-10 border border-gold/30 text-gold flex items-center justify-center hover:bg-gold hover:text-midnight transition rounded-sm"><I size={17} /></a>
+                <a key={label} href={u} target="_blank" rel="noreferrer" aria-label={label} className="social-link w-10 h-10 border border-gold/30 text-gold flex items-center justify-center hover:bg-gold hover:text-midnight transition rounded-sm"><I size={17} /></a>
               ))}
             </div>
             <a href={settings.youtube_url || 'https://www.youtube.com/@AltarAttheGatesMinistries'} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 mt-5 text-sm text-gold hover:text-ivory transition">
@@ -70,14 +71,14 @@ export default function Footer() {
       </div>
 
       <div className="border-t border-gold/10 relative">
-        <div className="container-shell py-7 flex flex-col lg:flex-row items-center justify-between gap-5 text-xs text-ivory/60">
+        <div className="container-shell py-6 sm:py-7 flex flex-col lg:flex-row items-center justify-between gap-5 text-xs text-ivory/60 min-w-0">
           <div className="flex flex-wrap items-center justify-center lg:justify-start gap-x-4 gap-y-2 text-center lg:text-left">
             <span>© {year} Altar at the Gates Ministries. All rights reserved.</span>
             <Link to="/privacy" className="hover:text-gold">Privacy Policy</Link>
             <Link to="/terms" className="hover:text-gold">Terms</Link>
           </div>
-          <div className="flex flex-col items-center lg:items-end gap-2">
-            <a href="https://reagansoftinnovation.com" target="_blank" rel="noreferrer" className="group inline-flex items-center gap-3 rounded-sm border border-gold/15 bg-white/[0.03] px-3 py-2 hover:border-gold/35 hover:bg-white/[0.05] transition max-w-full">
+          <div className="flex flex-col items-center lg:items-end gap-2 w-full lg:w-auto min-w-0">
+            <a href="https://reagansoftinnovation.com" target="_blank" rel="noreferrer" className="developer-credit group inline-flex items-center gap-2 sm:gap-3 rounded-sm px-3 py-3 hover:border-gold/45 hover:bg-white/[0.07] transition w-full sm:w-auto max-w-full min-w-0">
               <img src={`${import.meta.env.BASE_URL}imgs/reagansoft-logo.png`} alt="Reagansoft Innovation Limited logo" className="h-9 w-auto object-contain bg-white rounded-sm px-2 py-1 shrink-0" loading="lazy" />
               <span className="leading-snug text-left">
                 <span className="block text-[10px] uppercase tracking-[0.18em] text-ivory/40">Designed, Developed &amp; Engineered by</span>
@@ -85,14 +86,14 @@ export default function Footer() {
               </span>
               <ArrowUpRight size={14} className="shrink-0 text-gold/70 group-hover:text-gold" />
             </a>
-            <div className="flex flex-wrap items-center justify-center lg:justify-end gap-x-3 gap-y-1 text-[11px] text-ivory/55">
-              <a href="https://wa.me/256772514889" target="_blank" rel="noreferrer" className="hover:text-gold transition">WhatsApp +256772514889</a>
+            <div className="flex flex-wrap items-center justify-center lg:justify-end gap-x-3 gap-y-2 text-[11px] text-ivory/65 text-center break-words max-w-full">
+              <a href="https://wa.me/256772514889" target="_blank" rel="noreferrer" className="hover:text-gold transition">WhatsApp 0772514889</a>
               <span className="text-gold/40">|</span>
               <a href="mailto:info@reagansoftinnovation.com" className="hover:text-gold transition">info@reagansoftinnovation.com</a>
             </div>
           </div>
         </div>
-        <div className="container-shell pb-6 -mt-2 text-[11px] text-ivory/35 text-center lg:text-right">
+        <div className="container-shell pb-6 -mt-2 text-[10px] sm:text-[11px] text-ivory/45 text-center lg:text-right break-words">
           Registered business name: ReaganSof Innovation. URSB Registration No. 80048847119307.
         </div>
       </div>

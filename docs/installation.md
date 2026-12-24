@@ -1,45 +1,57 @@
-﻿# Installation (Local / XAMPP)
+# Installation — Local / XAMPP and Webuzo
 
 ## Prerequisites
-- XAMPP (Apache + MySQL/MariaDB) with PHP 8.2+
-- Node.js 18+ (for frontend build/dev)
+- PHP 8.2+ with `pdo_mysql`, `openssl`, `fileinfo` and `json` enabled.
+- MySQL or MariaDB.
+- Node.js 18+ for building the React frontend.
+- `curl` enabled if outbound payment/API integrations are to be used.
 
-## Steps
-1. Place project in `C:\xampp\htdocs\Altar at the Gates ministries`.
-2. Start Apache and MySQL in XAMPP.
-3. Create DB and tables:
-   - phpMyAdmin > Import > `database/installation.sql`
-   - then import `database/seeds/seed.sql`
-4. Copy `.env.example` to `.env` and set:
-   - `APP_KEY` (long random string)
-   - `DB_*` credentials
-   - `APP_URL` / `FRONTEND_URL`
-5. Install frontend deps:
+## Database setup
+
+This project uses two databases, not one combined database:
+
+- `altaratthegate_website`
+- `altaratthegate_system`
+
+For a fresh installation, create both databases and import the matching base dump:
+
+1. Website DB: `database/website/altaratthegate_website.sql`
+2. System DB: `database/system/altaratthegate_system.sql`
+
+Then apply the dated migrations in `database/README_INSTALL.md`. For an existing live installation, back up first and apply only the dated repair/upgrade scripts; never re-import a base dump over live data.
+
+## Local XAMPP
+
+1. Place the project in `C:\xampp\htdocs\Altar at the Gates ministries`.
+2. Start Apache and MySQL.
+3. Create/import the two databases as described above.
+4. Copy `.env.example` to `.env` and set both DB names/users/passwords, `APP_URL`, `FRONTEND_URL` and a random `APP_KEY` of at least 32 characters.
+5. Build/run the frontend:
+
    ```powershell
    cd "C:\xampp\htdocs\Altar at the Gates ministries\frontend"
-   npm install
+   npm ci
    npm run dev
    ```
-6. Open `http://localhost:5173` (dev) or build for production (`npm run build`).
 
-## First Super Admin
-Register a normal account via `/register`, then run in SQL:
-```sql
-INSERT IGNORE INTO user_roles (user_id, role_id, created_at)
-SELECT u.id, r.id, NOW() FROM users u JOIN roles r ON r.name='super_admin'
-WHERE u.email='YOUR_ADMIN_EMAIL';
-```
-Login and open `/admin`.
+6. Open `http://localhost:5173`. The Vite development proxy forwards `/api` to the local PHP application.
 
-## Pesapal (when ready)
-Set in `.env`:
-- `PESAPAL_ENV=sandbox` (then `live`)
-- `PESAPAL_CONSUMER_KEY`, `PESAPAL_CONSUMER_SECRET`
-- `PESAPAL_IPN_ID` (optional; auto-registered if blank)
-- `PESAPAL_CALLBACK_URL` = your public callback URL
+## Webuzo production
 
-## Troubleshooting
-- **API 500 / DB not configured**: confirm `.env` DB values and that SQL was imported.
-- **CORS in dev**: use Vite dev server (proxy configured) on port 5173.
-- **Login fails**: ensure `users` table exists and `APP_KEY` is set.
-- **Pesapal**: keep credentials server-side only; verify in sandbox before live.
+1. Create the two databases and grant the application database user access to both.
+2. Configure a production `.env` using `.env.production.example`; use exact Webuzo database names and host.
+3. Build the frontend with `npm ci` and `npm run build` on a machine with internet/package access.
+4. Upload the contents of `frontend/dist/` to the domain document root and place `backend/` beside `index.html`.
+5. Preserve the hardened `.htaccess` and `backend/storage/uploads/.htaccess` files.
+6. Confirm `/api/health` reports both databases as healthy, then test the seeded administrator login.
+
+## Initial administrator
+
+- Email: `admin@altaratthegatesministries.org`
+- Initial password: `ChangeMeNow!123`
+
+Change the password immediately after the first successful sign-in. Only this one administrator account is included in the supplied seed data. Department accounts must be created and assigned roles through the authorised administration process.
+
+## Important integrations
+
+Pesapal remains disabled until credentials and official callback/IPN configuration have been supplied and tested. The password-reset flow currently provides an administrator-assisted response; automated reset email delivery must be configured and verified before promising self-service password resets.

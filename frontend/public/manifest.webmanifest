@@ -1,17 +1,20 @@
-﻿{
+{
+  "id": "./",
   "name": "Altar at the Gates Ministries Uganda",
   "short_name": "Altar at the Gates",
   "description": "Restoring Godly Altars. Redeeming Gates. Transforming Nations.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#10172B",
-  "theme_color": "#10172B",
-  "orientation": "portrait-primary",
+  "display_override": ["standalone", "minimal-ui", "browser"],
+  "background_color": "#0b1429",
+  "theme_color": "#0b1429",
+  "orientation": "any",
+  "categories": ["lifestyle", "education"],
+  "prefer_related_applications": false,
   "icons": [
-    { "src": "./imgs/favicon.svg", "sizes": "64x64", "type": "image/svg+xml", "purpose": "any" },
-    { "src": "./imgs/altar-logo.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" },
-    { "src": "./imgs/icon-192.svg", "sizes": "192x192", "type": "image/svg+xml", "purpose": "any" },
-    { "src": "./imgs/icon-512.svg", "sizes": "512x512", "type": "image/svg+xml", "purpose": "any maskable" }
+    { "src": "./imgs/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./imgs/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./imgs/icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }

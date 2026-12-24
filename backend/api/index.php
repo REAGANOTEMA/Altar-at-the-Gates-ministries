@@ -27,13 +27,18 @@ function send_cors_headers(): void {
     ]);
     $isAllowed = false;
     if ($origin) {
+        $originParts = parse_url($origin) ?: [];
+        $originHost = strtolower((string)($originParts['host'] ?? ''));
         foreach ($allowed as $a) {
             if (rtrim($a, '/') === rtrim($origin, '/')) { $isAllowed = true; break; }
         }
-        if (!$isAllowed && (str_starts_with($origin, 'http://localhost') || str_starts_with($origin, 'http://127.0.0.1'))) $isAllowed = true;
-        // allow same-host origin
-        $host = $_SERVER['HTTP_HOST'] ?? '';
-        if (!$isAllowed && $host && str_contains($origin, $host)) $isAllowed = true;
+        if (!$isAllowed && ($originParts['scheme'] ?? '') === 'http' && in_array($originHost, ['localhost', '127.0.0.1'], true)) $isAllowed = true;
+        // Allow only an exact same-host origin; never use substring matching.
+        $requestHost = strtolower((string)($_SERVER['HTTP_HOST'] ?? ''));
+        $originPort = isset($originParts['port']) ? ':' . (int)$originParts['port'] : '';
+        $requestHostOnly = strtolower(preg_replace('/:\d+$/', '', $requestHost) ?? $requestHost);
+        $requestPort = preg_match('/:(\d+)$/', $requestHost, $portMatch) ? ':' . $portMatch[1] : '';
+        if (!$isAllowed && $originHost !== '' && $originHost === $requestHostOnly && $originPort === $requestPort) $isAllowed = true;
     }
     if ($isAllowed && $origin) {
         header("Access-Control-Allow-Origin: $origin");
@@ -90,7 +95,7 @@ try {
     if (route('POST', '/auth/avatar', $path)) { AuthController::uploadAvatar($systemPdo); exit; }
 
     // Public content (website), must never require auth
-    if (route('GET', '/settings/public', $path)) json_response(['settings' => $websitePdo ? public_settings($websitePdo) : (require __DIR__ . '/../config/config.php')]);
+    if (route('GET', '/settings/public', $path)) json_response(['settings' => public_settings($websitePdo)]);
     if (route('GET', '/hero-slides', $path)) { ContentController::heroSlides($websitePdo); exit; }
     if (route('GET', '/daily-words', $path)) { ContentController::dailyWords($websitePdo); exit; }
     if ($params = route('GET', '/daily-words/{id}', $path)) { ContentController::dailyWord($websitePdo, (int)$params['id']); exit; }
@@ -139,7 +144,8 @@ try {
     if (route('POST', '/admin/daily-words', $path)) { ContentController::adminCreateDailyWord($websitePdo, $systemPdo); exit; }
     if (route('POST', '/admin/events', $path)) { ContentController::adminCreateEvent($websitePdo, $systemPdo); exit; }
     if (route('POST', '/admin/settings', $path)) { ContentController::adminSaveSettings($websitePdo, $systemPdo); exit; }
-    if (route('GET', '/admin/notifications', $path)) { ContentController::notifications($systemPdo); exit; }
+    if (route('GET', '/admin/notifications', $path) || route('GET', '/notifications', $path)) { ContentController::notifications($systemPdo); exit; }
+    if (route('POST', '/notifications/read', $path)) { ContentController::markNotificationsRead($systemPdo); exit; }
 
     // Member
     if (route('GET', '/member/overview', $path)) { ContentController::memberOverview($systemPdo, $websitePdo); exit; }

@@ -1,10 +1,11 @@
-﻿import { Outlet, useLocation } from 'react-router-dom';
+import { Outlet, useLocation } from 'react-router-dom';
 import { useEffect } from 'react';
 import Navbar from './Navbar';
 import Footer from './Footer';
 import MobileAppBar from './MobileAppBar';
 import ChatbotWidget from '@/components/common/ChatbotWidget';
 import ScriptureReminder from '@/components/common/ScriptureReminder';
+import InstallAppPrompt from '@/components/common/InstallAppPrompt';
 
 export default function PublicLayout() {
   const { pathname, hash } = useLocation();
@@ -26,6 +27,7 @@ export default function PublicLayout() {
       <MobileAppBar />
       <ChatbotWidget />
       <ScriptureReminder />
+      <InstallAppPrompt />
     </div>
   );
 }

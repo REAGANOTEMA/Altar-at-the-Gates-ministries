@@ -1,8 +1,8 @@
-﻿import { useState } from 'react';
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 
-const logo = `${import.meta.env.BASE_URL}imgs/altar-logo.svg`;
+const logo = `${import.meta.env.BASE_URL}imgs/altar-logo-transparent.png`;
 
 export default function LoginPage() {
   const { login } = useAuth();
@@ -22,13 +22,14 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-[80vh] bg-ivory flex items-center py-16">
+    <div className="min-h-[80vh] heavenly-atmosphere bg-ivory flex items-center py-16 sm:py-20">
       <div className="container-shell">
-        <div className="max-w-md mx-auto bg-white border border-gold/10 shadow-premium p-8 sm:p-10 rounded-sm">
+        <div className="login-premium-card relative max-w-md mx-auto bg-white/95 backdrop-blur border border-gold/20 shadow-premium p-7 sm:p-10 rounded-sm">
           <div className="text-center mb-8">
-            <img src={logo} alt="Altar at the Gates Ministries" className="h-16 w-16 mx-auto mb-4" />
-            <p className="section-kicker mb-2">Welcome Back</p>
-            <h1 className="font-display text-3xl text-midnight">Sign In</h1>
+            <img src={logo} alt="Altar at the Gates Ministries" className="logo-emblem h-20 w-20 sm:h-24 sm:w-24 mx-auto mb-4" />
+            <p className="section-kicker mb-2">Secure Ministry Access</p>
+            <h1 className="font-display text-3xl text-midnight">Welcome Back</h1>
+            <p className="text-sm text-midnight/55 mt-2">Sign in to your authorised ministry office or member account.</p>
           </div>
           {error && <div className="mb-4 p-3 bg-red-50 border border-red-200 text-red-700 text-sm rounded-sm">{error}</div>}
           <form onSubmit={submit} className="space-y-4">

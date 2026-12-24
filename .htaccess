@@ -1,21 +1,34 @@
-﻿SetEnvIf Authorization "(.*)" HTTP_AUTHORIZATION=$1
-<IfModule mod_rewrite.c>
-RewriteEngine On
-# API routing (relative to this .htaccess directory; works in domain root and subfolders)
-RewriteRule ^api/?$ api.php [QSA,L]
-RewriteRule ^api/(.*)$ api.php [QSA,L]
-RewriteRule ^backend/api/?$ backend/api/index.php [QSA,L]
-RewriteRule ^backend/api/(.*)$ backend/api/index.php [QSA,L]
-# Static / existing files
-RewriteCond %{REQUEST_FILENAME} -f [OR]
-RewriteCond %{REQUEST_FILENAME} -d
-RewriteRule ^ - [L]
-# SPA fallback (relative to this .htaccess directory)
-RewriteRule . index.html [L]
-</IfModule>
 Options -Indexes
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteRule ^api/?$ api.php [QSA,L]
+  RewriteRule ^api/.*$ api.php [QSA,L]
+
+  # Never expose dotfiles, source repositories, SQL dumps, logs or private config.
+  RewriteRule (^|/)\.(?!well-known/) - [F,L]
+  RewriteRule ^(database|docs|frontend|system|website)(/|$) - [F,L,NC]
+  RewriteRule ^backend/(config|controllers|middleware|logs)(/|$) - [F,L,NC]
+
+  # Serve real files/directories; send application routes to the React shell.
+  RewriteCond %{REQUEST_FILENAME} -f [OR]
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteRule ^ - [L]
+  RewriteRule . index.html [L]
+</IfModule>
+
+<FilesMatch "^(\.env(\..*)?|\.git|composer\.(json|lock)|package(-lock)?\.json|phpunit\.xml|.*\.sql|.*\.log)$">
+  Require all denied
+</FilesMatch>
+
+<IfModule mod_mime.c>
+  AddType application/manifest+json .webmanifest
+  AddType application/javascript .js
+</IfModule>
+
 <IfModule mod_headers.c>
   Header always set X-Content-Type-Options "nosniff"
   Header always set X-Frame-Options "SAMEORIGIN"
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(self), microphone=(self), geolocation=()"
 </IfModule>

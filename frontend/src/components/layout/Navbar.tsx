@@ -1,10 +1,10 @@
-﻿import { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { Menu, X, ChevronDown, Phone, Mail, Search, Heart, User, Bell, Youtube } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useSite } from '@/contexts/SiteContext';
 
-const logo = `${import.meta.env.BASE_URL}imgs/altar-logo.svg`;
+const logo = `${import.meta.env.BASE_URL}imgs/altar-logo-transparent.png`;
 
 const nav = [
   { label: 'Home', to: '/' },
@@ -60,7 +60,7 @@ export default function Navbar() {
       <div className="container-shell">
         <div className="flex items-center justify-between h-20">
           <Link to="/" className="flex items-center gap-3 min-w-0">
-            <img src={logo} alt="Altar at the Gates Ministries logo" className="h-12 w-12 sm:h-14 sm:w-14 object-contain flex-shrink-0" />
+            <img src={logo} alt="Altar at the Gates Ministries logo" className="logo-emblem h-12 w-12 sm:h-14 sm:w-14 lg:h-16 lg:w-16 flex-shrink-0" />
             <div className="leading-tight min-w-0">
               <div className="font-accent text-ivory text-[11px] sm:text-xs tracking-[0.22em] uppercase">Altar at the Gates</div>
               <div className="font-display text-gold text-sm sm:text-base">Ministries Uganda</div>

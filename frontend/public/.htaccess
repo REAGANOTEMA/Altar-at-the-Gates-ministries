@@ -1,12 +1,27 @@
-﻿SetEnvIf Authorization "(.*)" HTTP_AUTHORIZATION=$1
-<IfModule mod_rewrite.c>
-RewriteEngine On
-RewriteBase /
-RewriteRule ^api/?$ api.php [QSA,L]
-RewriteRule ^api/(.*)$ api.php [QSA,L]
-RewriteCond %{REQUEST_FILENAME} -f [OR]
-RewriteCond %{REQUEST_FILENAME} -d
-RewriteRule ^ - [L]
-RewriteRule . /index.html [L]
-</IfModule>
 Options -Indexes
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+  # API routes must reach the PHP backend, never the SPA fallback.
+  RewriteRule ^api/?$ backend/api/index.php [QSA,L]
+  RewriteRule ^api/.*$ backend/api/index.php [QSA,L]
+
+  # Block hidden files and private source/config directories.
+  RewriteRule (^|/)\.(?!well-known/) - [F,L]
+  RewriteRule ^(database|docs|frontend|system|website)(/|$) - [F,L,NC]
+  RewriteRule ^backend/(config|controllers|middleware|logs)(/|$) - [F,L,NC]
+
+  RewriteRule ^index\.html$ - [L]
+  RewriteCond %{REQUEST_FILENAME} -f [OR]
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteRule ^ - [L]
+  RewriteRule . /index.html [L]
+</IfModule>
+<FilesMatch "^(\.env(\..*)?|\.git|composer\.(json|lock)|package(-lock)?\.json|.*\.sql|.*\.log)$">
+  Require all denied
+</FilesMatch>
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>

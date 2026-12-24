@@ -119,6 +119,23 @@ function require_fields(array $data, array $fields): void {
 
 function sanitize_string($v): string { return trim((string)($v ?? '')); }
 
+// Keep common text operations functional even when a host has not enabled mbstring.
+function app_mb_strlen(string $value): int {
+    if (function_exists('mb_strlen')) return mb_strlen($value, 'UTF-8');
+    $matched = preg_match_all('/./us', $value, $unused);
+    return $matched === false ? strlen($value) : $matched;
+}
+function app_mb_substr(string $value, int $start, ?int $length = null): string {
+    if (function_exists('mb_substr')) return mb_substr($value, $start, $length, 'UTF-8');
+    if (preg_match('//u', $value) !== 1) return $length === null ? substr($value, $start) : substr($value, $start, $length);
+    $chars = preg_split('//u', $value, -1, PREG_SPLIT_NO_EMPTY) ?: [];
+    $slice = $length === null ? array_slice($chars, $start) : array_slice($chars, $start, $length);
+    return implode('', $slice);
+}
+function app_mb_strtolower(string $value): string {
+    return function_exists('mb_strtolower') ? mb_strtolower($value, 'UTF-8') : strtolower($value);
+}
+
 function now_sql(): string { return date('Y-m-d H:i:s'); }
 
 function app_log(string $message, array $context = []): void {

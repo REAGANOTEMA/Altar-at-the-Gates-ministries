@@ -1,4 +1,4 @@
-﻿import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -23,31 +23,34 @@ const bgPalettes = [
 ];
 
 export default function HeroSlider({ slides }: { slides?: HeroSlide[] }) {
-  const items = (slides && slides.length ? slides : defaultSlides).filter(s => s.is_active !== false);
+  const activeSlides = (slides && slides.length ? slides : defaultSlides).filter(s => s.is_active !== false);
+  const items = activeSlides.length ? activeSlides : defaultSlides;
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(true);
+  const currentIndex = index % items.length;
+  const duration = items[currentIndex]?.duration_ms || 7000;
   const next = useCallback(() => setIndex(i => (i + 1) % items.length), [items.length]);
   const prev = useCallback(() => setIndex(i => (i - 1 + items.length) % items.length), [items.length]);
 
   useEffect(() => {
     if (!playing || items.length < 2) return;
-    const t = setTimeout(next, items[index]?.duration_ms || 7000);
+    const t = setTimeout(next, duration);
     return () => clearTimeout(t);
-  }, [index, playing, next, items]);
+  }, [index, playing, next, duration, items.length]);
 
-  const slide = items[index];
+  const slide = items[currentIndex];
   return (
-    <section className="relative h-[90vh] min-h-[640px] max-h-[940px] bg-midnight overflow-hidden scene-3d">
+    <section className="relative h-[min(90svh,940px)] min-h-[560px] sm:min-h-[640px] bg-midnight overflow-hidden scene-3d">
       {items.map((s, i) => (
-        <div key={s.id || i} className={`absolute inset-0 transition-opacity duration-1000 ${i === index ? 'opacity-100' : 'opacity-0'}`} aria-hidden={i !== index}>
+        <div key={s.id || i} className={`absolute inset-0 transition-opacity duration-1000 ${i === currentIndex ? 'opacity-100' : 'opacity-0'}`} aria-hidden={i !== currentIndex}>
           {s.media_type === 'video' && s.media_url ? (
-            <video className={`hero-slide-bg ${i===index?'active':''}`} autoPlay muted loop playsInline poster={s.fallback_image_url || undefined}>
+            <video className={`hero-slide-bg ${i===currentIndex?'active':''}`} autoPlay muted loop playsInline poster={s.fallback_image_url || undefined}>
               <source src={s.media_url} />
             </video>
           ) : s.media_url ? (
-            <div className={`hero-slide-bg ${i===index?'active':''}`} style={{ backgroundImage: `url(${s.media_url})`, transform: i===index ? 'scale(1.04)' : 'scale(1)' }} />
+            <div className={`hero-slide-bg ${i===currentIndex?'active':''}`} style={{ backgroundImage: `url(${s.media_url})`, transform: i===currentIndex ? 'scale(1.04)' : 'scale(1)' }} />
           ) : (
-            <div className={`hero-slide-bg ${i===index?'active':''}`} style={{ background: bgPalettes[i % bgPalettes.length] }}>
+            <div className={`hero-slide-bg ${i===currentIndex?'active':''}`} style={{ background: bgPalettes[i % bgPalettes.length] }}>
               <div className="absolute inset-0 pattern-lines opacity-60" />
             </div>
           )}
@@ -57,27 +60,45 @@ export default function HeroSlider({ slides }: { slides?: HeroSlide[] }) {
         </div>
       ))}
 
-      <div className="absolute inset-0 pointer-events-none">
+      <div className="hero-heavenly-layer" aria-hidden="true">
+        <span className="hero-heavenly-particle" /><span className="hero-heavenly-particle" /><span className="hero-heavenly-particle" /><span className="hero-heavenly-particle" />
+        <svg className="heavenly-dove" viewBox="0 0 360 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <g className="dove-left-wing" fill="currentColor">
+            <path d="M172 112C133 61 89 20 27 16C52 39 68 65 83 88C57 72 32 67 8 76C45 94 73 116 99 139C77 132 55 134 37 147C82 152 119 147 158 133L172 112Z" />
+            <path d="M158 122C126 92 94 76 59 75C88 96 109 117 130 141L158 122Z" opacity=".58" />
+          </g>
+          <g className="dove-right-wing" fill="currentColor">
+            <path d="M184 112C223 61 267 20 329 16C304 39 288 65 273 88C299 72 324 67 348 76C311 94 283 116 257 139C279 132 301 134 319 147C274 152 237 147 198 133L184 112Z" />
+            <path d="M198 122C230 92 262 76 297 75C268 96 247 117 226 141L198 122Z" opacity=".58" />
+          </g>
+          <path d="M158 111C166 94 178 87 190 91C206 96 213 111 207 126C200 143 183 151 166 141C156 135 152 123 158 111Z" fill="currentColor" />
+          <path d="M194 98L222 91L205 111Z" fill="#D4B36B" />
+          <circle cx="195" cy="103" r="2.5" fill="#0B1429" />
+          <path d="M169 139L151 174L184 151L205 174L196 139" fill="currentColor" opacity=".9" />
+        </svg>
+      </div>
+
+      <div className="absolute inset-0 pointer-events-none z-[2]">
         <div className="orb-3d w-44 h-44 top-24 right-[8%] opacity-60" />
         <div className="orb-3d w-24 h-24 bottom-32 left-[12%] opacity-40" style={{animationDelay:'1.6s'}} />
       </div>
 
-      <div className="relative h-full container-shell flex items-center">
+      <div className="relative z-[3] h-full container-shell flex items-center">
         <div className="max-w-4xl pt-10">
           <AnimatePresence mode="wait">
-            <motion.div key={slide.id || index} initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -18 }} transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}>
+            <motion.div key={slide.id || currentIndex} initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -18 }} transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}>
               <p className="font-accent text-gold tracking-[0.35em] text-xs sm:text-sm uppercase mb-5 flex items-center gap-4">
                 <span className="w-10 h-px bg-gold inline-block" />
                 Altar at the Gates Ministries Uganda
               </p>
-              <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl xl:text-7xl text-ivory leading-[1.04] mb-6 text-balance">
+              <h1 className="hero-title font-display text-3xl sm:text-5xl lg:text-6xl xl:text-7xl text-ivory leading-[1.04] mb-6 text-balance">
                 {slide.title}
               </h1>
               <div className="w-24 h-[2px] bg-gradient-to-r from-gold to-gold/0 mb-7" />
-              <p className="text-ivory/85 text-lg sm:text-xl leading-relaxed max-w-2xl mb-10">
+              <p className="hero-sub text-ivory/85 text-base sm:text-xl leading-relaxed max-w-2xl mb-7 sm:mb-10">
                 {slide.subtitle}
               </p>
-              <div className="flex flex-wrap gap-4">
+              <div className="flex flex-wrap gap-3 sm:gap-4">
                 {slide.cta_primary_link?.startsWith('http') ? <a href={slide.cta_primary_link} target="_blank" rel="noreferrer" className="btn-gold">{slide.cta_primary_label || 'Learn More'}</a> : <Link to={slide.cta_primary_link || '/contact'} className="btn-gold">{slide.cta_primary_label || 'Learn More'}</Link>}
                 {slide.cta_secondary_link?.startsWith('http') ? <a href={slide.cta_secondary_link} target="_blank" rel="noreferrer" className="btn-outline-light">{slide.cta_secondary_label || 'Explore'}</a> : <Link to={slide.cta_secondary_link || '/about'} className="btn-outline-light">{slide.cta_secondary_label || 'Explore'}</Link>}
               </div>
@@ -90,7 +111,7 @@ export default function HeroSlider({ slides }: { slides?: HeroSlide[] }) {
         <div className="container-shell pb-8 flex items-end justify-between gap-4">
           <div className="flex items-center gap-3">
             {items.map((_, i) => (
-              <button key={i} aria-label={`Go to slide ${i+1}`} onClick={() => setIndex(i)} className={`h-[3px] rounded-full transition-all duration-300 ${i===index ? 'w-10 bg-gold' : 'w-5 bg-ivory/35 hover:bg-ivory/70'}`} />
+              <button key={i} aria-label={`Go to slide ${i+1}`} onClick={() => setIndex(i)} className={`h-[3px] rounded-full transition-all duration-300 ${i===currentIndex ? 'w-10 bg-gold' : 'w-5 bg-ivory/35 hover:bg-ivory/70'}`} />
             ))}
           </div>
           <div className="flex items-center gap-2">

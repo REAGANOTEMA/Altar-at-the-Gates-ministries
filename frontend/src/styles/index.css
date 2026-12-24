@@ -1,4 +1,4 @@
-﻿@tailwind base;
+@tailwind base;
 @tailwind components;
 @tailwind utilities;
 
@@ -102,3 +102,201 @@ body {
   .hero-slide-bg, .hero-slide-bg.active { transition: none; transform: none !important; }
   * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
+
+
+/* Ministry footer: subtle Ugandan and Israeli flag-inspired details. */
+.ministry-footer::before {
+  content: ''; position: absolute; inset: 0 0 auto; height: 5px; z-index: 2;
+  background: linear-gradient(to bottom, #000 0 33.33%, #FCDC04 33.33% 66.66%, #D90000 66.66% 100%);
+  opacity: .9;
+}
+.ministry-footer::after {
+  content: ''; position: absolute; right: -42px; top: 34px; width: 180px; height: 110px;
+  border-top: 5px solid rgba(255,255,255,.16); border-bottom: 5px solid rgba(255,255,255,.16);
+  background: linear-gradient(to bottom, transparent 0 12%, rgba(36,75,150,.22) 12% 25%, transparent 25% 75%, rgba(36,75,150,.22) 75% 88%, transparent 88%);
+  transform: rotate(-18deg); pointer-events: none; opacity: .7;
+}
+@media (max-width: 639px) {
+  .ministry-footer .container-shell { padding-left: 1.125rem; padding-right: 1.125rem; }
+  .ministry-footer a { overflow-wrap: anywhere; }
+  .ministry-footer .grid { row-gap: 2rem; }
+}
+
+/* Premium ministry identity refinement: quiet celestial depth, national colours and mobile-first polish. */
+:root {
+  --ministry-navy: #0b1429;
+  --ministry-blue: #173d73;
+  --ministry-gold: #d4b36b;
+  --ministry-cream: #f7f4ed;
+  --uganda-black: #111111;
+  --uganda-yellow: #f6d21b;
+  --uganda-red: #d71920;
+  --israel-blue: #174b91;
+}
+
+body {
+  background-image:
+    radial-gradient(ellipse at 8% 8%, rgba(212,179,107,.055), transparent 34rem),
+    radial-gradient(ellipse at 94% 28%, rgba(23,61,115,.045), transparent 38rem);
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Atmospheric light is intentionally subtle so ministry content remains dominant. */
+.heavenly-atmosphere, .ministry-atmosphere {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.heavenly-atmosphere::before, .ministry-atmosphere::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 50% -12%, rgba(255,255,255,.20), transparent 48%),
+    radial-gradient(ellipse at 12% 70%, rgba(212,179,107,.10), transparent 32%),
+    radial-gradient(ellipse at 90% 38%, rgba(89,139,202,.10), transparent 34%);
+}
+.heavenly-atmosphere::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  opacity: .2;
+  background-image: radial-gradient(rgba(255,255,255,.7) .7px, transparent .9px);
+  background-size: 46px 46px;
+  mask-image: linear-gradient(to bottom, black, transparent 88%);
+}
+
+/* A restrained flag ribbon, not a literal flag wallpaper. */
+.flag-ribbon {
+  height: 4px;
+  background: linear-gradient(90deg,
+    var(--uganda-black) 0 16.66%, var(--uganda-yellow) 16.66% 33.32%, var(--uganda-red) 33.32% 49.98%,
+    #fff 49.98% 66.64%, var(--israel-blue) 66.64% 83.3%, #fff 83.3% 100%);
+}
+.ministry-footer {
+  background-image:
+    radial-gradient(ellipse at 78% 8%, rgba(31,76,132,.34), transparent 38%),
+    radial-gradient(ellipse at 12% 88%, rgba(201,163,78,.12), transparent 34%),
+    linear-gradient(145deg, #0b1429 0%, #101b35 58%, #0b1429 100%);
+}
+.ministry-footer .container-shell { position: relative; z-index: 1; }
+.ministry-footer h4 { letter-spacing: .22em; }
+.ministry-footer a { text-underline-offset: 4px; }
+.ministry-footer a:focus-visible, .ministry-footer button:focus-visible {
+  outline: 2px solid var(--ministry-gold); outline-offset: 4px; border-radius: 3px;
+}
+.ministry-footer .developer-credit {
+  background: linear-gradient(135deg, rgba(255,255,255,.09), rgba(255,255,255,.025));
+  border: 1px solid rgba(212,179,107,.26);
+  box-shadow: 0 18px 45px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.09);
+}
+
+/* Header clarity and tap targets on narrow screens. */
+header nav a, header button { -webkit-tap-highlight-color: transparent; }
+.nav-glass, .nav-solid { backdrop-filter: saturate(150%) blur(20px); -webkit-backdrop-filter: saturate(150%) blur(20px); }
+
+/* Refined shared cards and form controls. */
+.card-premium { border-color: rgba(181,145,75,.17); box-shadow: 0 14px 38px rgba(16,23,43,.075); }
+.input-premium { min-height: 46px; }
+button, a { touch-action: manipulation; }
+img { max-width: 100%; }
+
+@media (max-width: 767px) {
+  .container-shell { padding-left: 1.125rem; padding-right: 1.125rem; }
+  .section-title { font-size: clamp(1.85rem, 8vw, 2.55rem); line-height: 1.12; }
+  .btn-gold, .btn-outline-light, .btn-outline-gold { min-height: 46px; justify-content: center; padding-left: 1.1rem; padding-right: 1.1rem; }
+  .ministry-footer .container-shell { padding-top: 2.8rem; padding-bottom: 2.8rem; }
+  .ministry-footer .grid { gap: 2rem; }
+  .ministry-footer .developer-credit { width: 100%; justify-content: flex-start; }
+  .ministry-footer .developer-credit img { max-width: 86px; }
+  .ministry-footer .contact-row { align-items: flex-start; }
+}
+
+@media (max-width: 380px) {
+  .container-shell { padding-left: 1rem; padding-right: 1rem; }
+  .font-accent { letter-spacing: .12em; }
+  .ministry-footer .font-accent { letter-spacing: .12em; }
+  .ministry-footer .bottom-meta { flex-direction: column; align-items: stretch; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .heavenly-atmosphere .orb-3d { animation-duration: 16s; }
+  .ministry-footer .social-link { transition: transform .25s ease, background-color .25s ease, color .25s ease; }
+  .ministry-footer .social-link:hover { transform: translateY(-3px); }
+}
+.login-premium-card {
+  box-shadow: 0 32px 90px rgba(11,20,41,.14), 0 8px 26px rgba(201,163,78,.10), inset 0 1px 0 rgba(255,255,255,.9);
+}
+.login-premium-card::before {
+  content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: linear-gradient(90deg, #111, #f6d21b 32%, #d71920 64%, #174b91 82%, #fff);
+}
+
+/* Install experience: native-feeling, accessible, and unobtrusive across phone and desktop. */
+.install-app-card {
+  position: fixed; z-index: 70; left: max(14px, env(safe-area-inset-left)); right: max(14px, env(safe-area-inset-right));
+  bottom: max(88px, calc(env(safe-area-inset-bottom) + 76px)); margin: 0 auto; max-width: 560px;
+  display: flex; align-items: center; gap: 12px; padding: 12px 14px;
+  color: #f8f5ed; background: linear-gradient(135deg, rgba(11,20,41,.97), rgba(22,48,78,.97));
+  border: 1px solid rgba(212,179,107,.48); border-radius: 12px; box-shadow: 0 22px 70px rgba(0,0,0,.34), inset 0 1px 0 rgba(255,255,255,.08);
+  backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); animation: installRise .55s cubic-bezier(.2,.8,.2,1) both;
+}
+.install-app-mark { width: 46px; height: 46px; flex: 0 0 46px; display:grid; place-items:center; border-radius: 10px; background: #10172b; border: 1px solid rgba(212,179,107,.35); overflow:hidden; }
+.install-app-mark img { width: 100%; height: 100%; object-fit: contain; }
+.install-app-copy { min-width: 0; flex: 1; display:flex; flex-direction:column; gap:2px; }
+.install-app-copy strong { font: 600 13px 'Source Sans 3', sans-serif; letter-spacing:.01em; }
+.install-app-copy span { color:rgba(248,245,237,.68); font-size:11px; line-height:1.35; }
+.install-app-action { display:inline-flex; align-items:center; justify-content:center; gap:7px; flex:0 0 auto; min-height:40px; padding:0 13px; border-radius:7px; color:#10172b; background:linear-gradient(135deg,#e7cf91,#c9a34e); font-size:12px; font-weight:700; transition:transform .2s ease,filter .2s ease; }
+.install-app-action:hover { transform:translateY(-1px); filter:brightness(1.06); }
+.install-app-close,.install-help-close { display:grid; place-items:center; width:30px; height:30px; flex:0 0 30px; border-radius:50%; color:rgba(248,245,237,.75); }
+.install-app-close:hover,.install-help-close:hover { background:rgba(255,255,255,.1); color:white; }
+.install-help-backdrop { position:fixed; inset:0; z-index:90; display:grid; place-items:center; padding:20px; background:rgba(3,8,19,.72); backdrop-filter:blur(8px); }
+.install-help-panel { position:relative; width:min(100%,420px); padding:30px 26px 24px; border:1px solid rgba(212,179,107,.38); border-radius:14px; color:#f8f5ed; background:linear-gradient(145deg,#111c35,#0b1429); box-shadow:0 35px 100px rgba(0,0,0,.48); }
+.install-help-close { position:absolute; top:12px; right:12px; }
+.install-app-mark-large { width:76px; height:76px; margin:0 auto 16px; border-radius:16px; }
+.install-help-panel h2 { margin:0 0 18px; text-align:center; font:600 23px 'Playfair Display',serif; }
+.install-help-panel ol { padding-left:21px; display:grid; gap:12px; color:rgba(248,245,237,.82); font-size:14px; line-height:1.55; }
+.install-help-panel li::marker { color:#d4b36b; font-weight:700; }
+.install-help-panel strong { color:#f3d99d; }
+.install-help-note { display:flex; gap:8px; align-items:flex-start; margin:20px 0; color:rgba(248,245,237,.58); font-size:11px; line-height:1.5; }
+.install-help-note svg { flex:0 0 auto; color:#d4b36b; }
+.install-help-done { width:100%; }
+@keyframes installRise { from { opacity:0; transform:translateY(18px) scale(.98); } to { opacity:1; transform:translateY(0) scale(1); } }
+
+/* Cinematic atmosphere: slow moving shafts of light and soft particles, never competing with text. */
+.hero-heavenly-layer { position:absolute; inset:0; z-index:1; overflow:hidden; pointer-events:none; opacity:.8; }
+.hero-heavenly-layer::before { content:""; position:absolute; inset:-25% -10%; background:repeating-conic-gradient(from 248deg at 72% 8%, transparent 0deg 7deg, rgba(255,238,195,.055) 7.4deg 8deg, transparent 8.4deg 15deg); filter:blur(13px); transform-origin:72% 8%; animation:heavenlyRays 38s ease-in-out infinite alternate; }
+.hero-heavenly-layer::after { content:""; position:absolute; inset:0; background:radial-gradient(ellipse at 73% 18%,rgba(255,231,176,.16),transparent 27%),radial-gradient(ellipse at 14% 75%,rgba(91,146,196,.13),transparent 34%); animation:heavenlyGlow 12s ease-in-out infinite alternate; }
+.hero-heavenly-particle { position:absolute; width:3px; height:3px; border-radius:50%; background:#f7e5b8; box-shadow:0 0 12px 3px rgba(247,229,184,.38); opacity:.6; animation:particleDrift 12s ease-in-out infinite; }
+.hero-heavenly-particle:nth-child(1) { top:22%; left:68%; animation-delay:-2s; }
+.hero-heavenly-particle:nth-child(2) { top:39%; left:82%; animation-delay:-7s; transform:scale(.7); }
+.hero-heavenly-particle:nth-child(3) { top:66%; left:57%; animation-delay:-4s; transform:scale(.6); }
+.hero-heavenly-particle:nth-child(4) { top:18%; left:42%; animation-delay:-9s; transform:scale(.8); }
+@keyframes heavenlyRays { from { transform:rotate(-3deg) scale(1); opacity:.45; } to { transform:rotate(4deg) scale(1.08); opacity:.85; } }
+@keyframes heavenlyGlow { from { opacity:.55; } to { opacity:1; } }
+@keyframes particleDrift { 0%,100% { translate:0 0; opacity:.22; } 50% { translate:12px -20px; opacity:.8; } }
+.logo-emblem { display:block; object-fit:contain; image-rendering:auto; background:#f7f4ed; border:1px solid rgba(212,179,107,.55); border-radius:50%; padding:3px; filter:drop-shadow(0 2px 8px rgba(0,0,0,.2)); }
+@media (max-width:640px) {
+  .install-app-card { gap:9px; padding:10px; bottom:max(82px,calc(env(safe-area-inset-bottom) + 72px)); }
+  .install-app-mark { width:40px; height:40px; flex-basis:40px; }
+  .install-app-copy strong { font-size:12px; }
+  .install-app-copy span { font-size:10px; }
+  .install-app-action { min-height:38px; padding:0 10px; font-size:11px; }
+  .install-app-close { width:26px; flex-basis:26px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-heavenly-layer::before,.hero-heavenly-layer::after,.hero-heavenly-particle,.install-app-card { animation:none !important; }
+}
+.heavenly-dove { position:absolute; width:clamp(190px,31vw,390px); height:auto; right:5%; top:17%; color:rgba(248,239,216,.76); opacity:.15; filter:drop-shadow(0 8px 28px rgba(255,232,178,.22)); animation:doveAscend 18s ease-in-out infinite; }
+.dove-left-wing { transform-origin:172px 112px; animation:doveWing 7s ease-in-out infinite; }
+.dove-right-wing { transform-origin:184px 112px; animation:doveWing 7s ease-in-out infinite reverse; }
+@keyframes doveAscend { 0%,100% { translate:0 0; rotate:-2deg; opacity:.11; } 50% { translate:-10px -18px; rotate:2deg; opacity:.21; } }
+@keyframes doveWing { 0%,100% { scale:1 1; } 50% { scale:1 .92; } }
+@media (max-width:767px) { .heavenly-dove { width:205px; right:-6%; top:13%; opacity:.11; } }
+@media (prefers-reduced-motion:reduce) { .heavenly-dove,.dove-left-wing,.dove-right-wing { animation:none !important; } }

@@ -101,7 +101,7 @@ class ContentController {
     }
 
     private static function chatbotReply(?PDO $systemPdo, ?PDO $websitePdo, string $message): string {
-        $q = mb_strtolower(trim($message));
+        $q = app_mb_strtolower(trim($message));
         $tokens = array_values(array_filter(preg_split('/[^a-z0-9]+/i', $q), fn($w)=>strlen(trim($w))>=3));
         $containsAny = function(array $words) use ($q): bool { foreach($words as $w){ if(str_contains($q,$w)) return true; } return false; };
 
@@ -125,7 +125,7 @@ class ContentController {
                 $rows = $systemPdo->query("SELECT question,answer,keywords,category FROM ai_knowledge_base WHERE is_active=1 ORDER BY sort_order ASC, id ASC LIMIT 200")->fetchAll();
                 $best = null; $bestScore = 0;
                 foreach ($rows as $r) {
-                    $hay = mb_strtolower(($r['question'] ?? '') . ' ' . ($r['keywords'] ?? '') . ' ' . ($r['category'] ?? '') . ' ' . ($r['answer'] ?? ''));
+                    $hay = app_mb_strtolower(($r['question'] ?? '') . ' ' . ($r['keywords'] ?? '') . ' ' . ($r['category'] ?? '') . ' ' . ($r['answer'] ?? ''));
                     $score = 0;
                     foreach ($tokens as $word) { if (str_contains($hay, $word)) $score += (in_array($word,['altar','gates','ministry','founder','catherine','event','daily','give','partner','contact','mission','prayer']) ? 2 : 1); }
                     foreach (['altar at the gates','daily word','source of the nile','prayer request','south sudan','northern gate','southern gate','western gate','eastern gate'] as $phrase) { if (str_contains($q,$phrase) && str_contains($hay,str_replace(' ','', $phrase)) || (str_contains($q,$phrase) && str_contains($hay, explode(' ',$phrase)[0]))) $score += 2; }
@@ -197,7 +197,7 @@ class ContentController {
         $reaction = trim((string)($d['reaction'] ?? 'amen'));
         $reaction = preg_replace('/[^\p{L}\p{N}\p{M}\s\-_]/u', '', $reaction);
         if ($reaction === '') $reaction = 'amen';
-        $reaction = mb_substr($reaction, 0, 24);
+        $reaction = app_mb_substr($reaction, 0, 24);
         $session = sanitize_string($d['session_key'] ?? '');
         $user = null;
         try { $user = current_user($systemPdo); } catch (Throwable $e) {}
@@ -313,7 +313,7 @@ class ContentController {
         $now = now_sql();
         $stmt->execute([sanitize_string($d['title']), sanitize_string($d['scripture_reference']), trim((string)($d['scripture_text'] ?? '')), trim((string)$d['content']), sanitize_string($d['author'] ?? $user['name']), trim((string)($d['prayer_points'] ?? '')), sanitize_string($d['status'] ?? 'published'), !empty($d['is_featured'])?1:0, $d['published_at'] ?? $now, $user['id'], $now, $now]);
         $id = (int)$pdo->lastInsertId();
-        if ($systemPdo) { self::notifyRoles($systemPdo, ['super_admin','ministry_admin','communications_officer'], 'daily_word', 'Daily Word published', sanitize_string($d['title']), '/daily-word'); audit_log($systemPdo, (int)$user['id'], 'daily_word_created', 'daily_word', $id); }
+        if ($systemPdo) { self::notifyRoles($systemPdo, ['member','super_admin','ministry_admin','communications_officer'], 'daily_word', 'Daily Word published', sanitize_string($d['title']), '/daily-word'); audit_log($systemPdo, (int)$user['id'], 'daily_word_created', 'daily_word', $id); }
         json_response(['ok'=>true,'id'=>$id]);
     }
     public static function adminCreateEvent(?PDO $pdo, ?PDO $systemPdo = null): void {
@@ -325,7 +325,7 @@ class ContentController {
         $stmt = $pdo->prepare("INSERT INTO events (title,slug,description,location,start_date,end_date,start_time,end_time,is_published,registration_enabled,is_featured,created_by,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)");
         $stmt->execute([sanitize_string($d['title']), $slug, trim((string)($d['description'] ?? '')), sanitize_string($d['location'] ?? ''), $d['start_date'], ($d['end_date'] ?? null) ?: null, ($d['start_time'] ?? null) ?: null, ($d['end_time'] ?? null) ?: null, !empty($d['is_published'])?1:0, !empty($d['registration_enabled'])?1:0, !empty($d['is_featured'])?1:0, $user['id'], $now, $now]);
         $id = (int)$pdo->lastInsertId();
-        if ($systemPdo) { self::notifyRoles($systemPdo, ['super_admin','ministry_admin','communications_officer','events_manager'], 'event', 'Event published', sanitize_string($d['title']), '/events'); audit_log($systemPdo, (int)$user['id'], 'event_created', 'event', $id); }
+        if ($systemPdo) { self::notifyRoles($systemPdo, ['member','super_admin','ministry_admin','communications_officer','events_manager'], 'event', 'Event published', sanitize_string($d['title']), '/events'); audit_log($systemPdo, (int)$user['id'], 'event_created', 'event', $id); }
         json_response(['ok'=>true,'id'=>$id]);
     }
     public static function adminSaveSettings(?PDO $websitePdo, ?PDO $systemPdo = null): void {
@@ -342,13 +342,48 @@ class ContentController {
 
     public static function notifications(?PDO $pdo): void {
         $user = require_auth($pdo);
-        if (!$pdo) { json_response(['data'=>[]]); return; }
+        if (!$pdo) { json_response(['data'=>[], 'unread_count'=>0]); return; }
         try {
-            $stmt = $pdo->prepare("SELECT * FROM notifications WHERE user_id=? OR role_name IN (" . implode(',', array_fill(0,count($user['roles'] ?: ['member']), '?')) . ") ORDER BY id DESC LIMIT 50");
-            $params = array_merge([(int)$user['id']], $user['roles'] ?: ['member']);
-            $stmt->execute($params);
-            json_response(['data'=>$stmt->fetchAll()]);
-        } catch(Throwable $e) { json_response(['data'=>[]]); }
+            $roles = $user['roles'] ?: ['member'];
+            $placeholders = implode(',', array_fill(0, count($roles), '?'));
+            $sql = "SELECT n.id,n.type,n.title,n.body,n.link,n.created_at,
+" .
+                "CASE WHEN nr.id IS NOT NULL OR (n.user_id IS NOT NULL AND n.is_read=1) THEN 1 ELSE 0 END AS is_read
+" .
+                "FROM notifications n LEFT JOIN notification_reads nr ON nr.notification_id=n.id AND nr.user_id=?
+" .
+                "WHERE n.user_id=? OR n.role_name IN ($placeholders) ORDER BY n.id DESC LIMIT 50";
+            $stmt = $pdo->prepare($sql);
+            $stmt->execute(array_merge([(int)$user['id'], (int)$user['id']], $roles));
+            $rows = $stmt->fetchAll();
+            $unread = 0;
+            foreach ($rows as $row) if (empty($row['is_read'])) $unread++;
+            json_response(['data'=>$rows, 'unread_count'=>$unread]);
+        } catch(Throwable $e) {
+            app_log('notifications_load_failed', ['error'=>$e->getMessage()]);
+            json_response(['data'=>[], 'unread_count'=>0, 'message'=>'Notifications are temporarily unavailable.']);
+        }
+    }
+
+    public static function markNotificationsRead(?PDO $pdo): void {
+        $user = require_auth($pdo);
+        if (!$pdo) json_response(['message'=>'Notifications are temporarily unavailable.'], 503);
+        $d = get_json_body();
+        $notificationId = isset($d['notification_id']) ? (int)$d['notification_id'] : 0;
+        $roles = $user['roles'] ?: ['member'];
+        $placeholders = implode(',', array_fill(0, count($roles), '?'));
+        $where = "(n.user_id=? OR n.role_name IN ($placeholders))";
+        $params = [(int)$user['id'], ...$roles];
+        if ($notificationId > 0) { $where .= ' AND n.id=?'; $params[] = $notificationId; }
+        try {
+            $sql = "INSERT INTO notification_reads (notification_id,user_id,read_at) SELECT n.id,?,? FROM notifications n WHERE $where ON DUPLICATE KEY UPDATE read_at=VALUES(read_at)";
+            $stmt = $pdo->prepare($sql);
+            $stmt->execute([(int)$user['id'], now_sql(), ...$params]);
+            json_response(['ok'=>true, 'message'=>'Notifications marked as read.']);
+        } catch(Throwable $e) {
+            app_log('notifications_mark_read_failed', ['error'=>$e->getMessage()]);
+            json_response(['message'=>'Unable to update notifications. Apply the latest system database migration.'], 503);
+        }
     }
 
     public static function memberOverview(?PDO $systemPdo, ?PDO $websitePdo): void {

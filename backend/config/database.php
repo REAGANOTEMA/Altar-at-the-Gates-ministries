@@ -39,10 +39,9 @@ function db_available(string $which = 'website'): array {
     try {
         $pdo = $which === 'system' ? db_system() : db_website();
         $pdo->query('SELECT 1');
-        $cfg = app_config();
-        $name = $cfg['db'][$which]['name'] ?? '';
-        return ['ok' => true, 'name' => $name];
+        return ['ok' => true];
     } catch (Throwable $e) {
-        return ['ok' => false, 'error' => $e->getMessage()];
+        app_log('database_health_check_failed', ['database' => $which, 'error' => $e->getMessage()]);
+        return ['ok' => false, 'error' => 'Database connection unavailable'];
     }
 }

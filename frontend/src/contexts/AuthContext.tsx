@@ -24,17 +24,28 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const refresh = async () => {
     const t = localStorage.getItem('altar_token');
-    if (!t) { setUser(null); setLoading(false); return; }
+    if (!t) { setToken(null); setUser(null); setLoading(false); return; }
     try {
       const me = await api.get<{ user: User }>('/auth/me');
-      setUser(me.user);
-    } catch {
-      localStorage.removeItem('altar_token');
-      setToken(null); setUser(null);
+      if (localStorage.getItem('altar_token') === t) {
+        setToken(t);
+        setUser(me.user);
+      }
+    } catch (error) {
+      if (localStorage.getItem('altar_token') !== t) return;
+      if (typeof error === 'object' && error !== null && 'status' in error && error.status === 401) {
+        localStorage.removeItem('altar_token');
+        setToken(null);
+        setUser(null);
+      } else {
+        throw error;
+      }
     } finally { setLoading(false); }
   };
 
-  useEffect(() => { refresh(); }, []);
+  useEffect(() => {
+    refresh().catch(error => console.error('Unable to verify the saved sign-in session.', error));
+  }, []);
 
   const login = async (email: string, password: string) => {
     const res = await api.post<AuthResponse>('/auth/login', { email, password });

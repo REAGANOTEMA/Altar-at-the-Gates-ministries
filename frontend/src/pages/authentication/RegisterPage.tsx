@@ -1,8 +1,8 @@
-﻿import { useState } from 'react';
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 
-const logo = `${import.meta.env.BASE_URL}imgs/altar-logo.svg`;
+const logo = `${import.meta.env.BASE_URL}imgs/altar-logo-transparent.png`;
 
 export default function RegisterPage() {
   const { register } = useAuth();
@@ -28,7 +28,7 @@ export default function RegisterPage() {
       <div className="container-shell">
         <div className="max-w-lg mx-auto bg-white border border-gold/10 shadow-premium p-8 sm:p-10 rounded-sm">
           <div className="text-center mb-8">
-            <img src={logo} alt="Altar at the Gates Ministries" className="h-16 w-16 mx-auto mb-4" />
+            <img src={logo} alt="Altar at the Gates Ministries" className="logo-emblem h-20 w-20 sm:h-24 sm:w-24 mx-auto mb-4" />
             <p className="section-kicker mb-2">Join the Movement</p>
             <h1 className="font-display text-3xl text-midnight">Create Account</h1>
           </div>

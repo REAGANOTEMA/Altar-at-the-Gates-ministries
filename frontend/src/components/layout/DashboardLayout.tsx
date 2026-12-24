@@ -1,9 +1,12 @@
-﻿import { useState } from 'react';
-import { NavLink, Outlet, Link } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { NavLink, Outlet, Link, useNavigate } from 'react-router-dom';
 import { LayoutDashboard, FileText, Calendar, BookOpen, Heart, MessageSquare, Users, Settings, Menu, X, LogOut, Globe, Image, Bell } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
+import { api } from '@/services/api';
 
-const logo = `${import.meta.env.BASE_URL}imgs/altar-logo.svg`;
+const logo = `${import.meta.env.BASE_URL}imgs/altar-logo-transparent.png`;
+
+type NotificationItem = { id: number; title: string; body?: string | null; link?: string | null; created_at?: string | null; is_read?: number | boolean };
 
 const adminNav = [
   { to: '/admin', label: 'Overview', icon: LayoutDashboard, end: true },
@@ -26,7 +29,43 @@ const memberNav = [
 
 export default function DashboardLayout({ scope }: { scope: 'admin' | 'member' }) {
   const [open, setOpen] = useState(false);
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [notifications, setNotifications] = useState<NotificationItem[]>([]);
+  const [unreadCount, setUnreadCount] = useState(0);
   const { user, logout } = useAuth();
+  const navigate = useNavigate();
+
+  const refreshNotifications = async () => {
+    try {
+      const result = await api.get<{ data: NotificationItem[]; unread_count: number }>('/notifications');
+      setNotifications(result.data || []);
+      const count = Math.max(0, Number(result.unread_count || 0));
+      setUnreadCount(count);
+      const badgeApi = navigator as any;
+      if (count > 0) badgeApi.setAppBadge?.(count); else badgeApi.clearAppBadge?.();
+    } catch { /* keep the dashboard usable if notifications are offline */ }
+  };
+
+  useEffect(() => {
+    if (!user) return;
+    refreshNotifications();
+    const timer = window.setInterval(refreshNotifications, 30000);
+    const onFocus = () => refreshNotifications();
+    window.addEventListener('focus', onFocus);
+    return () => { window.clearInterval(timer); window.removeEventListener('focus', onFocus); };
+  }, [user?.id]);
+
+  const openNotification = async (item: NotificationItem) => {
+    try { await api.post('/notifications/read', { notification_id: item.id }); } catch { /* retain navigation */ }
+    setNotificationsOpen(false);
+    await refreshNotifications();
+    const target = item.link || (scope === 'admin' ? '/admin/messages' : '/portal');
+    if (target.startsWith('/')) navigate(target);
+  };
+
+  const markAllNotificationsRead = async () => {
+    try { await api.post('/notifications/read', {}); await refreshNotifications(); } catch { /* keep the panel open */ }
+  };
   const items = scope === 'admin' ? adminNav : memberNav;
   const title = scope === 'admin' ? 'Ministry Administration' : 'Member Portal';
 
@@ -36,7 +75,7 @@ export default function DashboardLayout({ scope }: { scope: 'admin' | 'member' }
         <div className="h-full flex flex-col">
           <div className="px-6 py-6 border-b border-gold/15">
             <Link to="/" className="flex items-center gap-3">
-              <img src={logo} alt="Altar at the Gates logo" className="h-12 w-12 object-contain" />
+              <img src={logo} alt="Altar at the Gates logo" className="logo-emblem h-12 w-12 object-contain" />
               <div>
                 <div className="font-accent text-gold text-[10px] tracking-[0.25em] uppercase">Altar at the Gates</div>
                 <div className="font-display text-ivory text-lg leading-tight">{scope === 'admin' ? 'Admin Console' : 'Member Portal'}</div>
@@ -76,7 +115,16 @@ export default function DashboardLayout({ scope }: { scope: 'admin' | 'member' }
             </div>
             <div className="flex items-center gap-2">
               <Link to="/" className="hidden sm:inline-flex items-center gap-2 px-3 py-2 text-sm text-midnight/70 hover:text-midnight"><Globe size={16} /> Website</Link>
-              <button className="p-2 text-midnight/60 hover:text-midnight relative" aria-label="Notifications"><Bell size={18} /><span className="absolute top-1.5 right-1.5 w-2 h-2 bg-gold rounded-full" /></button>
+              <div className="relative">
+                <button onClick={() => setNotificationsOpen(v => !v)} className="p-2 text-midnight/70 hover:text-midnight relative rounded-full hover:bg-midnight/5" aria-label={`Notifications${unreadCount ? `, ${unreadCount} unread` : ''}`} aria-expanded={notificationsOpen}>
+                  <Bell size={19} />
+                  {unreadCount > 0 && <span className="absolute -top-0.5 -right-1 min-w-[19px] h-[19px] px-1 rounded-full bg-red-600 text-white text-[10px] leading-[19px] font-bold text-center ring-2 ring-[#F3EEE6]">{unreadCount > 99 ? '99+' : unreadCount}</span>}
+                </button>
+                {notificationsOpen && <div className="absolute right-0 top-full mt-3 w-[min(22rem,calc(100vw-2rem))] max-h-[70vh] overflow-y-auto rounded-xl border border-midnight/10 bg-white shadow-2xl z-50">
+                  <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-midnight/10"><strong className="text-sm text-midnight">Notifications</strong><button onClick={markAllNotificationsRead} className="text-xs font-semibold text-red-600 hover:underline">Mark all read</button></div>
+                  {notifications.length === 0 ? <p className="px-4 py-7 text-sm text-midnight/55 text-center">You&apos;re all caught up.</p> : notifications.map(item => <button key={item.id} onClick={() => openNotification(item)} className={`w-full text-left px-4 py-3 border-b border-midnight/5 hover:bg-[#F8F6F1] ${!item.is_read ? 'bg-red-50/60' : ''}`}><span className="flex items-start gap-2"><span className={`mt-1.5 h-2 w-2 rounded-full shrink-0 ${!item.is_read ? 'bg-red-600' : 'bg-transparent'}`} /><span className="min-w-0"><strong className="block text-sm text-midnight">{item.title}</strong>{item.body && <span className="block text-xs text-midnight/60 mt-1 line-clamp-2">{item.body}</span>}<span className="block text-[10px] text-midnight/40 mt-1">{item.created_at || ''}</span></span></span></button>)}
+                </div>}
+              </div>
               <div className="w-9 h-9 rounded-full bg-midnight text-gold flex items-center justify-center font-semibold text-sm overflow-hidden">{user?.avatar_url ? <img src={(user.avatar_url.startsWith('http')?user.avatar_url:`${import.meta.env.BASE_URL}${user.avatar_url.replace(/^\.\//,'')}`)} alt="" className="w-full h-full object-cover" /> : (user?.name?.charAt(0) || 'U')}</div>
             </div>
           </div>

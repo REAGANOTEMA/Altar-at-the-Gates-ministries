@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-$host = getenv('DB_HOST') ?: '127.0.0.1';
+$host = getenv('DB_HOST') ?: 'localhost';
 $port = getenv('DB_PORT') ?: '3306';
 $charset = 'utf8mb4';
 
@@ -15,12 +15,16 @@ $systemUser = getenv('DB_SYSTEM_USER') ?: $websiteUser;
 $systemPass = getenv('DB_SYSTEM_PASS');
 if ($systemPass === false || $systemPass === null) { $systemPass = $websitePass; }
 
-$appUrl = rtrim(getenv('APP_URL') ?: ((isset($_SERVER['HTTP_HOST']) && $_SERVER['HTTP_HOST'] !== 'localhost' && $_SERVER['HTTP_HOST'] !== '127.0.0.1') ? ('https://' . $_SERVER['HTTP_HOST']) : 'http://localhost/Altar%20at%20the%20Gates%20ministries'), '/');
-$frontendUrl = rtrim(getenv('FRONTEND_URL') ?: ((isset($_SERVER['HTTP_HOST']) && $_SERVER['HTTP_HOST'] !== 'localhost' && $_SERVER['HTTP_HOST'] !== '127.0.0.1') ? ('https://' . $_SERVER['HTTP_HOST']) : 'http://localhost:5173'), '/');
+$scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
+$detectedHost = $_SERVER['HTTP_HOST'] ?? 'localhost';
+$appUrl = rtrim(getenv('APP_URL') ?: ($scheme . '://' . $detectedHost), '/');
+$frontendUrl = rtrim(getenv('FRONTEND_URL') ?: $appUrl, '/');
 
+$appEnv = getenv('APP_ENV') ?: 'production';
+$appKey = getenv('APP_KEY') ?: '';
 return [
     'app_name' => 'Altar at the Gates Ministries',
-    'app_env' => getenv('APP_ENV') ?: 'local',
+    'app_env' => $appEnv,
     'app_url' => $appUrl,
     'frontend_url' => $frontendUrl,
     'db' => [
@@ -37,7 +41,7 @@ return [
             'host' => $host, 'port' => $port, 'name' => $systemName, 'user' => $systemUser, 'pass' => (string)$systemPass, 'charset' => $charset,
         ],
     ],
-    'jwt_secret' => getenv('APP_KEY') ?: 'change-this-secret-key',
+    'jwt_secret' => $appKey,
     'pesapal' => [
         'enabled' => filter_var(getenv('PESAPAL_ENABLED') ?: 'false', FILTER_VALIDATE_BOOL),
         'env' => getenv('PESAPAL_ENV') ?: 'sandbox',
