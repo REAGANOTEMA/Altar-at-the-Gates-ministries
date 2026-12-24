@@ -42,12 +42,22 @@ function request_method(): string {
 
 function request_path(): string {
     $uri = $_SERVER['REQUEST_URI'] ?? '/';
-    $path = parse_url($uri, PHP_URL_PATH) ?: '/';
+    $path = rawurldecode((string)(parse_url($uri, PHP_URL_PATH) ?: '/'));
 
-    $script = str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? '');
+    $script = rawurldecode(str_replace('\\', '/', (string)($_SERVER['SCRIPT_NAME'] ?? '')));
     $scriptName = $script ? basename($script) : '';
-    // If called via /api.php or /backend/api/index.php, strip the script prefix.
-    if ($script && $script !== '/' && str_starts_with($path, $script)) {
+    $scriptDir = $script ? rtrim(dirname($script), '/') : '';
+
+    // Strip the mounted script directory when hosted in a subfolder (e.g. /Altar at the Gates ministries/api.php)
+    if ($scriptDir && $scriptDir !== '' && $scriptDir !== '.') {
+        if ($path === $scriptDir) {
+            $path = '/';
+        } elseif (str_starts_with($path, $scriptDir . '/')) {
+            $path = substr($path, strlen($scriptDir)) ?: '/';
+        }
+    }
+    // Strip exact script path
+    if ($script && str_starts_with($path, $script)) {
         $path = substr($path, strlen($script)) ?: '/';
     } elseif ($scriptName && str_ends_with($path, '/' . $scriptName)) {
         $path = '/';
