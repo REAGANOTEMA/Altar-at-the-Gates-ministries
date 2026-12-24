@@ -13,7 +13,7 @@ export default defineConfig({
         port: 5173,
         proxy: {
             '/api': {
-                target: 'http://localhost/Altar%20at%20the%20Gates%20ministries',
+                target: 'http://localhost/Altar at the Gates ministries',
                 changeOrigin: true,
                 secure: false,
             },

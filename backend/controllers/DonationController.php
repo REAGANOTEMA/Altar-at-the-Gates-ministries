@@ -6,14 +6,6 @@ class DonationController {
         $cfg = app_config();
         $pesapal = $cfg['pesapal'] ?? [];
         $enabled = !empty($pesapal['enabled']) && !empty($pesapal['consumer_key']) && !empty($pesapal['consumer_secret']);
-        if (!$enabled) {
-            json_response([
-                'ok' => false,
-                'message' => 'Online giving is being configured and will be enabled soon. Please contact the ministry for giving assistance.',
-                'contact' => ['email'=>'info@altaratthegatesministries.org','phone'=>'+256 787 427 243']
-            ], 503);
-        }
-
         if (!$pdo) json_response(['message' => 'Database not configured'], 500);
         $d = get_json_body();
         require_fields($d, ['donor_name','email','amount','currency','purpose']);
@@ -21,6 +13,7 @@ class DonationController {
         if ($amount <= 0) json_response(['message' => 'Invalid amount'], 422);
         $email = strtolower(sanitize_string($d['email']));
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) json_response(['message' => 'Invalid email'], 422);
+        if (empty($d['consent'])) json_response(['message'=>'Please consent to be contacted regarding this giving request.'],422);
 
         $ref = 'AATG-' . date('YmdHis') . '-' . strtoupper(bin2hex(random_bytes(3)));
         $now = now_sql();
@@ -29,9 +22,20 @@ class DonationController {
             sanitize_string($d['donor_name']), $email, sanitize_string($d['phone'] ?? ''), sanitize_string($d['country'] ?? ''),
             $amount, sanitize_string($d['currency'] ?? 'UGX'), sanitize_string($d['purpose'] ?? 'General Ministry Donation'),
             trim((string)($d['message'] ?? '')), !empty($d['is_monthly'])?1:0, !empty($d['is_anonymous'])?1:0, !empty($d['consent'])?1:0,
-            'pending', $ref, $now, $now
+            'awaiting_response', $ref, $now, $now
         ]);
         $donationId = (int)$pdo->lastInsertId();
+        audit_log($pdo, null, 'giving_request_submitted', 'donation', $donationId, ['reference'=>$ref]);
+        self::notifyGivingRoles($pdo, $ref, sanitize_string($d['donor_name']), $amount, sanitize_string($d['currency'] ?? 'UGX'));
+
+        if (!$enabled) {
+            json_response([
+                'ok' => true,
+                'reference' => $ref,
+                'status' => 'awaiting_response',
+                'message' => 'Thank you. Your giving request has been sent securely to the ministry finance/board team. An authorized team member will contact you before sharing any official giving account details.'
+            ], 201);
+        }
 
         try {
             $token = self::getToken($pesapal);
@@ -115,10 +119,61 @@ class DonationController {
 
     public static function adminList(?PDO $pdo): void {
         $user = require_auth($pdo);
-        require_role($user, ['super_admin','founder','executive_director','finance_officer','accountant','ministry_admin']);
+        require_role($user, ['super_admin','founder','executive_director','board_chair','committee_chair','assistant_chair','board_member','finance_officer','accountant','ministry_admin']);
         if (!$pdo) { json_response(['data'=>[]]); return; }
-        try { json_response(['data'=>$pdo->query("SELECT id,donor_name,email,phone,amount,currency,purpose,status,merchant_reference,order_tracking_id,created_at FROM donations ORDER BY id DESC LIMIT 300")->fetchAll()]); }
+        try {
+            $columns = has_col($pdo,'donations','country') ? 'country,' : "'' AS country,";
+            $columns .= has_col($pdo,'donations','responded_at') ? 'responded_at,' : 'NULL AS responded_at,';
+            $columns .= has_col($pdo,'donations','response_note') ? 'response_note,' : 'NULL AS response_note,';
+            $sql = "SELECT id,donor_name,email,phone,{$columns}amount,currency,purpose,status,merchant_reference,order_tracking_id,created_at,updated_at FROM donations ORDER BY id DESC LIMIT 300";
+            json_response(['data'=>$pdo->query($sql)->fetchAll()]);
+        }
         catch(Throwable $e){ json_response(['data'=>[]]); }
+    }
+
+    public static function adminUpdate(?PDO $pdo, int $donationId): void {
+        $user = require_auth($pdo);
+        require_role($user, ['super_admin','founder','executive_director','board_chair','committee_chair','assistant_chair','board_member','finance_officer','accountant','ministry_admin']);
+        if (!$pdo) json_response(['message'=>'Database not configured'],500);
+        if ($donationId < 1) json_response(['message'=>'Invalid giving request.'],422);
+        $d = get_json_body();
+        $status = sanitize_string($d['status'] ?? '');
+        $allowed = ['awaiting_response','responded','accounts_shared','payment_confirmed','cancelled','completed','failed','pending'];
+        if (!in_array($status,$allowed,true)) json_response(['message'=>'Invalid giving request status.'],422);
+        $note = trim((string)($d['response_note'] ?? ''));
+        if (app_mb_strlen($note)>5000) json_response(['message'=>'The response note is too long.'],422);
+        try {
+            $responded = in_array($status,['responded','accounts_shared','payment_confirmed','completed'],true) ? 1 : 0;
+            $pdo->beginTransaction();
+            $stmt = $pdo->prepare("UPDATE donations SET status=?, response_note=?, responded_at=?, updated_at=? WHERE id=?");
+            $stmt->execute([$status,$note ?: null,$responded ? now_sql() : null,now_sql(),$donationId]);
+            if ($stmt->rowCount()===0) {
+                $exists=$pdo->prepare('SELECT id FROM donations WHERE id=?');
+                $exists->execute([$donationId]);
+                if (!$exists->fetch()) { $pdo->rollBack(); json_response(['message'=>'Giving request not found.'],404); }
+            }
+            audit_log($pdo,(int)$user['id'],'giving_request_updated','donation',(string)$donationId,['status'=>$status]);
+            $pdo->commit();
+            json_response(['ok'=>true,'message'=>'Giving request updated.']);
+        } catch(Throwable $e) {
+            if ($pdo->inTransaction()) $pdo->rollBack();
+            app_log('giving_request_update_failed',['error'=>get_class($e)]);
+            json_response(['message'=>'Could not update this giving request. Apply the latest database migration.'],503);
+        }
+    }
+
+    private static function notifyGivingRoles(PDO $pdo, string $reference, string $donorName, float $amount, string $currency): void {
+        $now = now_sql();
+        $title = 'New giving request';
+        $body = $donorName . ' requested to give ' . $currency . ' ' . number_format($amount, 2) . '. Reference: ' . $reference;
+        try {
+            $stmt = $pdo->prepare("INSERT INTO notifications (role_name,type,title,body,link,is_read,created_at) VALUES (?,?,?,?,?,0,?)");
+            foreach (['super_admin','founder','board_chair','committee_chair','board_member','ministry_admin','finance_officer','accountant'] as $role) {
+                $stmt->execute([$role,'giving_request',$title,$body,'/admin/donations',$now]);
+            }
+        } catch (Throwable $e) {
+            app_log('giving_request_notification_failed',['error'=>get_class($e)]);
+        }
     }
 
     private static function verifyAndUpdate(PDO $pdo, string $trackingId, string $ref = ''): void {

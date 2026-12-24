@@ -11,7 +11,7 @@
             <p><span className="font-medium text-midnight">Live base:</span> https://pay.pesapal.com/v3</p>
             <p><span className="font-medium text-midnight">Callback:</span> /api/donations/callback</p>
             <p><span className="font-medium text-midnight">IPN:</span> /api/donations/ipn</p>
-            <p className="text-amber-700">Online giving remains disabled until official credentials are configured and go-live is approved.</p>
+            <p className="text-amber-700">The public giving form is intentionally a secure first-contact giving request. Do not publish account numbers. The board/finance team responds privately and records the outcome in the Donations dashboard.</p>
           </div>
         </div>
         <div className="bg-white border border-gold/10 shadow-card rounded-sm p-6">

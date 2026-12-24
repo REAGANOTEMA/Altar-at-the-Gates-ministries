@@ -449,6 +449,50 @@ class ContentController {
         if (!$pdo) { json_response(['data'=>[]]); return; }
         try { json_response(['data'=>$pdo->query("SELECT * FROM prayer_requests ORDER BY id DESC LIMIT 300")->fetchAll()]); } catch(Throwable $e) { json_response(['data'=>[]]); }
     }
+    public static function adminUpdateMessage(?PDO $pdo, int $messageId): void {
+        $user = require_auth($pdo);
+        require_role($user, ['super_admin','founder','executive_director','ministry_admin','communications_officer','prayer_coordinator']);
+        if (!$pdo) json_response(['message'=>'Database not configured'],500);
+        $d = get_json_body();
+        $status = sanitize_string($d['status'] ?? '');
+        if (!in_array($status,['new','in_progress','responded','closed'],true)) json_response(['message'=>'Invalid message status.'],422);
+        try {
+            $stmt=$pdo->prepare("UPDATE contact_inquiries SET status=?,updated_at=? WHERE id=?");
+            $stmt->execute([$status,now_sql(),$messageId]);
+            if ($stmt->rowCount()===0) {
+                $exists=$pdo->prepare('SELECT id FROM contact_inquiries WHERE id=?');
+                $exists->execute([$messageId]);
+                if (!$exists->fetch()) json_response(['message'=>'Message not found.'],404);
+            }
+            audit_log($pdo,(int)$user['id'],'contact_message_updated','contact_inquiry',(string)$messageId,['status'=>$status]);
+            json_response(['ok'=>true,'message'=>'Contact message status updated.']);
+        } catch(Throwable $e) {
+            app_log('contact_message_update_failed',['error'=>get_class($e)]);
+            json_response(['message'=>'Unable to update the message.'],503);
+        }
+    }
+    public static function adminUpdatePrayerRequest(?PDO $pdo, int $requestId): void {
+        $user = require_auth($pdo);
+        require_role($user, ['super_admin','founder','executive_director','ministry_admin','communications_officer','prayer_coordinator']);
+        if (!$pdo) json_response(['message'=>'Database not configured'],500);
+        $d = get_json_body();
+        $status = sanitize_string($d['status'] ?? '');
+        if (!in_array($status,['new','praying','responded','closed'],true)) json_response(['message'=>'Invalid prayer request status.'],422);
+        try {
+            $stmt=$pdo->prepare("UPDATE prayer_requests SET status=?,updated_at=? WHERE id=?");
+            $stmt->execute([$status,now_sql(),$requestId]);
+            if ($stmt->rowCount()===0) {
+                $exists=$pdo->prepare('SELECT id FROM prayer_requests WHERE id=?');
+                $exists->execute([$requestId]);
+                if (!$exists->fetch()) json_response(['message'=>'Prayer request not found.'],404);
+            }
+            audit_log($pdo,(int)$user['id'],'prayer_request_updated','prayer_request',(string)$requestId,['status'=>$status]);
+            json_response(['ok'=>true,'message'=>'Prayer request status updated.']);
+        } catch(Throwable $e) {
+            app_log('prayer_request_update_failed',['error'=>get_class($e)]);
+            json_response(['message'=>'Unable to update the prayer request.'],503);
+        }
+    }
     public static function adminUsers(?PDO $pdo): void {
         $user = require_auth($pdo); require_role($user, ['super_admin','founder','executive_director','ministry_admin']);
         if (!$pdo) { json_response(['data'=>[]]); return; }

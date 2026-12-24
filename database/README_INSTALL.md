@@ -34,6 +34,8 @@ For a base or existing installation, apply both files in `database/migrations/` 
 
 These migration files are rerunnable and additive. They use `CREATE TABLE IF NOT EXISTS`, `INSERT IGNORE`, or `ON DUPLICATE KEY UPDATE`; they do not re-import or modify the base dumps and they do not configure payment credentials.
 
+The public giving form now creates a secure `awaiting_response` giving request. It does not publish or distribute bank/mobile-money account details. The finance, accountant, board chair, committee chair, and administrator roles receive a dashboard notification and can privately mark the request as responded, accounts shared, or payment confirmed.
+
 ## Existing installation
 
 Do not re-import either base SQL dump. Back up both databases, then apply only the dated repair/upgrade scripts listed above, in the stated order. The notification-read migration depends on the `users` and `notifications` tables already existing.

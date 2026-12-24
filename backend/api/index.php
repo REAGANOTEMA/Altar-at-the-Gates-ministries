@@ -156,7 +156,10 @@ try {
     if (route('GET', '/admin/overview', $path)) { ContentController::adminOverview($systemPdo, $websitePdo); exit; }
     if (route('GET', '/admin/messages', $path)) { ContentController::adminMessages($systemPdo); exit; }
     if (route('GET', '/admin/prayer-requests', $path)) { ContentController::adminPrayerRequests($systemPdo); exit; }
+    if ($params = route('PATCH', '/admin/messages/{id}', $path)) { ContentController::adminUpdateMessage($systemPdo, (int)$params['id']); exit; }
+    if ($params = route('PATCH', '/admin/prayer-requests/{id}', $path)) { ContentController::adminUpdatePrayerRequest($systemPdo, (int)$params['id']); exit; }
     if (route('GET', '/admin/donations', $path)) { DonationController::adminList($systemPdo); exit; }
+    if ($params = route('PATCH', '/admin/donations/{id}', $path)) { DonationController::adminUpdate($systemPdo, (int)$params['id']); exit; }
     if (route('GET', '/admin/users', $path)) { AdminUserController::index($systemPdo); exit; }
     if (route('POST', '/admin/users', $path)) { AdminUserController::create($systemPdo); exit; }
     if ($params = route('PUT', '/admin/users/{id}', $path)) { AdminUserController::update($systemPdo, (int)$params['id']); exit; }

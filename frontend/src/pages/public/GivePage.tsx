@@ -40,6 +40,7 @@ export default function GivePage({ success }: { success?: boolean }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const [reference, setReference] = useState('');
   const set = (k:string) => (e:any) => setForm(f=>({...f,[k]: e.target.type==='checkbox' ? e.target.checked : e.target.value}));
 
   const submit = async (e: React.FormEvent) => {
@@ -47,9 +48,10 @@ export default function GivePage({ success }: { success?: boolean }) {
     if (!form.consent) return setError('Please consent to the donation terms.');
     setLoading(true);
     try {
-      const res = await api.post<{ok?:boolean; redirect_url?:string; message?:string}>('/donations/initiate', { ...form, amount: Number(form.amount) });
+      const res = await api.post<{ok?:boolean; redirect_url?:string; message?:string; reference?:string}>('/donations/initiate', { ...form, amount: Number(form.amount) });
       if (res.redirect_url) { window.location.href = res.redirect_url; return; }
-      setNotice(res.message || 'Online giving is being configured and will be enabled soon. Please contact the ministry for giving assistance.');
+      setReference(res.reference || '');
+      setNotice(res.message || 'Thank you. Your giving request was sent securely to the ministry finance/board team.');
     } catch (err:any) { setError(err.message || 'Online giving is currently unavailable. Please contact the ministry.'); }
     finally { setLoading(false); }
   };
@@ -63,11 +65,11 @@ export default function GivePage({ success }: { success?: boolean }) {
             <Reveal>
               <form onSubmit={submit} className="bg-white border border-gold/10 shadow-card p-8 sm:p-10 rounded-sm">
                 {success && <div className="mb-6 p-4 bg-green-50 border border-green-200 text-green-800 rounded-sm flex gap-3"><CheckCircle className="flex-shrink-0 mt-0.5" size={18} /><div><p className="font-semibold">Payment received</p><p className="text-sm">Thank you for your giving. A confirmation will be issued after verification.</p></div></div>}
-                {notice && <div className="mb-6 p-4 bg-amber-50 border border-amber-200 text-amber-900 text-sm rounded-sm">{notice}</div>}
+                {notice && <div className="mb-6 p-4 bg-amber-50 border border-amber-200 text-amber-900 text-sm rounded-sm"><p>{notice}</p>{reference && <p className="mt-2 font-mono font-semibold text-xs">Giving request reference: {reference}</p>}</div>}
                 {error && <div className="mb-6 p-4 bg-red-50 border border-red-200 text-red-700 text-sm rounded-sm">{error}</div>}
                 <p className="section-kicker mb-3">Give Securely</p>
                 <h2 className="font-display text-3xl text-midnight mb-3">Donation Details</h2>
-                <p className="text-sm text-midnight/65 mb-6">Online Pesapal checkout is being configured and will be enabled after official setup. You can submit your giving intent below and our team will assist you.</p>
+                <p className="text-sm text-midnight/65 mb-6">For donor protection, submit your giving request first. An authorized board or finance team member will contact you and verify official account details before any transfer. No public account information is displayed on this website.</p>
                 <div className="grid sm:grid-cols-2 gap-4">
                   <div><label className="label-premium">Full Name</label><input className="input-premium" value={form.donor_name} onChange={set('donor_name')} required /></div>
                   <div><label className="label-premium">Email Address</label><input className="input-premium" type="email" value={form.email} onChange={set('email')} required /></div>
@@ -88,7 +90,7 @@ export default function GivePage({ success }: { success?: boolean }) {
                   <label className="flex items-start gap-3"><input type="checkbox" className="accent-[#C9A34E] mt-1" checked={form.consent} onChange={set('consent')} /> I consent to be contacted by the ministry regarding this giving/partnership request.</label>
                 </div>
                 <button disabled={loading} className="btn-gold w-full justify-center mt-7 disabled:opacity-60"><Heart size={16} /> {loading ? 'Processing...' : 'Submit Giving Intent'}</button>
-                <p className="text-xs text-midnight/50 mt-4 flex items-center gap-2"><Shield size={13} /> Pesapal online payments will be enabled only after official configuration and go-live approval.</p>
+                <p className="text-xs text-midnight/50 mt-4 flex items-center gap-2"><Shield size={13} /> Account details are shared privately only after ministry verification. Do not send money to unverified social accounts or impersonators.</p>
               </form>
             </Reveal>
           </div>

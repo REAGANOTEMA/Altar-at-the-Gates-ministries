@@ -34,6 +34,9 @@ INSERT IGNORE INTO `roles` (`name`,`label`,`created_at`,`updated_at`) VALUES
 ('media_manager','Media Manager',NOW(),NOW()),
 ('content_editor','Content Editor',NOW(),NOW());
 
+UPDATE `roles` SET `label`='Chairman, Board of Directors',`updated_at`=NOW() WHERE `name`='board_chair';
+UPDATE `roles` SET `label`='Executive Committee Chair',`updated_at`=NOW() WHERE `name`='committee_chair';
+
 CREATE TABLE IF NOT EXISTS `chairs` (
   `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT,
   `name` varchar(120) NOT NULL,
@@ -197,6 +200,8 @@ CREATE TABLE IF NOT EXISTS `donations` (
   `order_tracking_id` varchar(120) DEFAULT NULL,
   `ipn_id` varchar(120) DEFAULT NULL,
   `payment_method` varchar(80) DEFAULT NULL,
+  `response_note` text DEFAULT NULL,
+  `responded_at` datetime DEFAULT NULL,
   `created_at` datetime DEFAULT NULL,
   `updated_at` datetime DEFAULT NULL,
   PRIMARY KEY (`id`),
@@ -220,8 +225,13 @@ CREATE TABLE IF NOT EXISTS `payment_transactions` (
   `merchant_reference` varchar(120) DEFAULT NULL,
   `order_tracking_id` varchar(120) DEFAULT NULL,
   `status` varchar(40) DEFAULT NULL,
+  `amount` decimal(12,2) DEFAULT NULL,
+  `currency` varchar(10) DEFAULT NULL,
+  `provider` varchar(40) DEFAULT NULL,
   `payment_method` varchar(80) DEFAULT NULL,
+  `raw_request` longtext DEFAULT NULL,
   `raw_response` longtext DEFAULT NULL,
+  `raw_status_response` longtext DEFAULT NULL,
   `created_at` datetime DEFAULT NULL,
   `updated_at` datetime DEFAULT NULL,
   PRIMARY KEY (`id`)
@@ -237,3 +247,8 @@ CREATE TABLE IF NOT EXISTS `payment_webhooks` (
   `created_at` datetime DEFAULT NULL,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Add response fields to an existing donations table when the migration is applied to a live database.
+ALTER TABLE `donations`
+  ADD COLUMN IF NOT EXISTS `response_note` text DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `responded_at` datetime DEFAULT NULL;
