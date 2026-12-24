@@ -55,3 +55,7 @@ Change the password immediately after the first successful sign-in. Only this on
 ## Important integrations
 
 Pesapal remains disabled until credentials and official callback/IPN configuration have been supplied and tested. The password-reset flow currently provides an administrator-assisted response; automated reset email delivery must be configured and verified before promising self-service password resets.
+
+## Ministry assistant
+
+The assistant uses verified ministry information when no AI provider is configured. To enable OpenAI-backed answers, set `AI_PROVIDER=openai`, set `AI_API_KEY` to a server-side API key, and optionally set `AI_MODEL` (the template defaults to `gpt-4o-mini`). Keep the key only in the private `.env`; never add it to frontend code or source control. The hosting PHP runtime needs cURL and outbound HTTPS access. Answers are grounded in published ministry content where available, but AI output is not guaranteed to be correct; visitors are told to confirm important details with the ministry.
