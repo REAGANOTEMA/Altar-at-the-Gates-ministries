@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: localhost:3306
--- Generation Time: Dec 24, 2026 at 02:36 AM
+-- Generation Time: Dec 24, 2026 at 05:48 AM
 -- Server version: 10.11.19-MariaDB
 -- PHP Version: 7.4.33
 
@@ -40,6 +40,31 @@ CREATE TABLE `announcements` (
   `created_at` datetime DEFAULT NULL,
   `updated_at` datetime DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `chairs`
+--
+
+CREATE TABLE `chairs` (
+  `id` int(10) UNSIGNED NOT NULL,
+  `name` varchar(120) NOT NULL,
+  `role_name` varchar(80) NOT NULL,
+  `sort_order` smallint(5) UNSIGNED NOT NULL DEFAULT 0,
+  `is_active` tinyint(1) NOT NULL DEFAULT 1,
+  `created_at` datetime DEFAULT NULL,
+  `updated_at` datetime DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `chairs`
+--
+
+INSERT INTO `chairs` (`id`, `name`, `role_name`, `sort_order`, `is_active`, `created_at`, `updated_at`) VALUES
+(1, 'Chairman, Board of Directors', 'board_chair', 10, 1, '2026-12-24 14:17:16', '2026-12-24 14:47:57'),
+(2, 'Executive Committee Chair', 'committee_chair', 20, 1, '2026-12-24 14:17:16', '2026-12-24 14:47:57'),
+(3, 'Assistant Chairperson', 'assistant_chair', 30, 1, '2026-12-24 14:17:16', '2026-12-24 14:47:57');
 
 -- --------------------------------------------------------
 
@@ -153,6 +178,82 @@ CREATE TABLE `daily_word_reads` (
 -- --------------------------------------------------------
 
 --
+-- Table structure for table `departments`
+--
+
+CREATE TABLE `departments` (
+  `id` int(10) UNSIGNED NOT NULL,
+  `name` varchar(120) NOT NULL,
+  `slug` varchar(120) NOT NULL,
+  `sort_order` smallint(5) UNSIGNED NOT NULL DEFAULT 0,
+  `is_active` tinyint(1) NOT NULL DEFAULT 1,
+  `created_at` datetime DEFAULT NULL,
+  `updated_at` datetime DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `departments`
+--
+
+INSERT INTO `departments` (`id`, `name`, `slug`, `sort_order`, `is_active`, `created_at`, `updated_at`) VALUES
+(1, 'National Gates', 'national-gates', 10, 1, '2026-12-24 14:17:16', '2026-12-24 14:17:16'),
+(2, 'International Gates', 'international-gates', 20, 1, '2026-12-24 14:17:16', '2026-12-24 14:17:16'),
+(3, 'Events', 'events', 30, 1, '2026-12-24 14:17:16', '2026-12-24 14:17:16'),
+(4, 'Missions', 'missions', 40, 1, '2026-12-24 14:17:16', '2026-12-24 14:17:16'),
+(5, 'Daily Word', 'daily-word', 50, 1, '2026-12-24 14:17:16', '2026-12-24 14:17:16'),
+(6, 'Communications', 'communications', 60, 1, '2026-12-24 14:17:16', '2026-12-24 14:17:16'),
+(7, 'Prayer', 'prayer', 70, 1, '2026-12-24 14:17:16', '2026-12-24 14:17:16'),
+(8, 'Finance', 'finance', 80, 1, '2026-12-24 14:17:16', '2026-12-24 14:17:16'),
+(9, 'Media', 'media', 90, 1, '2026-12-24 14:17:16', '2026-12-24 14:17:16'),
+(10, 'Content', 'content', 100, 1, '2026-12-24 14:17:16', '2026-12-24 14:17:16');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `donations`
+--
+
+CREATE TABLE `donations` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `donor_name` varchar(180) NOT NULL,
+  `email` varchar(180) NOT NULL,
+  `phone` varchar(60) DEFAULT NULL,
+  `country` varchar(120) DEFAULT NULL,
+  `amount` decimal(12,2) NOT NULL,
+  `currency` varchar(10) NOT NULL DEFAULT 'UGX',
+  `purpose` varchar(255) DEFAULT NULL,
+  `message` text DEFAULT NULL,
+  `is_monthly` tinyint(1) NOT NULL DEFAULT 0,
+  `is_anonymous` tinyint(1) NOT NULL DEFAULT 0,
+  `consent` tinyint(1) NOT NULL DEFAULT 0,
+  `status` varchar(40) NOT NULL DEFAULT 'pending',
+  `merchant_reference` varchar(120) DEFAULT NULL,
+  `order_tracking_id` varchar(120) DEFAULT NULL,
+  `ipn_id` varchar(120) DEFAULT NULL,
+  `payment_method` varchar(80) DEFAULT NULL,
+  `created_at` datetime DEFAULT NULL,
+  `updated_at` datetime DEFAULT NULL,
+  `response_note` text DEFAULT NULL,
+  `responded_at` datetime DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `donation_receipts`
+--
+
+CREATE TABLE `donation_receipts` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `donation_id` bigint(20) UNSIGNED NOT NULL,
+  `receipt_number` varchar(80) NOT NULL,
+  `issued_at` datetime DEFAULT NULL,
+  `created_at` datetime DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
 -- Table structure for table `events`
 --
 
@@ -185,7 +286,8 @@ CREATE TABLE `events` (
 --
 
 INSERT INTO `events` (`id`, `title`, `slug`, `description`, `location`, `start_date`, `end_date`, `start_time`, `end_time`, `banner_url`, `is_featured`, `is_published`, `registration_enabled`, `is_paid`, `price`, `currency`, `capacity`, `template_key`, `created_by`, `created_at`, `updated_at`) VALUES
-(1, 'Prophetic Prayer Conference', 'prophetic-prayer-conference', 'Annual prophetic prayer gathering at the Source of the Nile for worship, teaching, and corporate intercession.', 'Source of the River Nile, Jinja', '2026-05-01', NULL, NULL, NULL, NULL, 1, 1, 1, 0, NULL, 'UGX', NULL, NULL, NULL, '2026-12-24 08:02:54', '2026-12-24 08:02:54');
+(1, 'Prophetic Prayer Conference', 'prophetic-prayer-conference', 'Annual prophetic prayer gathering at the Source of the Nile for worship, teaching, and corporate intercession.', 'Source of the River Nile, Jinja', '2026-05-01', NULL, NULL, NULL, NULL, 1, 1, 1, 0, NULL, 'UGX', NULL, NULL, NULL, '2026-12-24 08:02:54', '2026-12-24 08:02:54'),
+(2, 'May 2027 Prayer Conference', 'may-2027-prayer-conference', 'A featured prayer conference at the Source of the River Nile in Jinja, gathering intercessors for altar establishment and prayer movements from 3rd to 8th May 2027.', 'Source of River Nile, Jinja', '2027-05-03', '2027-05-08', NULL, NULL, NULL, 1, 1, 1, 0, NULL, 'UGX', NULL, 'may-2027', NULL, '2026-12-24 14:16:45', '2026-12-24 14:16:45');
 
 -- --------------------------------------------------------
 
@@ -396,6 +498,20 @@ INSERT INTO `leadership_members` (`id`, `name`, `title`, `role_category`, `bio`,
 -- --------------------------------------------------------
 
 --
+-- Table structure for table `login_attempts`
+--
+
+CREATE TABLE `login_attempts` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `identifier` varchar(190) NOT NULL,
+  `ip_address` varchar(64) DEFAULT NULL,
+  `attempted_at` datetime NOT NULL,
+  `successful` tinyint(1) NOT NULL DEFAULT 0
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
 -- Table structure for table `media_assets`
 --
 
@@ -565,6 +681,188 @@ CREATE TABLE `newsletter_subscribers` (
 -- --------------------------------------------------------
 
 --
+-- Table structure for table `notifications`
+--
+
+CREATE TABLE `notifications` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `user_id` int(10) UNSIGNED DEFAULT NULL,
+  `role_name` varchar(80) DEFAULT NULL,
+  `type` varchar(80) NOT NULL,
+  `title` varchar(255) NOT NULL,
+  `body` text DEFAULT NULL,
+  `link` varchar(500) DEFAULT NULL,
+  `is_read` tinyint(1) NOT NULL DEFAULT 0,
+  `created_at` datetime DEFAULT NULL,
+  `read_at` datetime DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `notification_reads`
+--
+
+CREATE TABLE `notification_reads` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `notification_id` bigint(20) UNSIGNED NOT NULL,
+  `user_id` int(10) UNSIGNED NOT NULL,
+  `read_at` datetime NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `payment_transactions`
+--
+
+CREATE TABLE `payment_transactions` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `donation_id` bigint(20) UNSIGNED DEFAULT NULL,
+  `merchant_reference` varchar(120) DEFAULT NULL,
+  `order_tracking_id` varchar(120) DEFAULT NULL,
+  `status` varchar(40) DEFAULT NULL,
+  `payment_method` varchar(80) DEFAULT NULL,
+  `raw_response` longtext DEFAULT NULL,
+  `created_at` datetime DEFAULT NULL,
+  `updated_at` datetime DEFAULT NULL,
+  `amount` decimal(12,2) DEFAULT NULL,
+  `currency` varchar(10) DEFAULT NULL,
+  `provider` varchar(40) DEFAULT NULL,
+  `raw_request` longtext DEFAULT NULL,
+  `raw_status_response` longtext DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `payment_webhooks`
+--
+
+CREATE TABLE `payment_webhooks` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `provider` varchar(40) DEFAULT NULL,
+  `order_tracking_id` varchar(120) DEFAULT NULL,
+  `merchant_reference` varchar(120) DEFAULT NULL,
+  `notification_type` varchar(80) DEFAULT NULL,
+  `payload` longtext DEFAULT NULL,
+  `created_at` datetime DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `permissions`
+--
+
+CREATE TABLE `permissions` (
+  `id` int(10) UNSIGNED NOT NULL,
+  `name` varchar(120) NOT NULL,
+  `label` varchar(180) DEFAULT NULL,
+  `created_at` datetime DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `permissions`
+--
+
+INSERT INTO `permissions` (`id`, `name`, `label`, `created_at`) VALUES
+(1, 'manage_users', 'Manage users', '2026-12-24 14:17:16'),
+(2, 'manage_content', 'Manage content', '2026-12-24 14:17:16'),
+(3, 'manage_events', 'Manage events', '2026-12-24 14:17:16'),
+(4, 'manage_daily_words', 'Manage daily words', '2026-12-24 14:17:16'),
+(5, 'manage_media', 'Manage media', '2026-12-24 14:17:16'),
+(6, 'manage_communications', 'Manage communications', '2026-12-24 14:17:16'),
+(7, 'view_donations', 'View donations', '2026-12-24 14:17:16'),
+(8, 'manage_settings', 'Manage settings', '2026-12-24 14:17:16'),
+(9, 'view_reports', 'View reports', '2026-12-24 14:17:16');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `roles`
+--
+
+CREATE TABLE `roles` (
+  `id` int(10) UNSIGNED NOT NULL,
+  `name` varchar(80) NOT NULL,
+  `label` varchar(120) NOT NULL,
+  `created_at` datetime DEFAULT NULL,
+  `updated_at` datetime DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `roles`
+--
+
+INSERT INTO `roles` (`id`, `name`, `label`, `created_at`, `updated_at`) VALUES
+(1, 'member', 'Registered Member', '2026-12-24 14:17:16', '2026-12-24 14:47:57'),
+(2, 'super_admin', 'Super Administrator', '2026-12-24 14:17:16', '2026-12-24 14:47:57'),
+(3, 'founder', 'Founder / Vision Bearer', '2026-12-24 14:17:16', '2026-12-24 14:47:57'),
+(4, 'executive_director', 'Executive Director', '2026-12-24 14:17:16', '2026-12-24 14:47:57'),
+(5, 'board_member', 'Board Member', '2026-12-24 14:17:16', '2026-12-24 14:47:57'),
+(6, 'board_chair', 'Chairman, Board of Directors', '2026-12-24 14:17:16', '2026-12-24 14:47:57'),
+(7, 'committee_chair', 'Executive Committee Chair', '2026-12-24 14:17:16', '2026-12-24 14:47:57'),
+(8, 'assistant_chair', 'Assistant Chairperson', '2026-12-24 14:17:16', '2026-12-24 14:47:57'),
+(9, 'ministry_admin', 'Ministry Administrator', '2026-12-24 14:17:16', '2026-12-24 14:47:57'),
+(10, 'national_gate_coordinator', 'National Gate Coordinator', '2026-12-24 14:17:16', '2026-12-24 14:47:57'),
+(11, 'international_gate_coordinator', 'International Gate Coordinator', '2026-12-24 14:17:16', '2026-12-24 14:47:57'),
+(12, 'events_manager', 'Events Manager', '2026-12-24 14:17:16', '2026-12-24 14:47:57'),
+(13, 'missions_manager', 'Missions Manager', '2026-12-24 14:17:16', '2026-12-24 14:47:57'),
+(14, 'daily_word_editor', 'Daily Word Editor', '2026-12-24 14:17:16', '2026-12-24 14:47:57'),
+(15, 'communications_officer', 'Communications Officer', '2026-12-24 14:17:16', '2026-12-24 14:47:57'),
+(16, 'prayer_coordinator', 'Prayer Coordinator', '2026-12-24 14:17:16', '2026-12-24 14:47:57'),
+(17, 'finance_officer', 'Finance Officer', '2026-12-24 14:17:16', '2026-12-24 14:47:57'),
+(18, 'accountant', 'Accountant', '2026-12-24 14:17:16', '2026-12-24 14:47:57'),
+(19, 'media_manager', 'Media Manager', '2026-12-24 14:17:16', '2026-12-24 14:47:57'),
+(20, 'content_editor', 'Content Editor', '2026-12-24 14:17:16', '2026-12-24 14:47:57');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `role_permissions`
+--
+
+CREATE TABLE `role_permissions` (
+  `role_id` int(10) UNSIGNED NOT NULL,
+  `permission_id` int(10) UNSIGNED NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `role_permissions`
+--
+
+INSERT INTO `role_permissions` (`role_id`, `permission_id`) VALUES
+(5, 2),
+(5, 3),
+(5, 9),
+(6, 2),
+(6, 3),
+(6, 9),
+(7, 2),
+(7, 3),
+(7, 9),
+(8, 2),
+(8, 3),
+(8, 9),
+(10, 9),
+(11, 9),
+(12, 3),
+(13, 9),
+(14, 4),
+(15, 6),
+(16, 6),
+(17, 7),
+(18, 7),
+(19, 5),
+(20, 2),
+(20, 3),
+(20, 4),
+(20, 5);
+
+-- --------------------------------------------------------
+
+--
 -- Table structure for table `testimonies`
 --
 
@@ -579,6 +877,18 @@ CREATE TABLE `testimonies` (
   `updated_at` datetime DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `user_password_policy`
+--
+
+CREATE TABLE `user_password_policy` (
+  `user_id` int(10) UNSIGNED NOT NULL,
+  `must_change_password` tinyint(1) NOT NULL DEFAULT 0,
+  `updated_at` datetime NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 --
 -- Indexes for dumped tables
 --
@@ -589,6 +899,13 @@ CREATE TABLE `testimonies` (
 ALTER TABLE `announcements`
   ADD PRIMARY KEY (`id`),
   ADD KEY `idx_ann_published` (`is_published`,`published_at`);
+
+--
+-- Indexes for table `chairs`
+--
+ALTER TABLE `chairs`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `uniq_chair_role` (`role_name`);
 
 --
 -- Indexes for table `daily_words`
@@ -620,6 +937,28 @@ ALTER TABLE `daily_word_reads`
   ADD PRIMARY KEY (`id`),
   ADD UNIQUE KEY `uniq_dw_read` (`daily_word_id`,`user_id`,`session_key`),
   ADD KEY `idx_dw_read_word` (`daily_word_id`);
+
+--
+-- Indexes for table `departments`
+--
+ALTER TABLE `departments`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `uniq_department_slug` (`slug`);
+
+--
+-- Indexes for table `donations`
+--
+ALTER TABLE `donations`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `idx_don_status` (`status`),
+  ADD KEY `idx_don_ref` (`merchant_reference`);
+
+--
+-- Indexes for table `donation_receipts`
+--
+ALTER TABLE `donation_receipts`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `uniq_receipt_donation` (`donation_id`);
 
 --
 -- Indexes for table `events`
@@ -661,6 +1000,14 @@ ALTER TABLE `international_gates`
 --
 ALTER TABLE `leadership_members`
   ADD PRIMARY KEY (`id`);
+
+--
+-- Indexes for table `login_attempts`
+--
+ALTER TABLE `login_attempts`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `idx_login_identifier_time` (`identifier`,`attempted_at`),
+  ADD KEY `idx_login_ip_time` (`ip_address`,`attempted_at`);
 
 --
 -- Indexes for table `media_assets`
@@ -705,10 +1052,64 @@ ALTER TABLE `newsletter_subscribers`
   ADD UNIQUE KEY `email` (`email`);
 
 --
+-- Indexes for table `notifications`
+--
+ALTER TABLE `notifications`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `idx_notif_user_read` (`user_id`,`is_read`),
+  ADD KEY `idx_notif_role` (`role_name`),
+  ADD KEY `idx_notif_created` (`created_at`);
+
+--
+-- Indexes for table `notification_reads`
+--
+ALTER TABLE `notification_reads`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `uq_notification_user` (`notification_id`,`user_id`);
+
+--
+-- Indexes for table `payment_transactions`
+--
+ALTER TABLE `payment_transactions`
+  ADD PRIMARY KEY (`id`);
+
+--
+-- Indexes for table `payment_webhooks`
+--
+ALTER TABLE `payment_webhooks`
+  ADD PRIMARY KEY (`id`);
+
+--
+-- Indexes for table `permissions`
+--
+ALTER TABLE `permissions`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `uniq_permission_name` (`name`);
+
+--
+-- Indexes for table `roles`
+--
+ALTER TABLE `roles`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `uniq_role_name` (`name`);
+
+--
+-- Indexes for table `role_permissions`
+--
+ALTER TABLE `role_permissions`
+  ADD PRIMARY KEY (`role_id`,`permission_id`);
+
+--
 -- Indexes for table `testimonies`
 --
 ALTER TABLE `testimonies`
   ADD PRIMARY KEY (`id`);
+
+--
+-- Indexes for table `user_password_policy`
+--
+ALTER TABLE `user_password_policy`
+  ADD PRIMARY KEY (`user_id`);
 
 --
 -- AUTO_INCREMENT for dumped tables
@@ -719,6 +1120,12 @@ ALTER TABLE `testimonies`
 --
 ALTER TABLE `announcements`
   MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `chairs`
+--
+ALTER TABLE `chairs`
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
 
 --
 -- AUTO_INCREMENT for table `daily_words`
@@ -745,10 +1152,28 @@ ALTER TABLE `daily_word_reads`
   MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
 
 --
+-- AUTO_INCREMENT for table `departments`
+--
+ALTER TABLE `departments`
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=31;
+
+--
+-- AUTO_INCREMENT for table `donations`
+--
+ALTER TABLE `donations`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `donation_receipts`
+--
+ALTER TABLE `donation_receipts`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
 -- AUTO_INCREMENT for table `events`
 --
 ALTER TABLE `events`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
 -- AUTO_INCREMENT for table `event_comments`
@@ -779,6 +1204,12 @@ ALTER TABLE `international_gates`
 --
 ALTER TABLE `leadership_members`
   MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=64;
+
+--
+-- AUTO_INCREMENT for table `login_attempts`
+--
+ALTER TABLE `login_attempts`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
 
 --
 -- AUTO_INCREMENT for table `media_assets`
@@ -815,6 +1246,42 @@ ALTER TABLE `national_gates`
 --
 ALTER TABLE `newsletter_subscribers`
   MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `notifications`
+--
+ALTER TABLE `notifications`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `notification_reads`
+--
+ALTER TABLE `notification_reads`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `payment_transactions`
+--
+ALTER TABLE `payment_transactions`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `payment_webhooks`
+--
+ALTER TABLE `payment_webhooks`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `permissions`
+--
+ALTER TABLE `permissions`
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=28;
+
+--
+-- AUTO_INCREMENT for table `roles`
+--
+ALTER TABLE `roles`
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=61;
 
 --
 -- AUTO_INCREMENT for table `testimonies`
