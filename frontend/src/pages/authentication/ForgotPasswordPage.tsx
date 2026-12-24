@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '@/services/api';
 
-const logo = `${import.meta.env.BASE_URL}imgs/altar-logo-transparent.png`;
+const logo = `${import.meta.env.BASE_URL}imgs/logo-altar-real.jpeg`;
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState('');

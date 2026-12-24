@@ -4,7 +4,7 @@ import { Menu, X, ChevronDown, Phone, Mail, Search, Heart, User, Bell, Youtube }
 import { useAuth } from '@/contexts/AuthContext';
 import { useSite } from '@/contexts/SiteContext';
 
-const logo = `${import.meta.env.BASE_URL}imgs/altar-logo-transparent.png`;
+const logo = `${import.meta.env.BASE_URL}imgs/logo-altar-real.jpeg`;
 
 const nav = [
   { label: 'Home', to: '/' },

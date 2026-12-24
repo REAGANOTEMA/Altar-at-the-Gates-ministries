@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 
-const logo = `${import.meta.env.BASE_URL}imgs/altar-logo-transparent.png`;
+const logo = `${import.meta.env.BASE_URL}imgs/logo-altar-real.jpeg`;
 
 export default function RegisterPage() {
   const { register } = useAuth();

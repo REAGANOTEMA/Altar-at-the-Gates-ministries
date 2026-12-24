@@ -1,5 +1,0 @@
-/* Premium mobile footer and flag-inspired details */
-.ministry-footer { isolation:isolate; }
-.ministry-footer::before { content:""; position:absolute; inset:0 0 auto; height:5px; z-index:2; background:linear-gradient(to bottom,#000 0 33.33%,#FCDC04 33.33% 66.66%,#D90000 66.66% 100%); opacity:.9; }
-.ministry-footer::after { content:""; position:absolute; right:-42px; top:34px; width:180px; height:110px; border-top:5px solid rgba(255,255,255,.16); border-bottom:5px solid rgba(255,255,255,.16); background:linear-gradient(to bottom,transparent 0 12%,rgba(36,75,150,.22) 12% 25%,transparent 25% 75%,rgba(36,75,150,.22) 75% 88%,transparent 88%); transform:rotate(-18deg); pointer-events:none; opacity:.7; }
-@media(max-width:639px){.ministry-footer .container-shell{padding-left:1.125rem;padding-right:1.125rem}.ministry-footer a{overflow-wrap:anywhere}.ministry-footer .grid{row-gap:2rem}}

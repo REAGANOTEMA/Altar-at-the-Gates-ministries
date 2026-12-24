@@ -36,6 +36,24 @@ INSERT IGNORE INTO `roles` (`name`,`label`,`created_at`,`updated_at`) VALUES
 
 UPDATE `roles` SET `label`='Chairman, Board of Directors',`updated_at`=NOW() WHERE `name`='board_chair';
 UPDATE `roles` SET `label`='Executive Committee Chair',`updated_at`=NOW() WHERE `name`='committee_chair';
+UPDATE `roles` SET `label`='Registered Member',`updated_at`=NOW() WHERE `name`='member';
+UPDATE `roles` SET `label`='Super Administrator',`updated_at`=NOW() WHERE `name`='super_admin';
+UPDATE `roles` SET `label`='Founder / Vision Bearer',`updated_at`=NOW() WHERE `name`='founder';
+UPDATE `roles` SET `label`='Executive Director',`updated_at`=NOW() WHERE `name`='executive_director';
+UPDATE `roles` SET `label`='Board Member',`updated_at`=NOW() WHERE `name`='board_member';
+UPDATE `roles` SET `label`='Assistant Chairperson',`updated_at`=NOW() WHERE `name`='assistant_chair';
+UPDATE `roles` SET `label`='Ministry Administrator',`updated_at`=NOW() WHERE `name`='ministry_admin';
+UPDATE `roles` SET `label`='National Gate Coordinator',`updated_at`=NOW() WHERE `name`='national_gate_coordinator';
+UPDATE `roles` SET `label`='International Gate Coordinator',`updated_at`=NOW() WHERE `name`='international_gate_coordinator';
+UPDATE `roles` SET `label`='Events Manager',`updated_at`=NOW() WHERE `name`='events_manager';
+UPDATE `roles` SET `label`='Missions Manager',`updated_at`=NOW() WHERE `name`='missions_manager';
+UPDATE `roles` SET `label`='Daily Word Editor',`updated_at`=NOW() WHERE `name`='daily_word_editor';
+UPDATE `roles` SET `label`='Communications Officer',`updated_at`=NOW() WHERE `name`='communications_officer';
+UPDATE `roles` SET `label`='Prayer Coordinator',`updated_at`=NOW() WHERE `name`='prayer_coordinator';
+UPDATE `roles` SET `label`='Finance Officer',`updated_at`=NOW() WHERE `name`='finance_officer';
+UPDATE `roles` SET `label`='Accountant',`updated_at`=NOW() WHERE `name`='accountant';
+UPDATE `roles` SET `label`='Media Manager',`updated_at`=NOW() WHERE `name`='media_manager';
+UPDATE `roles` SET `label`='Content Editor',`updated_at`=NOW() WHERE `name`='content_editor';
 
 CREATE TABLE IF NOT EXISTS `chairs` (
   `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -53,6 +71,9 @@ INSERT IGNORE INTO `chairs` (`name`,`role_name`,`sort_order`,`is_active`,`create
 ('Chairman, Board of Directors','board_chair',10,1,NOW(),NOW()),
 ('Executive Committee Chair','committee_chair',20,1,NOW(),NOW()),
 ('Assistant Chairperson','assistant_chair',30,1,NOW(),NOW());
+UPDATE `chairs` SET `name`='Chairman, Board of Directors',`updated_at`=NOW() WHERE `role_name`='board_chair';
+UPDATE `chairs` SET `name`='Executive Committee Chair',`updated_at`=NOW() WHERE `role_name`='committee_chair';
+UPDATE `chairs` SET `name`='Assistant Chairperson',`updated_at`=NOW() WHERE `role_name`='assistant_chair';
 
 CREATE TABLE IF NOT EXISTS `departments` (
   `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -248,7 +269,33 @@ CREATE TABLE IF NOT EXISTS `payment_webhooks` (
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Add response fields to an existing donations table when the migration is applied to a live database.
+-- Add and preserve the backend-compatible payment and giving fields on existing tables.
 ALTER TABLE `donations`
+  ADD COLUMN IF NOT EXISTS `country` varchar(120) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `ipn_id` varchar(120) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `payment_method` varchar(80) DEFAULT NULL,
   ADD COLUMN IF NOT EXISTS `response_note` text DEFAULT NULL,
   ADD COLUMN IF NOT EXISTS `responded_at` datetime DEFAULT NULL;
+
+ALTER TABLE `payment_transactions`
+  ADD COLUMN IF NOT EXISTS `donation_id` bigint(20) UNSIGNED DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `merchant_reference` varchar(120) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `order_tracking_id` varchar(120) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `status` varchar(40) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `amount` decimal(12,2) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `currency` varchar(10) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `provider` varchar(40) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `payment_method` varchar(80) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `raw_request` longtext DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `raw_response` longtext DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `raw_status_response` longtext DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` datetime DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `updated_at` datetime DEFAULT NULL;
+
+ALTER TABLE `payment_webhooks`
+  ADD COLUMN IF NOT EXISTS `provider` varchar(40) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `order_tracking_id` varchar(120) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `merchant_reference` varchar(120) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `notification_type` varchar(80) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `payload` longtext DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `created_at` datetime DEFAULT NULL;

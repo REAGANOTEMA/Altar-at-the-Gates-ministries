@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { Facebook, Youtube, Instagram, Mail, Phone, MapPin, ArrowUpRight } from 'lucide-react';
 import { useSite } from '@/contexts/SiteContext';
 
-const logo = `${import.meta.env.BASE_URL}imgs/altar-logo-transparent.png`;
+const logo = `${import.meta.env.BASE_URL}imgs/logo-altar-real.jpeg`;
 
 export default function Footer() {
   const { settings } = useSite();

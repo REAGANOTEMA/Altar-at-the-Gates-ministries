@@ -4,7 +4,7 @@ import { LayoutDashboard, FileText, Calendar, BookOpen, Heart, MessageSquare, Us
 import { useAuth } from '@/contexts/AuthContext';
 import { api } from '@/services/api';
 
-const logo = `${import.meta.env.BASE_URL}imgs/altar-logo-transparent.png`;
+const logo = `${import.meta.env.BASE_URL}imgs/logo-altar-real.jpeg`;
 
 type NotificationItem = { id: number; title: string; body?: string | null; link?: string | null; created_at?: string | null; is_read?: number | boolean };
 
