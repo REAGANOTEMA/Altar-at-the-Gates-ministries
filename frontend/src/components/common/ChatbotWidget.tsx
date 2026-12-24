@@ -1,12 +1,14 @@
 import { useState } from 'react';
 import { MessageCircle, X, Send, Sparkles } from 'lucide-react';
 import { api } from '@/services/api';
+import { useSite } from '@/contexts/SiteContext';
 
 type Msg = { role: 'user'|'assistant'; text: string };
 type ChatMode = 'ready'|'ai'|'verified'|'fallback'|'offline';
 const quick = ['How can I contact the ministry?', 'What are the national gates?', 'How do I partner/give?', 'Show upcoming events', 'Who is the founder?'];
 
 export default function ChatbotWidget() {
+  const { settings } = useSite();
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
@@ -16,7 +18,7 @@ export default function ChatbotWidget() {
     { role: 'assistant', text: 'Peace and welcome. I can help with ministry information, events, Daily Word, gates, missions, prayer requests, partnership, and contact details.' }
   ]);
   const modeLabel = {
-    ready: 'Answers may be AI-assisted; please verify important details.',
+    ready: 'Answer mode will be shown after your first question.',
     ai: 'AI-assisted answer; please verify important details.',
     verified: 'Verified ministry-information mode; AI is not configured.',
     fallback: 'AI is temporarily unavailable; using ministry information.',
@@ -36,7 +38,9 @@ export default function ChatbotWidget() {
       setMessages(m => [...m, { role: 'assistant', text: res.reply || 'I am here to help. Please use the Contact page for personal assistance.' }]);
     } catch {
       setMode('offline');
-      setMessages(m => [...m, { role: 'assistant', text: 'I could not reach the ministry assistant right now. Please contact info@altaratthegatesministries.org or +256 787 427 243.' }]);
+      const contacts = [settings.email, settings.phone_primary, settings.phone_secondary].filter(Boolean).join(' / ');
+      const contactInfo = contacts ? ` Please contact the ministry at ${contacts}.` : ' Please use the Contact page for current contact details.';
+      setMessages(m => [...m, { role: 'assistant', text: `The ministry assistant is temporarily unavailable. Please try again later.${contactInfo}` }]);
     } finally { setLoading(false); }
   };
 

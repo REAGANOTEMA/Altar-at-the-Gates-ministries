@@ -8,17 +8,9 @@ npm run build
 ```
 Deploy `frontend/dist` to your web root (or serve via Apache/Nginx). Ensure SPA routing fallback to `index.html`.
 
-### Apache SPA fallback (in site root)
-```apache
-<IfModule mod_rewrite.c>
-  RewriteEngine On
-  RewriteBase /
-  RewriteRule ^index\.html$ - [L]
-  RewriteCond %{REQUEST_FILENAME} !-f
-  RewriteCond %{REQUEST_FILENAME} !-d
-  RewriteRule . /index.html [L]
-</IfModule>
-```
+### Apache routing
+
+Deploy the included `frontend/public/.htaccess` as the document-root `.htaccess`. It routes `/api/*` to the PHP backend before applying the React SPA fallback, protects private project files, and uses relative rewrites so the app also works from a subfolder. Do not replace it with an SPA-only fallback: that would send API requests to `index.html` instead of PHP.
 
 ## Backend (PHP)
 - Keep `backend/` deployed alongside frontend (or on same domain).

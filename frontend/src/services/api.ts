@@ -2,11 +2,9 @@ const envBase = (import.meta as any).env?.VITE_API_BASE_URL as string | undefine
 function resolveApiBase() {
   if (envBase && envBase.trim()) return envBase.replace(/\/$/, '');
   if (import.meta.env.DEV) return '/api';
-  // Resolve from the configured application base, never from the current page route.
-  // The production build is deployed at the domain root by the supplied Webuzo package.
-  const appBase = new URL(import.meta.env.BASE_URL || './', window.location.href);
-  const basePath = appBase.pathname.replace(/\/$/, '');
-  return `${basePath}/api` || '/api';
+  // Resolve from the loaded bundle so client-side routes cannot shift the API path.
+  const apiRelativePath = ['..', 'api'].join('/');
+  return new URL(apiRelativePath, import.meta.url).pathname.replace(/\/$/, '') || '/api';
 }
 export const API_BASE = resolveApiBase();
 
