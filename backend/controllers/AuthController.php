@@ -176,11 +176,20 @@ class AuthController {
         $d = get_json_body();
         $current = (string)($d['current_password'] ?? '');
         $new = (string)($d['new_password'] ?? '');
-        if (strlen($new) < 8) json_response(['message'=>'New password must be at least 8 characters.'], 422);
+        if (strlen($new) < 12) json_response(['message'=>'New password must be at least 12 characters.'], 422);
+        if ($current !== '' && hash_equals($current, $new)) json_response(['message'=>'Choose a password different from your current password.'], 422);
         $stmt = $pdo->prepare('SELECT password_hash FROM users WHERE id=? LIMIT 1'); $stmt->execute([$user['id']]);
         $row = $stmt->fetch();
         if (!$row || !password_verify($current, $row['password_hash'])) json_response(['message'=>'Current password is incorrect.'], 401);
         $pdo->prepare('UPDATE users SET password_hash=?, updated_at=? WHERE id=?')->execute([password_hash($new, PASSWORD_DEFAULT), now_sql(), $user['id']]);
+        try {
+            $pdo->prepare(
+                'INSERT INTO user_password_policy (user_id,must_change_password,updated_at) VALUES (?,0,?)
+                 ON DUPLICATE KEY UPDATE must_change_password=0,updated_at=VALUES(updated_at)'
+            )->execute([(int)$user['id'], now_sql()]);
+        } catch (Throwable $e) {
+            app_log('password_policy_update_failed', ['error' => get_class($e)]);
+        }
         audit_log($pdo, (int)$user['id'], 'password_changed', 'user', $user['id']);
         json_response(['ok'=>true,'message'=>'Password updated successfully.']);
     }
@@ -212,6 +221,13 @@ class AuthController {
         $stmt->execute([$userId]);
         $user = $stmt->fetch();
         if (!$user) return [];
+        try {
+            $policy = $pdo->prepare('SELECT must_change_password FROM user_password_policy WHERE user_id=? LIMIT 1');
+            $policy->execute([$userId]);
+            $user['must_change_password'] = (bool)$policy->fetchColumn();
+        } catch (Throwable $e) {
+            $user['must_change_password'] = false;
+        }
         try {
             $roles = $pdo->prepare('SELECT r.name FROM roles r INNER JOIN user_roles ur ON ur.role_id=r.id WHERE ur.user_id=?');
             $roles->execute([$userId]);

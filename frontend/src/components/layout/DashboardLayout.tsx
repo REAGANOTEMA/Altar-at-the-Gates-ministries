@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { NavLink, Outlet, Link, useNavigate } from 'react-router-dom';
-import { LayoutDashboard, FileText, Calendar, BookOpen, Heart, MessageSquare, Users, Settings, Menu, X, LogOut, Globe, Image, Bell } from 'lucide-react';
+import { NavLink, Outlet, Link, useNavigate, useLocation } from 'react-router-dom';
+import { LayoutDashboard, FileText, Calendar, BookOpen, Heart, MessageSquare, Users, Settings, Menu, X, LogOut, Globe, Bell, Bot, ShieldCheck } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { api } from '@/services/api';
 
@@ -17,6 +17,7 @@ const adminNav = [
   { to: '/admin/messages', label: 'Messages', icon: MessageSquare },
   { to: '/admin/users', label: 'Users & Roles', icon: Users },
   { to: '/admin/settings', label: 'Settings', icon: Settings },
+  { to: '/admin/chatbot', label: 'Chatbot', icon: Bot },
 ];
 
 const memberNav = [
@@ -27,6 +28,29 @@ const memberNav = [
   { to: '/give', label: 'Give', icon: Heart },
 ];
 
+const roleTitles: Record<string, string> = {
+  founder: 'Founder / Vision Bearer',
+  board_member: 'Board Member',
+  board_chair: 'Board Chair',
+  committee_chair: 'Executive Committee Chair',
+  assistant_chair: 'Assistant Chairperson',
+  executive_director: 'Executive Director',
+  ministry_admin: 'Ministry Administrator',
+  events_manager: 'Events Manager',
+  national_gate_coordinator: 'National Gate Coordinator',
+  international_gate_coordinator: 'International Gate Coordinator',
+  daily_word_editor: 'Daily Word Editor',
+  communications_officer: 'Communications Officer',
+  prayer_coordinator: 'Prayer Coordinator',
+  finance_officer: 'Finance Officer',
+  accountant: 'Accountant',
+  missions_manager: 'Missions Manager',
+  media_manager: 'Media Manager',
+  content_editor: 'Content Editor',
+  super_admin: 'Super Administrator',
+  member: 'Member',
+};
+
 export default function DashboardLayout({ scope }: { scope: 'admin' | 'member' }) {
   const [open, setOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
@@ -34,6 +58,13 @@ export default function DashboardLayout({ scope }: { scope: 'admin' | 'member' }
   const [unreadCount, setUnreadCount] = useState(0);
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+
+  useEffect(() => {
+    if (!user?.must_change_password) return;
+    const target = scope === 'admin' ? '/admin/security' : '/portal/profile';
+    if (location.pathname !== target) navigate(target, { replace: true });
+  }, [user?.must_change_password, location.pathname, navigate, scope]);
 
   const refreshNotifications = async () => {
     try {
@@ -66,7 +97,21 @@ export default function DashboardLayout({ scope }: { scope: 'admin' | 'member' }
   const markAllNotificationsRead = async () => {
     try { await api.post('/notifications/read', {}); await refreshNotifications(); } catch { /* keep the panel open */ }
   };
-  const items = scope === 'admin' ? adminNav : memberNav;
+  const unrestrictedAdmin = !!user?.roles?.some(role => ['super_admin','founder','executive_director','ministry_admin'].includes(role));
+  const departmentNav = scope === 'admin' ? adminNav.filter(item => {
+    if (unrestrictedAdmin) return true;
+    if (item.to === '/admin') return true;
+    if (item.to === '/admin/events') return !!user?.roles?.some(r => ['events_manager','content_editor','board_member','board_chair','committee_chair','assistant_chair'].includes(r));
+    if (item.to === '/admin/daily-words') return !!user?.roles?.some(r => ['daily_word_editor','content_editor'].includes(r));
+    if (item.to === '/admin/donations') return !!user?.roles?.some(r => ['finance_officer','accountant'].includes(r));
+    if (item.to === '/admin/messages') return !!user?.roles?.some(r => ['communications_officer','prayer_coordinator'].includes(r));
+    if (item.to === '/admin/content') return !!user?.roles?.some(r => ['media_manager','content_editor'].includes(r));
+    if (item.to === '/admin/settings') return false;
+    if (item.to === '/admin/users') return false;
+    if (item.to === '/admin/chatbot') return false;
+    return false;
+  }) : adminNav;
+  const items = scope === 'admin' ? [...departmentNav, { to: '/admin/security', label: 'Account Security', icon: ShieldCheck }] : memberNav;
   const title = scope === 'admin' ? 'Ministry Administration' : 'Member Portal';
 
   return (
@@ -96,7 +141,7 @@ export default function DashboardLayout({ scope }: { scope: 'admin' | 'member' }
             <div className="px-3 py-3 mb-3 bg-white/[0.03] rounded-sm border border-white/5">
               <p className="text-sm font-medium text-ivory truncate">{user?.name}</p>
               <p className="text-xs text-ivory/50 truncate">{user?.email}</p>
-              <p className="text-[10px] text-gold/80 mt-1 uppercase tracking-wider">{user?.roles?.[0]?.replace(/_/g,' ')}</p>
+              <p className="text-[10px] text-gold/80 mt-1 uppercase tracking-wider line-clamp-2">{user?.roles?.map(role => roleTitles[role] || role.replace(/_/g,' ')).join(' · ')}</p>
             </div>
             <button onClick={() => logout()} className="w-full flex items-center gap-3 px-4 py-3 rounded-sm text-sm text-ivory/75 hover:bg-white/5 hover:text-ivory"><LogOut size={18} /> Sign out</button>
           </div>

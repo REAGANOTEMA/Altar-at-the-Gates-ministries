@@ -37,6 +37,8 @@ import AdminDonationsPage from '@/pages/admin/AdminDonationsPage';
 import AdminMessagesPage from '@/pages/admin/AdminMessagesPage';
 import AdminUsersPage from '@/pages/admin/AdminUsersPage';
 import AdminSettingsPage from '@/pages/admin/AdminSettingsPage';
+import AdminChatbotPage from '@/pages/admin/AdminChatbotPage';
+import AccountSecurityPage from '@/pages/admin/AccountSecurityPage';
 
 function Protected({ children, roles }: { children: JSX.Element; roles?: string[] }) {
   const { user, loading } = useAuth();
@@ -84,8 +86,9 @@ export default function App() {
         <Route path="profile" element={<MemberProfilePage />} />
       </Route>
 
-      <Route path="/admin" element={<Protected roles={['super_admin','founder','executive_director','board_member','ministry_admin','national_gate_coordinator','international_gate_coordinator','events_manager','missions_manager','daily_word_editor','communications_officer','prayer_coordinator','finance_officer','accountant','media_manager','content_editor']}><DashboardLayout scope="admin" /></Protected>}>
+      <Route path="/admin" element={<Protected roles={['super_admin','founder','executive_director','board_member','board_chair','committee_chair','assistant_chair','ministry_admin','national_gate_coordinator','international_gate_coordinator','events_manager','missions_manager','daily_word_editor','communications_officer','prayer_coordinator','finance_officer','accountant','media_manager','content_editor']}><DashboardLayout scope="admin" /></Protected>}>
         <Route index element={<AdminDashboard />} />
+        <Route path="security" element={<AccountSecurityPage />} />
         <Route path="content" element={<AdminContentPage />} />
         <Route path="events" element={<AdminEventsPage />} />
         <Route path="daily-words" element={<AdminDailyWordsPage />} />
@@ -93,6 +96,7 @@ export default function App() {
         <Route path="messages" element={<AdminMessagesPage />} />
         <Route path="users" element={<AdminUsersPage />} />
         <Route path="settings" element={<AdminSettingsPage />} />
+        <Route path="chatbot" element={<AdminChatbotPage />} />
       </Route>
     </Routes>
   );

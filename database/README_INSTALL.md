@@ -16,6 +16,8 @@ Use the exact database names created in Webuzo. If Webuzo prefixes them (for exa
    - `database/system/2026_05_24_repair_system.sql`
    - `database/system/2026_12_24_notifications_and_security_system.sql`
    - `database/system/2026_12_24_notification_reads.sql`
+   - `database/system/2026_12_24_premium_chatbot.sql`
+   - `database/system/2026_12_24_account_security.sql`
 5. Apply the website upgrades in this order:
    - `database/website/2026_05_24_repair_website.sql`
    - `database/website/2026_12_24_restore_and_upgrade_website.sql`

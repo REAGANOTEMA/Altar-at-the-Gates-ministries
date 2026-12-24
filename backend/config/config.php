@@ -43,7 +43,7 @@ return [
     ],
     'jwt_secret' => $appKey,
     'pesapal' => [
-        'enabled' => filter_var(getenv('PESAPAL_ENABLED') ?: 'false', FILTER_VALIDATE_BOOL),
+        'enabled' => filter_var(getenv('PESAPAL_ENABLED') ?: 'false', FILTER_VALIDATE_BOOLEAN),
         'env' => getenv('PESAPAL_ENV') ?: 'sandbox',
         'consumer_key' => getenv('PESAPAL_CONSUMER_KEY') ?: '',
         'consumer_secret' => getenv('PESAPAL_CONSUMER_SECRET') ?: '',
@@ -59,9 +59,8 @@ return [
         'pass' => getenv('MAIL_PASS') ?: '',
     ],
     'ai' => [
-        'provider' => getenv('AI_PROVIDER') ?: '',
-        'api_key' => getenv('AI_API_KEY') ?: '',
-        'model' => getenv('AI_MODEL') ?: '',
+        'api_key' => getenv('OPENAI_API_KEY') ?: '',
+        'model' => getenv('OPENAI_MODEL') ?: 'gpt-4o-mini',
     ],
     'uploads' => [
         'path' => __DIR__ . '/../storage/uploads',

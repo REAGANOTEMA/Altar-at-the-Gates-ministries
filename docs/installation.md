@@ -45,12 +45,12 @@ Then apply the dated migrations in `database/README_INSTALL.md`. For an existing
 5. Preserve the hardened `.htaccess` and `backend/storage/uploads/.htaccess` files.
 6. Confirm `/api/health` reports both databases as healthy, then test the seeded administrator login.
 
-## Initial administrator
+## Initial administrator and office accounts
 
 - Email: `admin@altaratthegatesministries.org`
 - Initial password: `ChangeMeNow!123`
 
-Change the password immediately after the first successful sign-in. Only this one administrator account is included in the supplied seed data. Department accounts must be created and assigned roles through the authorised administration process.
+Change the seeded administrator password immediately after the first successful sign-in. Only that administrator is included in the supplied seed data; official office-holder email addresses were not supplied, so no additional accounts are fabricated. After applying `2026_12_24_account_security.sql`, an authorized administrator can create accounts and assign the seeded department roles. The system generates a unique temporary password, displays it once, and requires the user to change it before using protected ministry tools. Share that temporary password only through a private channel.
 
 ## Important integrations
 
@@ -58,4 +58,4 @@ Pesapal remains disabled until credentials and official callback/IPN configurati
 
 ## Ministry assistant
 
-The assistant uses verified ministry information when no AI provider is configured. To enable OpenAI-backed answers, set `AI_PROVIDER=openai`, set `AI_API_KEY` to a server-side API key, and optionally set `AI_MODEL` (the template defaults to `gpt-4o-mini`). Keep the key only in the private `.env`; never add it to frontend code or source control. The hosting PHP runtime needs cURL and outbound HTTPS access. Answers are grounded in published ministry content where available, but AI output is not guaranteed to be correct; visitors are told to confirm important details with the ministry.
+The assistant uses verified ministry information when no OpenAI key is configured. To enable OpenAI Responses API answers, set `OPENAI_API_KEY` and optionally `OPENAI_MODEL` (the template defaults to `gpt-4o-mini`) in the private server `.env`. Never add the key to frontend code or source control. The hosting PHP runtime needs cURL and outbound HTTPS access. Apply `database/system/2026_12_24_premium_chatbot.sql` and `database/system/2026_12_24_account_security.sql` on the system database before enabling chatbot and account administration. Answers use verified website information where available, but AI output is not guaranteed to be correct; visitors are told to confirm important details with the ministry.

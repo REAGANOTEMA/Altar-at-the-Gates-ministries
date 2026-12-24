@@ -20,6 +20,13 @@ function auth_user(?PDO $pdo): ?array {
     }
     if (!$user || ($user['status'] ?? 'active') !== 'active') return null;
     try {
+        $policy = $pdo->prepare('SELECT must_change_password FROM user_password_policy WHERE user_id=? LIMIT 1');
+        $policy->execute([(int)$user['id']]);
+        $user['must_change_password'] = (bool)$policy->fetchColumn();
+    } catch (Throwable $e) {
+        $user['must_change_password'] = false;
+    }
+    try {
         $roles = $pdo->prepare("SELECT r.name FROM roles r INNER JOIN user_roles ur ON ur.role_id=r.id WHERE ur.user_id=?");
         $roles->execute([$user['id']]);
         $user['roles'] = array_values(array_map(fn($r) => $r['name'], $roles->fetchAll()));
@@ -43,6 +50,12 @@ function require_auth(?PDO $pdo): array {
     if (!$pdo) json_response(['message' => 'Authentication service unavailable'], 503);
     $user = auth_user($pdo);
     if (!$user) json_response(['message' => 'Unauthenticated'], 401);
+    if (!empty($user['must_change_password'])) {
+        $allowedPaths = ['/auth/me', '/auth/change-password', '/auth/logout'];
+        if (!in_array(request_path(), $allowedPaths, true)) {
+            json_response(['message' => 'You must change your temporary password before using ministry tools.', 'code' => 'password_change_required'], 403);
+        }
+    }
     return $user;
 }
 

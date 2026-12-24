@@ -8,6 +8,9 @@ require_once __DIR__ . '/../controllers/common.php';
 require_once __DIR__ . '/../controllers/AuthController.php';
 require_once __DIR__ . '/../controllers/ContentController.php';
 require_once __DIR__ . '/../controllers/DonationController.php';
+require_once __DIR__ . '/../services/OpenAIResponsesClient.php';
+require_once __DIR__ . '/../controllers/ChatbotController.php';
+require_once __DIR__ . '/../controllers/AdminUserController.php';
 
 load_env(__DIR__ . '/../../.env');
 
@@ -84,6 +87,12 @@ try {
     if (route('GET', '/', $path)) json_response(['ok' => true, 'service' => 'Altar at the Gates Ministries API']);
     if (route('GET', '/health', $path)) json_response(['ok' => true, 'time' => now_sql(), 'db' => ['website'=>db_available('website'),'system'=>db_available('system')]]);
 
+    // Public chatbot endpoints
+    if (route('GET', '/chatbot/config', $path)) { ChatbotController::publicConfig($systemPdo); exit; }
+    if (route('POST', '/chatbot/message', $path)) { ChatbotController::message($systemPdo, $websitePdo); exit; }
+    if (route('POST', '/chatbot/clear', $path)) { ChatbotController::clearConversation($systemPdo); exit; }
+    if (route('POST', '/chatbot/enquiries', $path)) { ChatbotController::submitEnquiry($systemPdo); exit; }
+
     // Auth (system)
     if (route('POST', '/auth/register', $path)) { AuthController::register($systemPdo); exit; }
     if (route('POST', '/auth/login', $path)) { AuthController::login($systemPdo); exit; }
@@ -123,9 +132,6 @@ try {
     if (route('POST', '/donations/ipn', $path)) { DonationController::ipn($systemPdo); exit; }
     if ($params = route('GET', '/donations/status/{reference}', $path)) { DonationController::status($systemPdo, $params['reference']); exit; }
 
-    // Chatbot (website knowledge + system conversation log)
-    if (route('POST', '/chatbot/message', $path)) { ContentController::chatbot($systemPdo, $websitePdo); exit; }
-
     // Engagement (daily word + events)
     if ($params = route('GET', '/daily-words/{id}/comments', $path)) { ContentController::dailyWordComments($websitePdo, (int)$params['id']); exit; }
     if ($params = route('POST', '/daily-words/{id}/comments', $path)) { ContentController::addDailyWordComment($websitePdo, $systemPdo, (int)$params['id']); exit; }
@@ -136,13 +142,30 @@ try {
     if ($params = route('POST', '/events/{id}/comments', $path)) { ContentController::addEventComment($websitePdo, $systemPdo, (int)$params['id']); exit; }
 
     // Admin (mixed)
+    if (route('GET', '/admin/chatbot', $path)) { ChatbotController::adminDashboard($systemPdo); exit; }
+    if (route('PUT', '/admin/chatbot/settings', $path)) { ChatbotController::adminSaveSettings($systemPdo); exit; }
+    if (route('POST', '/admin/chatbot/test', $path)) { ChatbotController::adminTest($systemPdo, $websitePdo); exit; }
+    if (route('GET', '/admin/chatbot/conversations', $path)) { ChatbotController::adminConversations($systemPdo); exit; }
+    if ($params = route('GET', '/admin/chatbot/conversations/{id}', $path)) { ChatbotController::adminConversation($systemPdo, (int)$params['id']); exit; }
+    if (route('GET', '/admin/chatbot/enquiries', $path)) { ChatbotController::adminEnquiries($systemPdo); exit; }
+    if ($params = route('PATCH', '/admin/chatbot/enquiries/{id}', $path)) { ChatbotController::adminUpdateEnquiry($systemPdo, (int)$params['id']); exit; }
+    if (route('GET', '/admin/chatbot/usage', $path)) { ChatbotController::adminUsage($systemPdo); exit; }
+    if (route('POST', '/admin/chatbot/knowledge', $path)) { ChatbotController::adminSaveKnowledge($systemPdo); exit; }
+    if ($params = route('PUT', '/admin/chatbot/knowledge/{id}', $path)) { ChatbotController::adminSaveKnowledge($systemPdo, (int)$params['id']); exit; }
+    if ($params = route('DELETE', '/admin/chatbot/knowledge/{id}', $path)) { ChatbotController::adminDeactivateKnowledge($systemPdo, (int)$params['id']); exit; }
     if (route('GET', '/admin/overview', $path)) { ContentController::adminOverview($systemPdo, $websitePdo); exit; }
     if (route('GET', '/admin/messages', $path)) { ContentController::adminMessages($systemPdo); exit; }
     if (route('GET', '/admin/prayer-requests', $path)) { ContentController::adminPrayerRequests($systemPdo); exit; }
     if (route('GET', '/admin/donations', $path)) { DonationController::adminList($systemPdo); exit; }
-    if (route('GET', '/admin/users', $path)) { ContentController::adminUsers($systemPdo); exit; }
+    if (route('GET', '/admin/users', $path)) { AdminUserController::index($systemPdo); exit; }
+    if (route('POST', '/admin/users', $path)) { AdminUserController::create($systemPdo); exit; }
+    if ($params = route('PUT', '/admin/users/{id}', $path)) { AdminUserController::update($systemPdo, (int)$params['id']); exit; }
+    if ($params = route('POST', '/admin/users/{id}/reset-password', $path)) { AdminUserController::resetPassword($systemPdo, (int)$params['id']); exit; }
+    if (route('GET', '/admin/events', $path)) { ContentController::adminEvents($websitePdo, $systemPdo); exit; }
     if (route('POST', '/admin/daily-words', $path)) { ContentController::adminCreateDailyWord($websitePdo, $systemPdo); exit; }
     if (route('POST', '/admin/events', $path)) { ContentController::adminCreateEvent($websitePdo, $systemPdo); exit; }
+    if ($params = route('PUT', '/admin/events/{id}', $path)) { ContentController::adminUpdateEvent($websitePdo, $systemPdo, (int)$params['id']); exit; }
+    if ($params = route('DELETE', '/admin/events/{id}', $path)) { ContentController::adminDeactivateEvent($websitePdo, $systemPdo, (int)$params['id']); exit; }
     if (route('POST', '/admin/settings', $path)) { ContentController::adminSaveSettings($websitePdo, $systemPdo); exit; }
     if (route('GET', '/admin/notifications', $path) || route('GET', '/notifications', $path)) { ContentController::notifications($systemPdo); exit; }
     if (route('POST', '/notifications/read', $path)) { ContentController::markNotificationsRead($systemPdo); exit; }

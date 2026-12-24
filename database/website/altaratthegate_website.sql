@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: localhost:3306
--- Generation Time: Dec 23, 2026 at 04:07 PM
+-- Generation Time: Dec 24, 2026 at 02:36 AM
 -- Server version: 10.11.19-MariaDB
 -- PHP Version: 7.4.33
 
@@ -20,6 +20,26 @@ SET time_zone = "+00:00";
 --
 -- Database: `altaratthegate_website`
 --
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `announcements`
+--
+
+CREATE TABLE `announcements` (
+  `id` int(10) UNSIGNED NOT NULL,
+  `title` varchar(255) NOT NULL,
+  `body` longtext NOT NULL,
+  `category` varchar(80) DEFAULT 'announcement',
+  `link` varchar(500) DEFAULT NULL,
+  `is_published` tinyint(1) NOT NULL DEFAULT 1,
+  `is_important` tinyint(1) NOT NULL DEFAULT 0,
+  `published_at` datetime DEFAULT NULL,
+  `created_by` int(10) UNSIGNED DEFAULT NULL,
+  `created_at` datetime DEFAULT NULL,
+  `updated_at` datetime DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
@@ -160,6 +180,13 @@ CREATE TABLE `events` (
   `updated_at` datetime DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+--
+-- Dumping data for table `events`
+--
+
+INSERT INTO `events` (`id`, `title`, `slug`, `description`, `location`, `start_date`, `end_date`, `start_time`, `end_time`, `banner_url`, `is_featured`, `is_published`, `registration_enabled`, `is_paid`, `price`, `currency`, `capacity`, `template_key`, `created_by`, `created_at`, `updated_at`) VALUES
+(1, 'Prophetic Prayer Conference', 'prophetic-prayer-conference', 'Annual prophetic prayer gathering at the Source of the Nile for worship, teaching, and corporate intercession.', 'Source of the River Nile, Jinja', '2026-05-01', NULL, NULL, NULL, NULL, 1, 1, 1, 0, NULL, 'UGX', NULL, NULL, NULL, '2026-12-24 08:02:54', '2026-12-24 08:02:54');
+
 -- --------------------------------------------------------
 
 --
@@ -267,6 +294,17 @@ CREATE TABLE `international_gates` (
   `updated_at` datetime DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+--
+-- Dumping data for table `international_gates`
+--
+
+INSERT INTO `international_gates` (`id`, `name`, `slug`, `location`, `country`, `leader_name`, `spiritual_significance`, `scripture_ref`, `scripture_text`, `description`, `activities_json`, `focus`, `image_url`, `sort_order`, `is_active`, `created_at`, `updated_at`) VALUES
+(1, 'South Sudan - Nile Gate', 'south-sudan-nile-gate', 'South Sudan', 'South Sudan', 'Pr. Jok', 'Strategic gate covering the Nile corridor, with regular prayer meetings and intercession for the nation.', 'Isaiah 52:7', 'How beautiful upon the mountains.', 'Nile corridor intercession for South Sudan.', '[\"Nile corridor intercession\", \"Prayer meetings for national peace\", \"Altar establishment initiatives\"]', 'Peace, healing and spiritual restoration.', './imgs/South Sudan - Nile Gate.jpeg', 1, 1, '2026-12-24 08:02:54', '2026-12-24 08:02:54'),
+(2, 'Tanzania - Dar es Salaam Gate', 'tanzania-dar-es-salaam-gate', 'Dar es Salaam', 'Tanzania', 'Prophetess Pamela', 'A coastal gate for regional intercession and prayer movements in Tanzania.', 'Psalm 24:1', 'The earth is the LORD\'s.', 'Coastal intercession and regional prayer movements.', '[\"Coastal intercession\", \"Regional prayer movements\", \"Leadership partnership\"]', 'Coastal intercession and regional prayer movements.', './imgs/Tanzania - Dar es Salaam Gate.jpg', 2, 1, '2026-12-24 08:02:54', '2026-12-24 08:02:54'),
+(3, 'Kenya - Malindi Gate', 'kenya-malindi-gate', 'Malindi', 'Kenya', 'Pr. Dan Nganga', 'A maritime gate addressing coastal strongholds through prayer and altar ministry.', 'Psalm 107:23-24', 'They that go down to the sea in ships...', 'Maritime gate intercession in Kenya.', '[\"Maritime gate intercession\", \"Prayer gatherings\", \"Regional partnerships\"]', 'Maritime gates and coastal strongholds.', './imgs/Kenya - Malindi.webp', 3, 1, '2026-12-24 08:02:54', '2026-12-24 08:02:54'),
+(4, 'Ethiopia - Asosa Gate', 'ethiopia-asosa-gate', 'Asosa', 'Ethiopia', 'Pr. Sozi', 'An ancient gate region where intercession is raised for spiritual restoration and kingdom establishment.', 'Isaiah 19:19', 'In that day shall there be an altar to the LORD...', 'Ancient gate intercession in Ethiopia.', '[\"Intercession for ancient gates\", \"Prayer missions\", \"Altar establishment\"]', 'Ancient gates and historical spiritual sites.', './imgs/Ethiopia - Asosa.jpg', 4, 1, '2026-12-24 08:02:54', '2026-12-24 08:02:54'),
+(5, 'DR Congo - Congo Gate', 'dr-congo-congo-gate', 'Democratic Republic of Congo', 'DR Congo', 'Pastor Bahat', 'A territorial gate for intercession and altar restoration in Central Africa.', 'Psalm 2:8', 'Ask of me, and I shall give thee the heathen for thine inheritance...', 'Territorial intercession and altar restoration in DR Congo.', '[\"Territorial intercession\", \"Altar restoration\", \"Cross-border prayer coordination\"]', 'Territorial intercession and altar restoration.', './imgs/DR Congo-gate.jpg', 5, 1, '2026-12-24 08:02:54', '2026-12-24 08:02:54');
+
 -- --------------------------------------------------------
 
 --
@@ -358,6 +396,31 @@ INSERT INTO `leadership_members` (`id`, `name`, `title`, `role_category`, `bio`,
 -- --------------------------------------------------------
 
 --
+-- Table structure for table `media_assets`
+--
+
+CREATE TABLE `media_assets` (
+  `id` int(10) UNSIGNED NOT NULL,
+  `title` varchar(255) NOT NULL,
+  `file_url` varchar(500) NOT NULL,
+  `thumb_url` varchar(500) DEFAULT NULL,
+  `media_type` enum('image','video','document','audio') NOT NULL DEFAULT 'image',
+  `alt_text` varchar(255) DEFAULT NULL,
+  `category` varchar(120) DEFAULT 'gallery',
+  `focal_x` tinyint(3) UNSIGNED NOT NULL DEFAULT 50,
+  `focal_y` tinyint(3) UNSIGNED NOT NULL DEFAULT 50,
+  `mobile_focal_x` tinyint(3) UNSIGNED DEFAULT NULL,
+  `mobile_focal_y` tinyint(3) UNSIGNED DEFAULT NULL,
+  `is_published` tinyint(1) NOT NULL DEFAULT 1,
+  `sort_order` int(11) NOT NULL DEFAULT 0,
+  `uploaded_by` int(10) UNSIGNED DEFAULT NULL,
+  `created_at` datetime DEFAULT NULL,
+  `updated_at` datetime DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
 -- Table structure for table `media_library`
 --
 
@@ -398,7 +461,7 @@ CREATE TABLE `ministry_settings` (
 INSERT INTO `ministry_settings` (`id`, `setting_key`, `setting_value`, `updated_at`, `created_at`) VALUES
 (1, 'ministry_name', 'Altar at the Gates Ministries Uganda', '2026-12-24 01:02:08', '2026-12-24 00:18:02'),
 (2, 'tagline', 'Restoring Godly Altars. Redeeming Gates. Transforming Nations.', '2026-12-24 01:02:08', '2026-12-24 00:18:02'),
-(3, 'email', 'info@altaratthegatesministries.org', '2026-12-24 01:02:08', '2026-12-24 00:18:02'),
+(3, 'email', 'altaratthegatesministries@gmail.com', '2026-12-24 01:02:08', '2026-12-24 00:18:02'),
 (4, 'phone_primary', '+256 787 427 243', '2026-12-24 01:02:08', '2026-12-24 00:18:02'),
 (5, 'phone_secondary', '+256 752 205 423', '2026-12-24 01:02:08', '2026-12-24 00:18:02'),
 (6, 'address', 'P.O. Box 134366, Kampala, Uganda, East Africa', '2026-12-24 01:02:08', '2026-12-24 00:18:02'),
@@ -434,6 +497,21 @@ CREATE TABLE `missions` (
   `updated_at` datetime DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+--
+-- Dumping data for table `missions`
+--
+
+INSERT INTO `missions` (`id`, `title`, `slug`, `location`, `gate`, `date_label`, `start_date`, `description`, `highlights_json`, `lead_minister`, `cover_image_url`, `gallery_json`, `is_published`, `created_at`, `updated_at`) VALUES
+(1, 'Agoro Rock Hills, Lamwo', 'agoro-rock-hills-lamwo', 'Lamwo District, Uganda', 'Northern Gate', 'Mission Assignment', NULL, 'Border intercession at a critical northern gate, standing in prayer for Uganda and South Sudan.', '[\"Border intercession\", \"Mountain prayer expeditions\", \"Regional prayer mobilization\"]', 'Evangelist Catherine Tagoboleka', './imgs/agoro-mountain.jpg', NULL, 1, '2026-12-24 08:02:54', '2026-12-24 08:02:54'),
+(2, 'Mt. Rwenzori', 'mt-rwenzori', 'Rwenzori Mountains, Uganda', 'Western Gate', 'Mission Assignment', NULL, 'Prayer expedition to the Mountains of the Moon for territorial intercession and altar establishment.', '[\"Mountain prayer expeditions\", \"Altar establishment\", \"Prophetic declarations\"]', 'Evangelist Catherine Tagoboleka', './imgs/rwenzori-high-mountain.jpg', NULL, 1, '2026-12-24 08:02:54', '2026-12-24 08:02:54'),
+(3, 'Mt. Elgon, Wagagai Peak', 'mt-elgon-mission', 'Mt. Elgon, Uganda', 'Eastern Region', 'Mission Assignment', NULL, 'High-place intercession at Wagagai Peak, contending for regional transformation.', '[\"Mountain prayer expeditions\", \"Territorial intercession\", \"Altar establishment\"]', 'Evangelist Catherine Tagoboleka', './imgs/Mountain-Elgon.jpg', NULL, 1, '2026-12-24 08:02:54', '2026-12-24 08:02:54'),
+(4, 'Migingo Island', 'migingo-island', 'Lake Victoria', 'Lake Region', 'Mission Assignment', NULL, 'Island evangelism and intercession addressing territorial and economic spiritual gates.', '[\"Island evangelism\", \"Economic gate intercession\", \"Prophetic prayer\"]', 'Evangelist Catherine Tagoboleka', './imgs/Source-of-the-Nile-in-Uganda.jpg', NULL, 1, '2026-12-24 08:02:54', '2026-12-24 08:02:54'),
+(5, 'Nkonse Ssese Island', 'nkonse-ssese-island', 'Ssese Islands, Uganda', 'Lake Region', 'Mission Assignment', NULL, 'Prayer mission to the islands, dismantling strongholds and raising worship to God.', '[\"Island mission\", \"Altar establishment\", \"Intercessor mobilization\"]', 'Evangelist Catherine Tagoboleka', './imgs/Ssese-Islands.jpg', NULL, 1, '2026-12-24 08:02:54', '2026-12-24 08:02:54'),
+(6, 'Equator Zero Point', 'equator-zero-point', 'Kayabwe, Uganda', 'Southern Gate', 'Mission Assignment', NULL, 'Prophetic intercession at the equator line, a symbolic global gate of balance and connection.', '[\"Prophetic declarations\", \"Spiritual mapping assignments\", \"Gate intercession\"]', 'Evangelist Catherine Tagoboleka', './imgs/Uganda_Equator_at_Kikorongo_equator_line_in_Kasese_District_02.jpg', NULL, 1, '2026-12-24 08:02:54', '2026-12-24 08:02:54'),
+(7, 'Hoima Oil Region, Kaiso', 'kaiso-hoima-oil-region', 'Kaiso, Hoima, Uganda', 'Western Region', 'Mission Assignment', NULL, 'Economic gate intercession over the oil region, praying for righteousness and godly stewardship.', '[\"Economic gate intercession\", \"Territorial prayer\", \"Prophetic declarations\"]', 'Evangelist Catherine Tagoboleka', './imgs/west-nile-gate-pakwach.jpg', NULL, 1, '2026-12-24 08:02:54', '2026-12-24 08:02:54'),
+(8, 'Moroto and Napak', 'moroto-napak', 'Karamoja, Uganda', 'North Eastern Region', 'Mission Assignment', NULL, 'Mission to Karamoja for intercession, peace, and spiritual restoration.', '[\"Regional intercession\", \"Peace prayers\", \"Community outreach\"]', 'Evangelist Catherine Tagoboleka', './imgs/agoro-mountain.jpg', NULL, 1, '2026-12-24 08:02:54', '2026-12-24 08:02:54'),
+(9, 'South Sudan Altar Parliament', 'south-sudan-altar-parliament', 'South Sudan', 'International Gate', 'Mission Assignment', NULL, 'Cross-border altar gathering for peace, reconciliation, and regional spiritual alignment.', '[\"Cross-border ministry\", \"Peace and reconciliation prayers\", \"Altar establishment\"]', 'Evangelist Catherine Tagoboleka', './imgs/South Sudan - Nile Gate.jpeg', NULL, 1, '2026-12-24 08:02:54', '2026-12-24 08:02:54');
+
 -- --------------------------------------------------------
 
 --
@@ -457,6 +535,16 @@ CREATE TABLE `national_gates` (
   `created_at` datetime DEFAULT NULL,
   `updated_at` datetime DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `national_gates`
+--
+
+INSERT INTO `national_gates` (`id`, `name`, `slug`, `location`, `leader_name`, `spiritual_significance`, `scripture_ref`, `scripture_text`, `description`, `activities_json`, `image_url`, `sort_order`, `is_active`, `created_at`, `updated_at`) VALUES
+(1, 'Eastern Gate - Source of the River Nile', 'eastern-gate-source-of-the-nile', 'Jinja, Uganda', NULL, 'The birthplace of the ministry and headquarters altar. A strategic entry point for East Africa.', 'Psalm 87:7', 'All my springs are in you.', 'Headquarters altar and prayer center at the Source of the River Nile.', '[\"Biannual prayer conferences in May and November\", \"Headquarters altar maintenance\", \"Intercessor training center\"]', './imgs/source-of-the-River-Nile.jpg', 1, 1, '2026-12-24 08:02:54', '2026-12-24 08:02:54'),
+(2, 'Southern Gate - Equator Zero Point, Kayabwe', 'southern-gate-equator-zero-point', 'Kayabwe, Uganda', NULL, 'A strategic spiritual gate representing balance and global connectivity.', 'Psalm 24:1', 'The earth is the LORD\'s.', 'Equator gate assignment for prophetic declarations and intercession.', '[\"Regular prayer missions\", \"Prophetic declarations over nations\", \"Spiritual mapping assignments\"]', './imgs/Uganda_Equator_at_Kikorongo_equator_line_in_Kasese_District_02.jpg', 2, 1, '2026-12-24 08:02:54', '2026-12-24 08:02:54'),
+(3, 'Western Gate - Rwenzori Mountain Range', 'western-gate-rwenzori-mountains', 'Rwenzori, Uganda', NULL, 'The Mountains of the Moon, an ancient high place and territorial stronghold requiring intercession.', 'Psalm 121:1', 'I lift up my eyes to the mountains.', 'Western gate intercession and mountain prayer expeditions.', '[\"Western Gate Conference\", \"Mountain prayer expeditions\", \"Altar establishment missions\"]', './imgs/rwenzori-high-mountain.jpg', 3, 1, '2026-12-24 08:02:54', '2026-12-24 08:02:54'),
+(4, 'Northern Gate - Agoro Hills, Lamwo District', 'northern-gate-agoro-hills', 'Lamwo District, Uganda', NULL, 'A border gate with South Sudan and a critical entry point for regional intercession.', 'Isaiah 52:7', 'How beautiful upon the mountains.', 'Northern border gate intercession and mobilization.', '[\"Northern Gate Conference\", \"Border intercession\", \"Regional prayer mobilization\"]', './imgs/agoro-mountain.jpg', 4, 1, '2026-12-24 08:02:54', '2026-12-24 08:02:54');
 
 -- --------------------------------------------------------
 
@@ -494,6 +582,13 @@ CREATE TABLE `testimonies` (
 --
 -- Indexes for dumped tables
 --
+
+--
+-- Indexes for table `announcements`
+--
+ALTER TABLE `announcements`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `idx_ann_published` (`is_published`,`published_at`);
 
 --
 -- Indexes for table `daily_words`
@@ -568,6 +663,13 @@ ALTER TABLE `leadership_members`
   ADD PRIMARY KEY (`id`);
 
 --
+-- Indexes for table `media_assets`
+--
+ALTER TABLE `media_assets`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `idx_media_category` (`category`,`is_published`);
+
+--
 -- Indexes for table `media_library`
 --
 ALTER TABLE `media_library`
@@ -613,6 +715,12 @@ ALTER TABLE `testimonies`
 --
 
 --
+-- AUTO_INCREMENT for table `announcements`
+--
+ALTER TABLE `announcements`
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
 -- AUTO_INCREMENT for table `daily_words`
 --
 ALTER TABLE `daily_words`
@@ -640,7 +748,7 @@ ALTER TABLE `daily_word_reads`
 -- AUTO_INCREMENT for table `events`
 --
 ALTER TABLE `events`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
 -- AUTO_INCREMENT for table `event_comments`
@@ -664,13 +772,19 @@ ALTER TABLE `hero_slides`
 -- AUTO_INCREMENT for table `international_gates`
 --
 ALTER TABLE `international_gates`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
 -- AUTO_INCREMENT for table `leadership_members`
 --
 ALTER TABLE `leadership_members`
   MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=64;
+
+--
+-- AUTO_INCREMENT for table `media_assets`
+--
+ALTER TABLE `media_assets`
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT;
 
 --
 -- AUTO_INCREMENT for table `media_library`
@@ -682,19 +796,19 @@ ALTER TABLE `media_library`
 -- AUTO_INCREMENT for table `ministry_settings`
 --
 ALTER TABLE `ministry_settings`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=16;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=30;
 
 --
 -- AUTO_INCREMENT for table `missions`
 --
 ALTER TABLE `missions`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
 
 --
 -- AUTO_INCREMENT for table `national_gates`
 --
 ALTER TABLE `national_gates`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
 
 --
 -- AUTO_INCREMENT for table `newsletter_subscribers`

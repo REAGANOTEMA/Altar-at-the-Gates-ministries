@@ -38,7 +38,7 @@ Protect `.env` from web access. The updated root `.htaccess` denies dotfiles and
 
 ### Optional AI assistant
 
-The chatbot works in verified-information mode without an AI provider. To enable OpenAI-backed responses, configure `AI_PROVIDER=openai`, a private `AI_API_KEY`, and `AI_MODEL=gpt-4o-mini` (or another model available to the account). Keep the key in the server `.env`; do not put it in JavaScript, HTML, or a public source archive. PHP cURL and outbound HTTPS must work. Responses use published ministry content as grounding, but no AI can guarantee 100% accuracy; users are instructed to verify important details and avoid sharing private information.
+The chatbot works in verified-information mode without an OpenAI key. To enable OpenAI's Responses API, configure `OPENAI_API_KEY` and `OPENAI_MODEL=gpt-4o-mini` in the private server environment. Never put the key in JavaScript, HTML, a public source archive, or the database. PHP cURL and outbound HTTPS must work. Apply `database/system/2026_12_24_premium_chatbot.sql` before enabling chatbot administration. Responses use published ministry content as grounding, but no AI can guarantee 100% accuracy; users are instructed to verify important details and avoid sharing private information.
 
 ## Deployment layout
 
@@ -48,7 +48,7 @@ The chatbot works in verified-information mode without an AI provider. To enable
 4. Keep the root `.htaccess` protections from this package, or use the hardened `frontend/public/.htaccess` copied into `dist` (it routes `/api/*` directly to `backend/api/index.php` and blocks private folders).
 5. Create a fresh production `.env` in the document root from `.env.production.example`; never upload real credentials inside the source archive.
 6. Upload `imgs/` and any other static image folders referenced by the built frontend if they are not already present in `dist`.
-7. Apply the system migrations in this order: `2026_05_24_repair_system.sql`, `2026_12_24_notifications_and_security_system.sql`, then `2026_12_24_notification_reads.sql`. Apply the two dated website migrations after the website base schema.
+7. Apply the system migrations in this order: `2026_05_24_repair_system.sql`, `2026_12_24_notifications_and_security_system.sql`, `2026_12_24_notification_reads.sql`, `2026_12_24_premium_chatbot.sql`, then `2026_12_24_account_security.sql`. Apply the two dated website migrations after the website base schema.
 
 The archive also contains root-level compiled assets from an earlier build for compatibility. Those compiled assets do not include the latest TypeScript source repairs. Do not deploy that old root `index.html`/`assets/` set as the final updated frontend. If you prefer a project-root layout, first copy the freshly generated `frontend/dist/` contents into the project root (replacing the old `index.html` and assets), then keep `api.php`, the hardened root `.htaccess`, `imgs/`, `manifest.webmanifest`, `service-worker.js` and `backend/` beside them. Do not upload only frontend files without the PHP backend.
 

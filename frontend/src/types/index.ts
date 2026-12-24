@@ -1,5 +1,6 @@
 ﻿export type RoleName =
   | 'super_admin' | 'founder' | 'executive_director' | 'board_member'
+  | 'board_chair' | 'committee_chair' | 'assistant_chair'
   | 'ministry_admin' | 'national_gate_coordinator' | 'international_gate_coordinator'
   | 'events_manager' | 'missions_manager' | 'daily_word_editor'
   | 'communications_officer' | 'prayer_coordinator' | 'finance_officer'
@@ -12,6 +13,7 @@ export interface User {
   phone?: string;
   country?: string;
   avatar_url?: string;
+  must_change_password?: boolean;
   roles: RoleName[];
   permissions: string[];
   email_verified_at?: string | null;
