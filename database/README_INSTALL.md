@@ -25,6 +25,15 @@ Use the exact database names created in Webuzo. If Webuzo prefixes them (for exa
 
 The two base SQL dumps create the original schema and should be imported into **empty databases only**. Do not import a base dump over a live database. The dated repair/upgrade scripts use additive or `IF NOT EXISTS` / `INSERT IGNORE` operations and are intended for existing installations; review each script before running it on a heavily customised database and keep a backup first.
 
+## Additive ministry role and 2027 event migration
+
+For a base or existing installation, apply both files in `database/migrations/` through phpMyAdmin or the MySQL CLI:
+
+1. Select the system database and apply `database/migrations/2026_12_24_roles_chairs_departments_and_setup.sql`.
+2. Select the website database and apply `database/migrations/2026_12_24_may_2027_event.sql`.
+
+These migration files are rerunnable and additive. They use `CREATE TABLE IF NOT EXISTS`, `INSERT IGNORE`, or `ON DUPLICATE KEY UPDATE`; they do not re-import or modify the base dumps and they do not configure payment credentials.
+
 ## Existing installation
 
 Do not re-import either base SQL dump. Back up both databases, then apply only the dated repair/upgrade scripts listed above, in the stated order. The notification-read migration depends on the `users` and `notifications` tables already existing.

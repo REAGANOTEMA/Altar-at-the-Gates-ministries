@@ -15,6 +15,7 @@ const fallback: EventItem[] = [
   { id:5, title:'Wailing Faithful Women Army', slug:'wailing-faithful-women-army', description:'A gathering of women intercessors standing in the gap for families and nations.', location:'Uganda', start_date:'2026-09-15', is_featured:false, is_published:true, registration_enabled:true, is_paid:false, template_key:'september-women' },
   { id:6, title:'Nile Prayer Conference', slug:'nile-prayer-conference', description:'Annual November gathering at the headquarters altar at the Source of the River Nile.', location:'Source of the River Nile, Jinja', start_date:'2026-11-01', is_featured:true, is_published:true, registration_enabled:true, is_paid:false, template_key:'november' },
   { id:7, title:'Youth DSM-A Gathering', slug:'youth-dsma-gathering', description:"Raising young intercessors on eagle's wings through prayer, worship, and discipleship.", location:'Uganda (Year-round)', start_date:'2026-06-01', is_featured:false, is_published:true, registration_enabled:true, is_paid:false, template_key:'year-round' },
+  { id:8, title:'May 2027 Prayer Conference', slug:'may-2027-prayer-conference', description:'A featured prayer conference at the Source of the River Nile in Jinja, gathering intercessors for altar establishment and prayer movements from 3rd to 8th May 2027.', location:'Source of River Nile, Jinja', start_date:'2027-05-03', end_date:'2027-05-08', is_featured:true, is_published:true, registration_enabled:true, is_paid:false, template_key:'may-2027' },
 ];
 
 export default function EventsPage() {
@@ -33,7 +34,8 @@ export default function EventsPage() {
                   <MediaPlaceholder label={`${e.title} banner`} aspect="aspect-[16/10]" src={e.banner_url} className="group-hover:scale-[1.02] transition-transform duration-700" />
                   <div className="p-6">
                     <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-midnight/55 mb-3">
-                      <span className="inline-flex items-center gap-1.5"><Calendar size={13} className="text-gold" />{formatDate(e.start_date)}</span>
+                      {e.is_featured && <span className="inline-flex items-center px-2 py-1 bg-gold/15 text-gold-dark uppercase tracking-wider text-[10px] font-bold">Featured · Upcoming</span>}
+                      <span className="inline-flex items-center gap-1.5"><Calendar size={13} className="text-gold" />{formatDate(e.start_date)}{e.end_date ? ` – ${formatDate(e.end_date)}` : ''}</span>
                       {e.start_time && <span className="inline-flex items-center gap-1.5"><Clock size={13} className="text-gold" />{e.start_time}</span>}
                     </div>
                     <h3 className="font-display text-2xl text-midnight mb-2 group-hover:text-burgundy transition">{e.title}</h3>

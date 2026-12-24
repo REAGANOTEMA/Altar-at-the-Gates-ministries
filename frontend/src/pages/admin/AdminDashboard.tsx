@@ -33,7 +33,7 @@ export default function AdminDashboard() {
   const roles = user?.roles || [];
   const broadOversight = roles.some(r => ['super_admin','founder','executive_director','board_member','ministry_admin'].includes(r));
   const chairOversight = roles.some(r => ['board_chair','committee_chair','assistant_chair'].includes(r));
-  const finance = roles.some(r => ['super_admin','founder','executive_director','board_member','ministry_admin','finance_officer','accountant'].includes(r));
+  const finance = roles.some(r => ['super_admin','founder','executive_director','board_member','board_chair','committee_chair','assistant_chair','ministry_admin','finance_officer','accountant'].includes(r));
   const communications = roles.some(r => ['super_admin','founder','executive_director','board_member','board_chair','committee_chair','assistant_chair','ministry_admin','communications_officer'].includes(r));
   const communicationsRecords = roles.some(r => ['super_admin','founder','executive_director','ministry_admin','communications_officer','prayer_coordinator'].includes(r));
   const content = roles.some(r => ['super_admin','founder','executive_director','board_member','board_chair','committee_chair','assistant_chair','ministry_admin','daily_word_editor','media_manager','content_editor'].includes(r));

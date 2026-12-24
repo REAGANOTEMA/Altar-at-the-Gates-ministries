@@ -31,7 +31,7 @@ const memberNav = [
 const roleTitles: Record<string, string> = {
   founder: 'Founder / Vision Bearer',
   board_member: 'Board Member',
-  board_chair: 'Board Chair',
+  board_chair: 'Chairman, Board of Directors',
   committee_chair: 'Executive Committee Chair',
   assistant_chair: 'Assistant Chairperson',
   executive_director: 'Executive Director',
@@ -113,6 +113,9 @@ export default function DashboardLayout({ scope }: { scope: 'admin' | 'member' }
   }) : adminNav;
   const items = scope === 'admin' ? [...departmentNav, { to: '/admin/security', label: 'Account Security', icon: ShieldCheck }] : memberNav;
   const title = scope === 'admin' ? 'Ministry Administration' : 'Member Portal';
+  const prominentRoles = (user?.roles || [])
+    .map(role => roleTitles[role] || role.replace(/_/g, ' '))
+    .filter(Boolean);
 
   return (
     <div className="min-h-screen bg-[#F3EEE6] text-midnight flex">
@@ -133,6 +136,16 @@ export default function DashboardLayout({ scope }: { scope: 'admin' | 'member' }
                 <Icon size={18} /> {label}
               </NavLink>
             ))}
+            {scope === 'admin' && prominentRoles.length > 0 && (
+              <div className="mx-1 mt-4 p-3 rounded-sm border border-gold/15 bg-gold/[0.06]" aria-label="Assigned ministry roles">
+                <p className="text-[10px] uppercase tracking-[0.18em] text-gold mb-2">Role / Office</p>
+                <div className="flex flex-wrap gap-1.5">
+                  {prominentRoles.map(role => (
+                    <span key={role} className="px-2 py-1 border border-gold/20 bg-midnight/30 text-[10px] leading-tight text-ivory/85 rounded-sm">{role}</span>
+                  ))}
+                </div>
+              </div>
+            )}
             <div className="pt-4 mt-4 border-t border-white/10">
               <Link to="/" className="flex items-center gap-3 px-4 py-3 rounded-sm text-sm text-ivory/75 hover:bg-white/5 hover:text-ivory"><Globe size={18} /> View Website</Link>
             </div>

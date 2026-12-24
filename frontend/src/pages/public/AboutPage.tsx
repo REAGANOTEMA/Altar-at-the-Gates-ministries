@@ -56,7 +56,7 @@ export default function AboutPage() {
               <p className="section-kicker mb-3">Our Vision</p>
               <h2 className="font-display text-3xl sm:text-4xl mb-5">A World Aligned to God's Altar</h2>
               <div className="gold-rule mb-6" />
-              <p className="text-ivory/75 leading-relaxed text-lg">To establish and maintain godly spiritual activities at territorial gates and altars while enhancing nationwide and global prayer movements.</p>
+              <p className="text-ivory/75 leading-relaxed text-lg">Establish and maintain godly spiritual activities at spiritual gates and altars and enhance prayer movements there on (Genesis 12:7-8).</p>
             </div>
           </Reveal>
           <Reveal delay={0.1}>
@@ -64,7 +64,7 @@ export default function AboutPage() {
               <p className="section-kicker mb-3">Our Mission</p>
               <h2 className="font-display text-3xl sm:text-4xl mb-5">Destroy. Dismantle. Establish.</h2>
               <div className="gold-rule mb-6" />
-              <p className="text-ivory/75 leading-relaxed text-lg">To destroy evil altars, dismantle evil spiritual works and establish godly altars in fulfillment of Isaiah 19:19.</p>
+              <p className="text-ivory/75 leading-relaxed text-lg">Destroy evil altars and evil spiritual works at spiritual gates and establish godly altars (Isaiah 28:6).</p>
             </div>
           </Reveal>
         </div>

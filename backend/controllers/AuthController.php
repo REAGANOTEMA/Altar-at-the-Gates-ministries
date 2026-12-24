@@ -15,6 +15,23 @@ class AuthController {
             ['member','Registered Member'],
             ['super_admin','Super Administrator'],
             ['ministry_admin','Ministry Administrator'],
+            ['founder','Founder / Vision Bearer'],
+            ['executive_director','Executive Director'],
+            ['board_member','Board Member'],
+            ['board_chair','Chairman, Board of Directors'],
+            ['committee_chair','Executive Committee Chair'],
+            ['assistant_chair','Assistant Chairperson'],
+            ['national_gate_coordinator','National Gate Coordinator'],
+            ['international_gate_coordinator','International Gate Coordinator'],
+            ['events_manager','Events Manager'],
+            ['missions_manager','Missions Manager'],
+            ['daily_word_editor','Daily Word Editor'],
+            ['communications_officer','Communications Officer'],
+            ['prayer_coordinator','Prayer Coordinator'],
+            ['finance_officer','Finance Officer'],
+            ['accountant','Accountant'],
+            ['media_manager','Media Manager'],
+            ['content_editor','Content Editor'],
         ];
         $stmt = $pdo->prepare('INSERT IGNORE INTO roles (name,label,created_at,updated_at) VALUES (?,?,?,?)');
         foreach ($roles as [$name,$label]) {

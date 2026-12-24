@@ -4,6 +4,37 @@ import { Reveal } from '@/components/common/Reveal';
 import { Heart, Shield, CheckCircle, Phone, Mail } from 'lucide-react';
 import { api } from '@/services/api';
 
+const countryOptions = [
+  'Afghanistan','Albania','Algeria','Andorra','Angola','Antigua and Barbuda','Argentina','Armenia','Australia','Austria','Azerbaijan',
+  'Bahamas','Bahrain','Bangladesh','Barbados','Belarus','Belgium','Belize','Benin','Bhutan','Bolivia','Bosnia and Herzegovina','Botswana','Brazil','Brunei','Bulgaria','Burkina Faso','Burundi',
+  'Cabo Verde','Cambodia','Cameroon','Canada','Central African Republic','Chad','Chile','China','Colombia','Comoros','Congo (DRC)','Congo (Republic)','Costa Rica','Croatia','Cuba','Cyprus','Czechia',
+  'Denmark','Djibouti','Dominica','Dominican Republic',
+  'Ecuador','Egypt','El Salvador','Equatorial Guinea','Eritrea','Estonia','Eswatini','Ethiopia',
+  'Fiji','Finland','France',
+  'Gabon','Gambia','Georgia','Germany','Ghana','Greece','Grenada','Guatemala','Guinea','Guinea-Bissau','Guyana',
+  'Haiti','Honduras','Hungary',
+  'Iceland','India','Indonesia','Iran','Iraq','Ireland','Israel','Italy','Ivory Coast',
+  'Jamaica','Japan','Jordan',
+  'Kazakhstan','Kenya','Kiribati','Kuwait','Kyrgyzstan',
+  'Laos','Latvia','Lebanon','Lesotho','Liberia','Libya','Liechtenstein','Lithuania','Luxembourg',
+  'Madagascar','Malawi','Malaysia','Maldives','Mali','Malta','Marshall Islands','Mauritania','Mauritius','Mexico','Micronesia','Moldova','Monaco','Mongolia','Montenegro','Morocco','Mozambique','Myanmar',
+  'Namibia','Nauru','Nepal','Netherlands','New Zealand','Nicaragua','Niger','Nigeria','North Korea','North Macedonia','Norway',
+  'Oman',
+  'Pakistan','Palau','Palestine','Panama','Papua New Guinea','Paraguay','Peru','Philippines','Poland','Portugal',
+  'Qatar',
+  'Romania','Russia','Rwanda',
+  'Saint Kitts and Nevis','Saint Lucia','Saint Vincent and the Grenadines','Samoa','San Marino','São Tomé and Príncipe','Saudi Arabia','Senegal','Serbia','Seychelles','Sierra Leone','Singapore','Slovakia','Slovenia','Solomon Islands','Somalia','South Africa','South Korea','South Sudan','Spain','Sri Lanka','Sudan','Suriname','Sweden','Switzerland','Syria',
+  'Taiwan','Tajikistan','Tanzania','Thailand','Timor-Leste','Togo','Tonga','Trinidad and Tobago','Tunisia','Türkiye','Turkmenistan','Tuvalu',
+  'Uganda','Ukraine','United Arab Emirates','United Kingdom','United States','Uruguay','Uzbekistan',
+  'Vanuatu','Vatican City','Venezuela','Vietnam',
+  'Yemen',
+  'Zambia','Zimbabwe',
+];
+
+const currencyOptions = [
+  'AED','ARS','AUD','BHD','BWP','CAD','CHF','CNY','CZK','DKK','EGP','EUR','GBP','GHS','HKD','HUF','INR','JPY','KES','KWD','MAD','MWK','MXN','MZN','NGN','NOK','NZD','OMR','PKR','PLN','QAR','RWF','SAR','SEK','SGD','TZS','UGX','USD','XAF','XOF','ZAR','ZMW','ZWL',
+];
+
 export default function GivePage({ success }: { success?: boolean }) {
   const [form, setForm] = useState({ donor_name:'', email:'', phone:'', country:'Uganda', amount:'', currency:'UGX', purpose:'General Ministry Donation', message:'', is_monthly:false, is_anonymous:false, consent:false });
   const [loading, setLoading] = useState(false);
@@ -41,9 +72,9 @@ export default function GivePage({ success }: { success?: boolean }) {
                   <div><label className="label-premium">Full Name</label><input className="input-premium" value={form.donor_name} onChange={set('donor_name')} required /></div>
                   <div><label className="label-premium">Email Address</label><input className="input-premium" type="email" value={form.email} onChange={set('email')} required /></div>
                   <div><label className="label-premium">Phone Number</label><input className="input-premium" value={form.phone} onChange={set('phone')} /></div>
-                  <div><label className="label-premium">Country</label><input className="input-premium" value={form.country} onChange={set('country')} /></div>
+                  <div><label className="label-premium">Country</label><select className="input-premium" value={form.country} onChange={set('country')}>{countryOptions.map(country => <option key={country}>{country}</option>)}</select></div>
                   <div><label className="label-premium">Amount</label><input className="input-premium" type="number" min="1" value={form.amount} onChange={set('amount')} required /></div>
-                  <div><label className="label-premium">Currency</label><select className="input-premium" value={form.currency} onChange={set('currency')}><option>UGX</option><option>USD</option><option>KES</option><option>TZS</option><option>GBP</option><option>EUR</option></select></div>
+                  <div><label className="label-premium">Currency</label><select className="input-premium" value={form.currency} onChange={set('currency')}>{currencyOptions.map(currency => <option key={currency}>{currency}</option>)}</select></div>
                 </div>
                 <div className="mt-4"><label className="label-premium">Donation Purpose</label>
                   <select className="input-premium" value={form.purpose} onChange={set('purpose')}>
