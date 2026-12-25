@@ -27,8 +27,8 @@ const gates = [
 
 const missions = [
   { title: 'Mt. Elgon Mission', place: 'Wagagai Peak', slug: 'mt-elgon-mission', image: img('Mountain-Elgon.jpg') },
-  { title: 'Migingo Island / Lake Victoria', place: 'Lake Victoria', slug: 'migingo-island', image: img('Source-of-the-Nile-in-Uganda.jpg') },
-  { title: 'Kaiso-Hoima Oil Region', place: 'Western Uganda', slug: 'kaiso-hoima-oil-region', image: img('west-nile-gate-pakwach.jpg') },
+  { title: 'Migingo Island / Lake Victoria', place: 'Lake Victoria', slug: 'migingo-island', image: img('Migingo-Island.webp') },
+  { title: 'Kaiso-Hoima Oil Region', place: 'Western Uganda', slug: 'kaiso-hoima-oil-region', image: img('Kaiso-Hoima Oil Region.jpg') },
   { title: 'Agoro Hills', place: 'Lamwo District', slug: 'agoro-rock-hills-lamwo', image: img('agoro-mountain.jpg') },
   { title: 'Mt. Rwenzori', place: 'Mountains of the Moon', slug: 'mt-rwenzori', image: img('rwenzori-high-mountain.jpg') },
   { title: 'Equator Zero Point', place: 'Kayabwe, Uganda', slug: 'equator-zero-point', image: img('Uganda_Equator_at_Kikorongo_equator_line_in_Kasese_District_02.jpg') },

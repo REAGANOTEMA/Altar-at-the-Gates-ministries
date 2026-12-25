@@ -13,7 +13,7 @@ const missionImages: Record<string, string> = {
   'migingo-island': img('Migingo-Island.webp'),
   'nkonse-ssese-island': img('Ssese-Islands.jpg'),
   'equator-zero-point': img('Uganda_Equator_at_Kikorongo_equator_line_in_Kasese_District_02.jpg'),
-  'kaiso-hoima-oil-region': img('west-nile-gate-pakwach.jpg'),
+  'kaiso-hoima-oil-region': img('Kaiso-Hoima Oil Region.jpg'),
   'moroto-napak': img('Mt. moroto and napak.jpeg'),
   'south-sudan-altar-parliament': img('South Sudan - Nile Gate.jpeg'),
 };
