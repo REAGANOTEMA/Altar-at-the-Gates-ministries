@@ -38,16 +38,38 @@ function db_website(): PDO {
     static $pdo = null;
     if ($pdo instanceof PDO) return $pdo;
     $cfg = app_config();
-    $pdo = db_connect($cfg['db']['website']);
-    return $pdo;
+    try {
+        $pdo = db_connect($cfg['db']['website']);
+        return $pdo;
+    } catch (Throwable $e) {
+        // Single-database hosting fallback.
+        $alt = $cfg['db']['system'] ?? null;
+        if (is_array($alt) && (($alt['name'] ?? '') !== ($cfg['db']['website']['name'] ?? ''))) {
+            $pdo = db_connect($alt);
+            app_log('db_website_fallback_to_system', ['error' => $e->getMessage()]);
+            return $pdo;
+        }
+        throw $e;
+    }
 }
 
 function db_system(): PDO {
     static $pdo = null;
     if ($pdo instanceof PDO) return $pdo;
     $cfg = app_config();
-    $pdo = db_connect($cfg['db']['system']);
-    return $pdo;
+    try {
+        $pdo = db_connect($cfg['db']['system']);
+        return $pdo;
+    } catch (Throwable $e) {
+        // Single-database hosting fallback.
+        $alt = $cfg['db']['website'] ?? null;
+        if (is_array($alt) && (($alt['name'] ?? '') !== ($cfg['db']['system']['name'] ?? ''))) {
+            $pdo = db_connect($alt);
+            app_log('db_system_fallback_to_website', ['error' => $e->getMessage()]);
+            return $pdo;
+        }
+        throw $e;
+    }
 }
 
 /** Legacy alias: website/public content DB */

@@ -21,25 +21,37 @@ if (!function_exists('str_contains')) {
 
 function load_env(string $path): void {
     $paths = [$path];
-    // Hosting fallback: allow .env.production when .env is absent.
     $alt = dirname($path) . '/.env.production';
     if ($alt !== $path) $paths[] = $alt;
+
+    $host = strtolower((string)($_SERVER['HTTP_HOST'] ?? $_SERVER['SERVER_NAME'] ?? ''));
+    $host = preg_replace('/:\d+$/', '', $host) ?: $host;
+    $isLocalHost = $host === '' || in_array($host, ['localhost', '127.0.0.1', '::1'], true) || str_ends_with($host, '.local') || str_ends_with($host, '.test');
+
+    $selected = null;
     foreach ($paths as $p) {
-        if (!file_exists($p)) continue;
-        $lines = file($p, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
-        if ($lines === false) continue;
-        foreach ($lines as $line) {
-            $line = trim($line);
-            if ($line === '' || str_starts_with($line, '#') || !str_contains($line, '=')) continue;
-            [$k, $v] = array_map('trim', explode('=', $line, 2));
-            $v = trim($v, "\"'");
-            if ($k !== '' && getenv($k) === false) {
-                putenv("$k=$v");
-                $_ENV[$k] = $v;
-                $_SERVER[$k] = $v;
-            }
+        if (!is_file($p)) continue;
+        $selected = $p;
+        // If both files exist, prefer the production env on non-local hosts.
+        if (count($paths) > 1 && !$isLocalHost && basename($p) === '.env' && is_file($alt)) {
+            $selected = $alt;
         }
-        return; // loaded first existing env file
+        break;
+    }
+    if ($selected === null) return;
+
+    $lines = file($selected, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+    if ($lines === false) return;
+    foreach ($lines as $line) {
+        $line = trim($line);
+        if ($line === '' || str_starts_with($line, '#') || !str_contains($line, '=')) continue;
+        [$k, $v] = array_map('trim', explode('=', $line, 2));
+        $v = trim($v, "\"'");
+        if ($k !== '' && getenv($k) === false) {
+            putenv("$k=$v");
+            $_ENV[$k] = $v;
+            $_SERVER[$k] = $v;
+        }
     }
 }
 
