@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+ob_start();
+
 require_once __DIR__ . '/../config/bootstrap.php';
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../middleware/auth.php';
@@ -13,6 +15,18 @@ require_once __DIR__ . '/../controllers/ChatbotController.php';
 require_once __DIR__ . '/../controllers/AdminUserController.php';
 
 load_env(__DIR__ . '/../../.env');
+
+register_shutdown_function(static function (): void {
+    $err = error_get_last();
+    if ($err && in_array($err['type'] ?? 0, [E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR], true)) {
+        while (ob_get_level() > 0) { @ob_end_clean(); }
+        if (!headers_sent()) {
+            http_response_code(500);
+            header('Content-Type: application/json; charset=utf-8');
+        }
+        echo json_encode(['message' => 'Server error. Please try again or contact support.'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    }
+});
 
 function send_cors_headers(): void {
     $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
@@ -32,15 +46,22 @@ function send_cors_headers(): void {
     if ($origin) {
         $originParts = parse_url($origin) ?: [];
         $originHost = strtolower((string)($originParts['host'] ?? ''));
+        $originScheme = strtolower((string)($originParts['scheme'] ?? ''));
+        $originPort = isset($originParts['port']) ? (int)$originParts['port'] : ($originScheme === 'https' ? 443 : 80);
+        $originNormalized = $originScheme . '://' . $originHost . ($originPort ? ':' . $originPort : '');
         foreach ($allowed as $a) {
-            if (rtrim($a, '/') === rtrim($origin, '/')) { $isAllowed = true; break; }
+            $aParts = parse_url((string)$a) ?: [];
+            $aHost = strtolower((string)($aParts['host'] ?? ''));
+            $aScheme = strtolower((string)($aParts['scheme'] ?? $originScheme));
+            $aPort = isset($aParts['port']) ? (int)$aParts['port'] : ($aScheme === 'https' ? 443 : 80);
+            $aNormalized = $aScheme . '://' . $aHost . ($aPort ? ':' . $aPort : '');
+            if ($aNormalized === $originNormalized) { $isAllowed = true; break; }
         }
-        if (!$isAllowed && ($originParts['scheme'] ?? '') === 'http' && in_array($originHost, ['localhost', '127.0.0.1'], true)) $isAllowed = true;
+        if (!$isAllowed && $originScheme === 'http' && in_array($originHost, ['localhost', '127.0.0.1'], true)) $isAllowed = true;
         // Allow only an exact same-host origin; never use substring matching.
         $requestHost = strtolower((string)($_SERVER['HTTP_HOST'] ?? ''));
-        $originPort = isset($originParts['port']) ? ':' . (int)$originParts['port'] : '';
         $requestHostOnly = strtolower(preg_replace('/:\d+$/', '', $requestHost) ?? $requestHost);
-        $requestPort = preg_match('/:(\d+)$/', $requestHost, $portMatch) ? ':' . $portMatch[1] : '';
+        $requestPort = preg_match('/:(\d+)$/', $requestHost, $portMatch) ? (int)$portMatch[1] : (($originScheme === 'https') ? 443 : 80);
         if (!$isAllowed && $originHost !== '' && $originHost === $requestHostOnly && $originPort === $requestPort) $isAllowed = true;
     }
     if ($isAllowed && $origin) {

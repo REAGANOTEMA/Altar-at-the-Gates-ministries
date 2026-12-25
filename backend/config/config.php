@@ -59,8 +59,8 @@ return [
         'pass' => getenv('MAIL_PASS') ?: '',
     ],
     'ai' => [
-        'api_key' => getenv('OPENAI_API_KEY') ?: '',
-        'model' => getenv('OPENAI_MODEL') ?: 'gpt-4o-mini',
+        'api_key' => getenv('OPENAI_API_KEY') ?: (getenv('AI_API_KEY') ?: ''),
+        'model' => getenv('OPENAI_MODEL') ?: (getenv('AI_MODEL') ?: 'gpt-4o-mini'),
     ],
     'uploads' => [
         'path' => __DIR__ . '/../storage/uploads',

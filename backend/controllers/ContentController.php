@@ -440,18 +440,18 @@ class ContentController {
     }
 
     public static function adminMessages(?PDO $pdo): void {
-        $user = require_auth($pdo); require_role($user, ['super_admin','founder','executive_director','ministry_admin','communications_officer','prayer_coordinator']);
+        $user = require_auth($pdo); require_role($user, ['super_admin','founder','executive_director','ministry_admin','board_chair','committee_chair','assistant_chair','communications_officer','prayer_coordinator']);
         if (!$pdo) { json_response(['data'=>[]]); return; }
         try { json_response(['data'=>$pdo->query("SELECT * FROM contact_inquiries ORDER BY id DESC LIMIT 300")->fetchAll()]); } catch(Throwable $e) { json_response(['data'=>[]]); }
     }
     public static function adminPrayerRequests(?PDO $pdo): void {
-        $user = require_auth($pdo); require_role($user, ['super_admin','founder','executive_director','ministry_admin','communications_officer','prayer_coordinator']);
+        $user = require_auth($pdo); require_role($user, ['super_admin','founder','executive_director','ministry_admin','board_chair','committee_chair','assistant_chair','communications_officer','prayer_coordinator']);
         if (!$pdo) { json_response(['data'=>[]]); return; }
         try { json_response(['data'=>$pdo->query("SELECT * FROM prayer_requests ORDER BY id DESC LIMIT 300")->fetchAll()]); } catch(Throwable $e) { json_response(['data'=>[]]); }
     }
     public static function adminUpdateMessage(?PDO $pdo, int $messageId): void {
         $user = require_auth($pdo);
-        require_role($user, ['super_admin','founder','executive_director','ministry_admin','communications_officer','prayer_coordinator']);
+        require_role($user, ['super_admin','founder','executive_director','ministry_admin','board_chair','committee_chair','assistant_chair','communications_officer','prayer_coordinator']);
         if (!$pdo) json_response(['message'=>'Database not configured'],500);
         $d = get_json_body();
         $status = sanitize_string($d['status'] ?? '');
@@ -473,7 +473,7 @@ class ContentController {
     }
     public static function adminUpdatePrayerRequest(?PDO $pdo, int $requestId): void {
         $user = require_auth($pdo);
-        require_role($user, ['super_admin','founder','executive_director','ministry_admin','communications_officer','prayer_coordinator']);
+        require_role($user, ['super_admin','founder','executive_director','ministry_admin','board_chair','committee_chair','assistant_chair','communications_officer','prayer_coordinator']);
         if (!$pdo) json_response(['message'=>'Database not configured'],500);
         $d = get_json_body();
         $status = sanitize_string($d['status'] ?? '');
@@ -494,7 +494,7 @@ class ContentController {
         }
     }
     public static function adminUsers(?PDO $pdo): void {
-        $user = require_auth($pdo); require_role($user, ['super_admin','founder','executive_director','ministry_admin']);
+        $user = require_auth($pdo); require_role($user, ['super_admin','founder','executive_director','ministry_admin','board_chair','committee_chair','assistant_chair']);
         if (!$pdo) { json_response(['data'=>[]]); return; }
         try {
             $rows = $pdo->query("SELECT id,name,email,phone,country,status,created_at,last_login_at FROM users ORDER BY id DESC LIMIT 300")->fetchAll();
@@ -507,7 +507,7 @@ class ContentController {
     }
 
     public static function adminCreateDailyWord(?PDO $pdo, ?PDO $systemPdo = null): void {
-        $user = require_auth($systemPdo ?: $pdo); require_role($user, ['super_admin','founder','executive_director','ministry_admin','daily_word_editor','content_editor']);
+        $user = require_auth($systemPdo ?: $pdo); require_role($user, ['super_admin','founder','executive_director','board_member','board_chair','committee_chair','assistant_chair','ministry_admin','national_gate_coordinator','international_gate_coordinator','events_manager','missions_manager','daily_word_editor','communications_officer','prayer_coordinator','finance_officer','accountant','media_manager','content_editor']);
         $d = get_json_body(); require_fields($d, ['title','scripture_reference','content']);
         if (!$pdo) { json_response(['message'=>'Database not configured'],500); return; }
         $stmt = $pdo->prepare("INSERT INTO daily_words (title,scripture_reference,scripture_text,content,author,prayer_points,status,is_featured,published_at,created_by,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)");
@@ -518,7 +518,7 @@ class ContentController {
         json_response(['ok'=>true,'id'=>$id]);
     }
     public static function adminCreateEvent(?PDO $pdo, ?PDO $systemPdo = null): void {
-        $user = require_auth($systemPdo ?: $pdo);         require_role($user, ['super_admin','founder','executive_director','board_chair','committee_chair','assistant_chair','ministry_admin','events_manager','content_editor']);
+        $user = require_auth($systemPdo ?: $pdo);         require_role($user, ['super_admin','founder','executive_director','board_member','board_chair','committee_chair','assistant_chair','ministry_admin','national_gate_coordinator','international_gate_coordinator','events_manager','missions_manager','daily_word_editor','communications_officer','prayer_coordinator','finance_officer','accountant','media_manager','content_editor']);
         $d = get_json_body(); require_fields($d, ['title','start_date']);
         if (!$pdo) { json_response(['message'=>'Database not configured'],500); return; }
         $slug = sanitize_string($d['slug'] ?? '') ?: slugify((string)$d['title']);
@@ -531,7 +531,7 @@ class ContentController {
     }
     public static function adminEvents(?PDO $websitePdo, ?PDO $systemPdo): void {
         $user = require_auth($systemPdo);
-        require_role($user, ['super_admin','founder','executive_director','board_member','board_chair','committee_chair','assistant_chair','ministry_admin','events_manager','content_editor']);
+        require_role($user, ['super_admin','founder','executive_director','board_member','board_chair','committee_chair','assistant_chair','ministry_admin','national_gate_coordinator','international_gate_coordinator','events_manager','missions_manager','daily_word_editor','communications_officer','prayer_coordinator','finance_officer','accountant','media_manager','content_editor']);
         if (!$websitePdo) json_response(['message'=>'Event storage is unavailable.'],503);
         try {
             $rows = $websitePdo->query('SELECT * FROM events ORDER BY COALESCE(start_date,"9999-12-31") ASC,id DESC LIMIT 300')->fetchAll();
@@ -544,7 +544,7 @@ class ContentController {
 
     public static function adminUpdateEvent(?PDO $websitePdo, ?PDO $systemPdo, int $eventId): void {
         $user = require_auth($systemPdo);
-        require_role($user, ['super_admin','founder','executive_director','board_member','board_chair','committee_chair','assistant_chair','ministry_admin','events_manager','content_editor']);
+        require_role($user, ['super_admin','founder','executive_director','board_member','board_chair','committee_chair','assistant_chair','ministry_admin','national_gate_coordinator','international_gate_coordinator','events_manager','missions_manager','daily_word_editor','communications_officer','prayer_coordinator','finance_officer','accountant','media_manager','content_editor']);
         if (!$websitePdo) json_response(['message'=>'Event storage is unavailable.'],503);
         if ($eventId < 1) json_response(['message'=>'Invalid event.'],422);
         $data = get_json_body();
@@ -603,7 +603,7 @@ class ContentController {
 
     public static function adminDeactivateEvent(?PDO $websitePdo, ?PDO $systemPdo, int $eventId): void {
         $user = require_auth($systemPdo);
-        require_role($user, ['super_admin','founder','executive_director','board_member','committee_chair','ministry_admin','events_manager','content_editor']);
+        require_role($user, ['super_admin','founder','executive_director','board_member','board_chair','committee_chair','assistant_chair','ministry_admin','national_gate_coordinator','international_gate_coordinator','events_manager','missions_manager','daily_word_editor','communications_officer','prayer_coordinator','finance_officer','accountant','media_manager','content_editor']);
         if (!$websitePdo) json_response(['message'=>'Event storage is unavailable.'],503);
         if ($eventId<1) json_response(['message'=>'Invalid event.'],422);
         try {
@@ -631,7 +631,7 @@ class ContentController {
         return filter_var($value,FILTER_VALIDATE_BOOLEAN)?1:0;
     }
     public static function adminSaveSettings(?PDO $websitePdo, ?PDO $systemPdo = null): void {
-        $user = require_auth($systemPdo ?: $websitePdo); require_role($user, ['super_admin','founder','executive_director','ministry_admin']);
+        $user = require_auth($systemPdo ?: $websitePdo); require_role($user, ['super_admin','founder','executive_director','ministry_admin','board_chair']);
         $d = get_json_body(); $settings = $d['settings'] ?? $d;
         if (!is_array($settings)) { json_response(['message'=>'Invalid settings payload'],422); return; }
         if (!$websitePdo) { json_response(['ok'=>true,'message'=>'Saved (no DB configured).']); return; }

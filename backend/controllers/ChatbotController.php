@@ -22,35 +22,53 @@ class ChatbotController {
                 app_log('chatbot_public_config_unavailable', ['error' => get_class($e)]);
             }
         }
+        // Keep assistant available even if DB is down/missing; message endpoint has verified fallback.
+        $enabled = $available ? !empty($settings['enabled']) : true;
         json_response([
-            'enabled' => $available && !empty($settings['enabled']),
+            'enabled' => $enabled,
             'welcome_message' => (string)$settings['welcome_message'],
-            'allow_enquiries' => !empty($settings['allow_enquiries']),
+            'allow_enquiries' => $available ? !empty($settings['allow_enquiries']) : false,
             'suggested_questions' => self::SUGGESTED_QUESTIONS,
         ]);
     }
 
     public static function message(?PDO $systemPdo, ?PDO $websitePdo): void {
-        if (!$systemPdo) {
-            json_response(['message' => 'The ministry assistant is temporarily unavailable. Please try again later.'], 503);
-        }
         if ((int)($_SERVER['CONTENT_LENGTH'] ?? 0) > 16000) {
             json_response(['message' => 'Please send a shorter message.'], 413);
+        }
+        $data = get_json_body();
+        $message = self::cleanText($data['message'] ?? '');
+        if ($message === '') {
+            json_response(['message' => 'Please enter a message.'], 422);
+        }
+
+        if (!$systemPdo) {
+            $reply = ContentController::chatbotReply(null, $websitePdo, $message);
+            json_response([
+                'ok' => true,
+                'reply' => $reply,
+                'session_key' => self::sessionKey($data['session_key'] ?? null),
+                'mode' => 'verified',
+                'timestamp' => now_sql(),
+                'history_saved' => false,
+            ]);
         }
         try {
             $settings = self::loadSettings($systemPdo);
         } catch (Throwable $e) {
             app_log('chatbot_settings_read_failed', ['error' => get_class($e)]);
-            json_response(['message' => 'The ministry assistant is not configured yet. Please try again later.'], 503);
+            $reply = ContentController::chatbotReply(null, $websitePdo, $message);
+            json_response([
+                'ok' => true,
+                'reply' => $reply,
+                'session_key' => self::sessionKey($data['session_key'] ?? null),
+                'mode' => 'verified',
+                'timestamp' => now_sql(),
+                'history_saved' => false,
+            ]);
         }
         if (empty($settings['enabled'])) {
             json_response(['message' => 'The ministry assistant is temporarily unavailable. Please contact the ministry.'], 403);
-        }
-
-        $data = get_json_body();
-        $message = self::cleanText($data['message'] ?? '');
-        if ($message === '') {
-            json_response(['message' => 'Please enter a message.'], 422);
         }
         if (app_mb_strlen($message) > (int)$settings['max_message_chars']) {
             json_response(['message' => 'Please shorten your message and try again.'], 422);
@@ -62,7 +80,8 @@ class ChatbotController {
             $conversationId = self::conversation($systemPdo, $sessionKey, $sessionHash);
         } catch (Throwable $e) {
             app_log('chatbot_conversation_unavailable', ['error' => get_class($e)]);
-            json_response(['message' => 'Conversation storage is temporarily unavailable. Please try again later.'], 503);
+            $reply = ContentController::chatbotReply(null, $websitePdo, $message);
+            json_response(['ok'=>true,'reply'=>$reply,'session_key'=>$sessionKey,'mode'=>'verified','timestamp'=>now_sql(),'history_saved'=>false]);
         }
 
         $config = app_config()['ai'] ?? [];
@@ -73,11 +92,12 @@ class ChatbotController {
             $usageId = self::reserveRequest($systemPdo, $visitorHash, $conversationId, $model, $settings);
         } catch (Throwable $e) {
             app_log('chatbot_limit_check_failed', ['error' => get_class($e)]);
-            json_response(['message' => 'The ministry assistant is temporarily unavailable. Please try again later.'], 503);
+            $reply = ContentController::chatbotReply($systemPdo, $websitePdo, $message);
+            json_response(['ok'=>true,'reply'=>$reply,'session_key'=>$sessionKey,'mode'=>'verified','timestamp'=>now_sql(),'history_saved'=>false]);
         }
         if ($usageId === null) {
-            header('Retry-After: 3600');
-            json_response(['message' => 'The assistant has reached its current usage limit. Please try again later or contact the ministry.'], 429);
+            $reply = ContentController::chatbotReply($systemPdo, $websitePdo, $message);
+            json_response(['ok'=>true,'reply'=>$reply,'session_key'=>$sessionKey,'mode'=>'verified','timestamp'=>now_sql(),'history_saved'=>false]);
         }
 
         $mode = 'verified';

@@ -20,19 +20,26 @@ if (!function_exists('str_contains')) {
 }
 
 function load_env(string $path): void {
-    if (!file_exists($path)) return;
-    $lines = file($path, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
-    if ($lines === false) return;
-    foreach ($lines as $line) {
-        $line = trim($line);
-        if ($line === '' || str_starts_with($line, '#') || !str_contains($line, '=')) continue;
-        [$k, $v] = array_map('trim', explode('=', $line, 2));
-        $v = trim($v, "\"'");
-        if ($k !== '' && getenv($k) === false) {
-            putenv("$k=$v");
-            $_ENV[$k] = $v;
-            $_SERVER[$k] = $v;
+    $paths = [$path];
+    // Hosting fallback: allow .env.production when .env is absent.
+    $alt = dirname($path) . '/.env.production';
+    if ($alt !== $path) $paths[] = $alt;
+    foreach ($paths as $p) {
+        if (!file_exists($p)) continue;
+        $lines = file($p, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+        if ($lines === false) continue;
+        foreach ($lines as $line) {
+            $line = trim($line);
+            if ($line === '' || str_starts_with($line, '#') || !str_contains($line, '=')) continue;
+            [$k, $v] = array_map('trim', explode('=', $line, 2));
+            $v = trim($v, "\"'");
+            if ($k !== '' && getenv($k) === false) {
+                putenv("$k=$v");
+                $_ENV[$k] = $v;
+                $_SERVER[$k] = $v;
+            }
         }
+        return; // loaded first existing env file
     }
 }
 

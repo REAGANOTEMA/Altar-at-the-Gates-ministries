@@ -101,14 +101,16 @@ export default function DashboardLayout({ scope }: { scope: 'admin' | 'member' }
   const departmentNav = scope === 'admin' ? adminNav.filter(item => {
     if (unrestrictedAdmin) return true;
     if (item.to === '/admin') return true;
-    if (item.to === '/admin/events') return !!user?.roles?.some(r => ['events_manager','content_editor','board_member','board_chair','committee_chair','assistant_chair'].includes(r));
-    if (item.to === '/admin/daily-words') return !!user?.roles?.some(r => ['daily_word_editor','content_editor'].includes(r));
-    if (item.to === '/admin/donations') return !!user?.roles?.some(r => ['finance_officer','accountant'].includes(r));
-    if (item.to === '/admin/messages') return !!user?.roles?.some(r => ['communications_officer','prayer_coordinator'].includes(r));
-    if (item.to === '/admin/content') return !!user?.roles?.some(r => ['media_manager','content_editor'].includes(r));
-    if (item.to === '/admin/settings') return false;
+    // All ministry office roles can update site content/media/events/words (site management)
+    if (item.to === '/admin/content') return true;
+    if (item.to === '/admin/events') return true;
+    if (item.to === '/admin/daily-words') return true;
+    // Role-specific sensitive areas
+    if (item.to === '/admin/donations') return !!user?.roles?.some(r => ['finance_officer','accountant','board_chair','committee_chair'].includes(r));
+    if (item.to === '/admin/messages') return !!user?.roles?.some(r => ['communications_officer','prayer_coordinator','board_chair','committee_chair','assistant_chair'].includes(r));
+    if (item.to === '/admin/settings') return !!user?.roles?.some(r => ['board_chair'].includes(r));
     if (item.to === '/admin/users') return false;
-    if (item.to === '/admin/chatbot') return false;
+    if (item.to === '/admin/chatbot') return !!user?.roles?.some(r => ['communications_officer','media_manager','content_editor'].includes(r));
     return false;
   }) : adminNav;
   const items = scope === 'admin' ? [...departmentNav, { to: '/admin/security', label: 'Account Security', icon: ShieldCheck }] : memberNav;

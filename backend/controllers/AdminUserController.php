@@ -45,12 +45,18 @@ final class AdminUserController {
             $stmt = $pdo->prepare('INSERT INTO users (name,email,phone,country,password_hash,status,created_at,updated_at) VALUES (?,?,?,?,?,"active",?,?)');
             $stmt->execute([$name, $email, $phone ?: null, $country ?: null, password_hash($temporaryPassword, PASSWORD_DEFAULT), $now, $now]);
             $userId = (int)$pdo->lastInsertId();
-            $policy = $pdo->prepare('INSERT INTO user_password_policy (user_id,must_change_password,updated_at) VALUES (?,1,?)');
-            $policy->execute([$userId, $now]);
+            $requiresPasswordChange = false;
+            try {
+                $policy = $pdo->prepare('INSERT INTO user_password_policy (user_id,must_change_password,updated_at) VALUES (?,1,?)');
+                $policy->execute([$userId, $now]);
+                $requiresPasswordChange = true;
+            } catch (Throwable $e) {
+                app_log('admin_user_policy_unavailable', ['error' => $e->getMessage()]);
+            }
             self::replaceRoles($pdo, $userId, $roles, $now);
             $pdo->commit();
             audit_log($pdo, (int)$actor['id'], 'admin_user_created', 'user', (string)$userId, ['roles' => $roles]);
-            json_response(['ok' => true, 'id' => $userId, 'temp_password' => $temporaryPassword, 'requires_password_change' => true], 201);
+            json_response(['ok' => true, 'id' => $userId, 'temp_password' => $temporaryPassword, 'requires_password_change' => $requiresPasswordChange], 201);
         } catch (Throwable $e) {
             if ($pdo->inTransaction()) $pdo->rollBack();
             if ($e instanceof PDOException && (string)$e->getCode() === '23000') {
