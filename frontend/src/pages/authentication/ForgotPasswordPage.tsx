@@ -32,7 +32,7 @@ export default function ForgotPasswordPage() {
           ) : (
             <form onSubmit={submit} className="space-y-4">
               {error && <div className="p-3 bg-red-50 border border-red-200 text-red-700 text-sm rounded-sm">{error}</div>}
-              <div><label className="label-premium">Email Address</label><input className="input-premium" type="email" value={email} onChange={e=>setEmail(e.target.value)} required /></div>
+              <div><label className="label-premium">Email Address</label><input className="input-premium" type="email" name="email" autoComplete="username" value={email} onChange={e=>setEmail(e.target.value)} required /></div>
               <button disabled={loading} className="btn-gold w-full justify-center disabled:opacity-60">{loading ? 'Submitting...' : 'Request Reset Assistance'}</button>
               <p className="text-center text-sm"><Link to="/login" className="text-gold-dark hover:underline">Back to sign in</Link></p>
             </form>

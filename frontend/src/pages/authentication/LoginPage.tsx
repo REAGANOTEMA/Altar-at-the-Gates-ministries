@@ -33,8 +33,8 @@ export default function LoginPage() {
           </div>
           {error && <div className="mb-4 p-3 bg-red-50 border border-red-200 text-red-700 text-sm rounded-sm">{error}</div>}
           <form onSubmit={submit} className="space-y-4">
-            <div><label className="label-premium">Email Address</label><input className="input-premium" type="email" value={email} onChange={e=>setEmail(e.target.value)} required /></div>
-            <div><label className="label-premium">Password</label><input className="input-premium" type="password" value={password} onChange={e=>setPassword(e.target.value)} required /></div>
+            <div><label className="label-premium">Email Address</label><input className="input-premium" type="email" name="email" autoComplete="username" value={email} onChange={e=>setEmail(e.target.value)} required /></div>
+            <div><label className="label-premium">Password</label><input className="input-premium" type="password" name="password" autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} required /></div>
             <div className="flex items-center justify-between text-sm">
               <label className="flex items-center gap-2 text-midnight/70"><input type="checkbox" className="accent-[#C9A34E]" /> Remember me</label>
               <Link to="/forgot-password" className="text-gold-dark hover:underline">Forgot password?</Link>

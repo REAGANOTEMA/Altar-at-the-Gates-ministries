@@ -34,14 +34,14 @@ export default function RegisterPage() {
           </div>
           {error && <div className="mb-4 p-3 bg-red-50 border border-red-200 text-red-700 text-sm rounded-sm">{error}</div>}
           <form onSubmit={submit} className="space-y-4">
-            <div><label className="label-premium">Full Name</label><input className="input-premium" value={form.name} onChange={set('name')} required /></div>
-            <div><label className="label-premium">Email Address</label><input className="input-premium" type="email" value={form.email} onChange={set('email')} required /></div>
+            <div><label className="label-premium">Full Name</label><input className="input-premium" name="name" autoComplete="name" value={form.name} onChange={set('name')} required /></div>
+            <div><label className="label-premium">Email Address</label><input className="input-premium" type="email" name="email" autoComplete="username" value={form.email} onChange={set('email')} required /></div>
             <div className="grid sm:grid-cols-2 gap-4">
-              <div><label className="label-premium">Phone Number</label><input className="input-premium" value={form.phone} onChange={set('phone')} /></div>
-              <div><label className="label-premium">Country</label><input className="input-premium" value={form.country} onChange={set('country')} /></div>
+              <div><label className="label-premium">Phone Number</label><input className="input-premium" name="phone" autoComplete="tel" value={form.phone} onChange={set('phone')} /></div>
+              <div><label className="label-premium">Country</label><input className="input-premium" name="country" autoComplete="country-name" value={form.country} onChange={set('country')} /></div>
             </div>
-            <div><label className="label-premium">Password</label><input className="input-premium" type="password" value={form.password} onChange={set('password')} required minLength={8} /></div>
-            <div><label className="label-premium">Confirm Password</label><input className="input-premium" type="password" value={form.password_confirmation} onChange={set('password_confirmation')} required /></div>
+            <div><label className="label-premium">Password</label><input className="input-premium" type="password" name="password" autoComplete="new-password" value={form.password} onChange={set('password')} required minLength={8} /></div>
+            <div><label className="label-premium">Confirm Password</label><input className="input-premium" type="password" name="password_confirmation" autoComplete="new-password" value={form.password_confirmation} onChange={set('password_confirmation')} required /></div>
             <label className="flex items-start gap-3 text-sm text-midnight/70">
               <input type="checkbox" className="mt-1 accent-[#C9A34E]" checked={agree} onChange={e=>setAgree(e.target.checked)} />
               <span>I agree to the <Link to="/privacy" className="text-gold-dark underline">Privacy Policy</Link> and consent to ministry communications.</span>
