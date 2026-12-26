@@ -29,7 +29,7 @@ function auth_user(?PDO $pdo): ?array {
     try {
         $roles = $pdo->prepare("SELECT r.name FROM roles r INNER JOIN user_roles ur ON ur.role_id=r.id WHERE ur.user_id=?");
         $roles->execute([$user['id']]);
-        $user['roles'] = array_values(array_map(fn($r) => $r['name'], $roles->fetchAll()));
+        $user['roles'] = array_values(array_map(function($r){ return $r['name']; }, $roles->fetchAll()));
     } catch (Throwable $e) { $user['roles'] = []; }
     try {
         $perms = $pdo->prepare("SELECT p.name FROM permissions p
@@ -37,7 +37,7 @@ function auth_user(?PDO $pdo): ?array {
             INNER JOIN user_roles ur ON ur.role_id=rp.role_id
             WHERE ur.user_id=?");
         $perms->execute([$user['id']]);
-        $user['permissions'] = array_values(array_unique(array_map(fn($r) => $r['name'], $perms->fetchAll())));
+        $user['permissions'] = array_values(array_unique(array_map(function($r){ return $r['name']; }, $perms->fetchAll())));
     } catch (Throwable $e) { $user['permissions'] = []; }
     return $user;
 }

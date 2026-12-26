@@ -50,7 +50,7 @@ function table_columns(PDO $pdo, string $table): array {
     try {
         $stmt = $pdo->prepare("SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?");
         $stmt->execute([$table]);
-        $cols = array_map(fn($r) => $r['COLUMN_NAME'], $stmt->fetchAll());
+        $cols = array_map(function($r){ return $r['COLUMN_NAME']; }, $stmt->fetchAll());
     } catch (Throwable $e) { $cols = []; }
     $cache[$table] = $cols;
     return $cols;

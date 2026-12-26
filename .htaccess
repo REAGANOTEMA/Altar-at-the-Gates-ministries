@@ -1,34 +1,47 @@
-Options -Indexes
+<IfModule mod_negotiation.c>
+  Options -MultiViews
+</IfModule>
 
 <IfModule mod_rewrite.c>
   RewriteEngine On
-  RewriteRule ^api/?$ api.php [QSA,L]
-  RewriteRule ^api/.*$ api.php [QSA,L]
+  RewriteBase /
 
-  # Never expose dotfiles, source repositories, SQL dumps, logs or private config.
-  RewriteRule (^|/)\.(?!well-known/) - [F,L]
-  RewriteRule ^(database|docs|frontend|system|website)(/|$) - [F,L,NC]
-  RewriteRule ^backend/(config|controllers|middleware|logs)(/|$) - [F,L,NC]
-
-  # Serve real files/directories; send application routes to the React shell.
+  # Let real API files/endpoints execute (api.php, api_diagnose.php, etc.)
   RewriteCond %{REQUEST_FILENAME} -f [OR]
   RewriteCond %{REQUEST_FILENAME} -d
   RewriteRule ^ - [L]
-  RewriteRule . index.html [L]
+
+  # Route API requests to PHP front controller.
+  RewriteRule ^api/?$ api.php [QSA,L]
+  RewriteRule ^api/(.*)$ api.php [QSA,L]
+
+  # Never expose dotfiles, source repositories, SQL dumps, logs or private config.
+  RewriteRule (^|/)\.(?!well-known/) - [F,L]
+  RewriteRule ^(database|docs|frontend|system|website|vendor)(/|$) - [F,L,NC]
+  RewriteRule ^backend/(config|controllers|middleware|logs|services|storage/logs)(/|$) - [F,L,NC]
+
+  # SPA fallback for non-API front-end routes only.
+  RewriteRule ^ index.html [L]
 </IfModule>
 
-<FilesMatch "^(\.env(\..*)?|\.git|composer\.(json|lock)|package(-lock)?\.json|phpunit\.xml|.*\.sql|.*\.log)$">
-  Require all denied
+<FilesMatch "^(\.env(\..*)?|\.git|composer\.(json|lock)|package(-lock)?\.json|phpunit\.xml|.*\.sql|.*\.log|.*\.md)$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
 </FilesMatch>
 
 <IfModule mod_mime.c>
   AddType application/manifest+json .webmanifest
-  AddType application/javascript .js
+  AddType application/javascript .js .mjs
+  AddType text/css .css
+  AddType image/svg+xml .svg
 </IfModule>
 
 <IfModule mod_headers.c>
   Header always set X-Content-Type-Options "nosniff"
   Header always set X-Frame-Options "SAMEORIGIN"
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
-  Header always set Permissions-Policy "camera=(self), microphone=(self), geolocation=()"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
 </IfModule>
+
+# Avoid exposing PHP errors to browsers; log them server-side (set in php.ini/cPanel when possible).

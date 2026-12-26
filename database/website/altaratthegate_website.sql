@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: localhost:3306
--- Generation Time: Dec 24, 2026 at 05:48 AM
+-- Generation Time: Dec 25, 2026 at 01:04 AM
 -- Server version: 10.11.19-MariaDB
 -- PHP Version: 7.4.33
 
@@ -355,20 +355,10 @@ CREATE TABLE `hero_slides` (
 
 INSERT INTO `hero_slides` (`id`, `title`, `subtitle`, `cta_primary_label`, `cta_primary_link`, `cta_secondary_label`, `cta_secondary_link`, `media_type`, `media_url`, `fallback_image_url`, `duration_ms`, `sort_order`, `is_active`, `created_at`, `updated_at`) VALUES
 (1, 'Restoring Godly Altars. Redeeming Gates. Transforming Nations.', 'A prayer-driven altar ministry raising intercessors, dismantling evil altars and establishing godly altars across Uganda and the nations.', 'Join the Prayer Movement', '/contact', 'Partner With Us', '/partner', 'image', './imgs/all-members-and-directors-group-images.jpeg', './imgs/all-members-and-directors-group-images.jpeg', 7000, 1, 1, '2026-12-24 00:18:02', '2026-12-24 00:18:02'),
-(2, 'From the Source of the Nile to the Nations', 'Discover the prophetic and intercessory mandate of Altar at the Gates Ministries.', 'Explore Our Gates', '/gates/national', 'Discover Our Mission', '/about', 'image', './imgs/vision-bearer-teaching-intercessors-also-use-this-image-because-it-is-the-best-of-her.jpeg', './imgs/vision-bearer-teaching-intercessors-also-use-this-image-because-it-is-the-best-of-her.jpeg', 7000, 2, 1, '2026-12-24 00:18:02', '2026-12-24 00:18:02'),
-(3, 'Raising a Generation of Intercessors', 'Join a global prayer movement committed to spiritual restoration and national transformation.', 'Join the Movement', '/contact', 'Upcoming Events', '/events', 'image', './imgs/altar-members-prayer-watchers.jpeg', './imgs/altar-members-prayer-watchers.jpeg', 7000, 3, 1, '2026-12-24 00:18:02', '2026-12-24 00:18:02'),
-(4, 'Your Partnership Advances the Kingdom', 'Support territorial missions, altar restoration, intercessory training and global expansion.', 'Give Now', '/give', 'Become a Partner', '/partner', 'image', './imgs/two-members-holding-banner-arise-uganda-arise-africa-this-is-the-time.jpeg', './imgs/two-members-holding-banner-arise-uganda-arise-africa-this-is-the-time.jpeg', 7000, 4, 1, '2026-12-24 00:18:02', '2026-12-24 00:18:02'),
-(5, 'Watch, Pray, and Stand at the Gates', 'Be part of prayer gatherings, teachings, and mission moments that carry the altar mandate.', 'Watch on YouTube', 'https://www.youtube.com/@AltarAttheGatesMinistries', 'Contact the Ministry', '/contact', 'image', './imgs/vision-bearer-preaching-to-prayer-wariors.jpeg', './imgs/vision-bearer-preaching-to-prayer-wariors.jpeg', 7000, 5, 1, '2026-12-24 00:18:02', '2026-12-24 00:18:02'),
-(6, 'Restoring Godly Altars. Redeeming Gates. Transforming Nations.', 'A prayer-driven altar ministry raising intercessors, dismantling evil altars and establishing godly altars across Uganda and the nations.', 'Join the Prayer Movement', '/contact', 'Partner With Us', '/partner', 'image', './imgs/all-members-and-directors-group-images.jpeg', './imgs/all-members-and-directors-group-images.jpeg', 7000, 1, 1, '2026-12-24 00:31:08', '2026-12-24 00:31:08'),
-(7, 'From the Source of the Nile to the Nations', 'Discover the prophetic and intercessory mandate of Altar at the Gates Ministries.', 'Explore Our Gates', '/gates/national', 'Discover Our Mission', '/about', 'image', './imgs/vision-bearer-teaching-intercessors-also-use-this-image-because-it-is-the-best-of-her.jpeg', './imgs/vision-bearer-teaching-intercessors-also-use-this-image-because-it-is-the-best-of-her.jpeg', 7000, 2, 1, '2026-12-24 00:31:08', '2026-12-24 00:31:08'),
-(8, 'Raising a Generation of Intercessors', 'Join a global prayer movement committed to spiritual restoration and national transformation.', 'Join the Movement', '/contact', 'Upcoming Events', '/events', 'image', './imgs/altar-members-prayer-watchers.jpeg', './imgs/altar-members-prayer-watchers.jpeg', 7000, 3, 1, '2026-12-24 00:31:08', '2026-12-24 00:31:08'),
-(9, 'Your Partnership Advances the Kingdom', 'Support territorial missions, altar restoration, intercessory training and global expansion.', 'Give Now', '/give', 'Become a Partner', '/partner', 'image', './imgs/two-members-holding-banner-arise-uganda-arise-africa-this-is-the-time.jpeg', './imgs/two-members-holding-banner-arise-uganda-arise-africa-this-is-the-time.jpeg', 7000, 4, 1, '2026-12-24 00:31:08', '2026-12-24 00:31:08'),
-(10, 'Watch, Pray, and Stand at the Gates', 'Be part of prayer gatherings, teachings, and mission moments that carry the altar mandate.', 'Watch on YouTube', 'https://www.youtube.com/@AltarAttheGatesMinistries', 'Contact the Ministry', '/contact', 'image', './imgs/vision-bearer-preaching-to-prayer-wariors.jpeg', './imgs/vision-bearer-preaching-to-prayer-wariors.jpeg', 7000, 5, 1, '2026-12-24 00:31:08', '2026-12-24 00:31:08'),
-(11, 'Restoring Godly Altars. Redeeming Gates. Transforming Nations.', 'A prayer-driven altar ministry raising intercessors, dismantling evil altars and establishing godly altars across Uganda and the nations.', 'Join the Prayer Movement', '/contact', 'Partner With Us', '/partner', 'image', './imgs/all-members-and-directors-group-images.jpeg', './imgs/all-members-and-directors-group-images.jpeg', 7000, 1, 1, '2026-12-24 01:02:08', '2026-12-24 01:02:08'),
-(12, 'From the Source of the Nile to the Nations', 'Discover the prophetic and intercessory mandate of Altar at the Gates Ministries.', 'Explore Our Gates', '/gates/national', 'Discover Our Mission', '/about', 'image', './imgs/vision-bearer-teaching-intercessors-also-use-this-image-because-it-is-the-best-of-her.jpeg', './imgs/vision-bearer-teaching-intercessors-also-use-this-image-because-it-is-the-best-of-her.jpeg', 7000, 2, 1, '2026-12-24 01:02:08', '2026-12-24 01:02:08'),
-(13, 'Raising a Generation of Intercessors', 'Join a global prayer movement committed to spiritual restoration and national transformation.', 'Join the Movement', '/contact', 'Upcoming Events', '/events', 'image', './imgs/altar-members-prayer-watchers.jpeg', './imgs/altar-members-prayer-watchers.jpeg', 7000, 3, 1, '2026-12-24 01:02:08', '2026-12-24 01:02:08'),
-(14, 'Your Partnership Advances the Kingdom', 'Support territorial missions, altar restoration, intercessory training and global expansion.', 'Give Now', '/give', 'Become a Partner', '/partner', 'image', './imgs/two-members-holding-banner-arise-uganda-arise-africa-this-is-the-time.jpeg', './imgs/two-members-holding-banner-arise-uganda-arise-africa-this-is-the-time.jpeg', 7000, 4, 1, '2026-12-24 01:02:08', '2026-12-24 01:02:08'),
-(15, 'Watch, Pray, and Stand at the Gates', 'Be part of prayer gatherings, teachings, and mission moments that carry the altar mandate.', 'Watch on YouTube', 'https://www.youtube.com/@AltarAttheGatesMinistries', 'Contact the Ministry', '/contact', 'image', './imgs/vision-bearer-preaching-to-prayer-wariors.jpeg', './imgs/vision-bearer-preaching-to-prayer-wariors.jpeg', 7000, 5, 1, '2026-12-24 01:02:08', '2026-12-24 01:02:08');
+(2, 'From the Source of the Nile to the Nations', 'Discover the prophetic and intercessory mandate of Altar at the Gates Ministries.', 'Explore Our Gates', '/gates/national', 'Discover Our Mission', '/about', 'image', './imgs/source-of-the-River-Nile.jpg', './imgs/source-of-the-River-Nile.jpg', 7000, 2, 1, '2026-12-24 00:18:02', '2026-12-24 00:18:02'),
+(3, 'Raising a Generation of Intercessors', 'Join a global prayer movement committed to spiritual restoration and national transformation.', 'Join the Movement', '/contact', 'Upcoming Events', '/events', 'image', './imgs/vision-bearer-teaching-intercessors-also-use-this-image-because-it-is-the-best-of-her.jpeg', './imgs/vision-bearer-teaching-intercessors-also-use-this-image-because-it-is-the-best-of-her.jpeg', 7000, 3, 1, '2026-12-24 00:18:02', '2026-12-24 00:18:02'),
+(4, 'Your Partnership Advances the Kingdom', 'Support territorial missions, altar restoration, intercessory training and global expansion.', 'Give Now', '/give', 'Become a Partner', '/partner', 'image', './imgs/altar-members-prayer-watchers.jpeg', './imgs/altar-members-prayer-watchers.jpeg', 7000, 4, 1, '2026-12-24 00:18:02', '2026-12-24 00:18:02'),
+(5, 'Watch, Pray, and Stand at the Gates', 'Be part of prayer gatherings, teachings, and mission moments that carry the altar mandate.', 'Watch on YouTube', 'https://www.youtube.com/@AltarAttheGatesMinistries', 'Contact the Ministry', '/contact', 'image', './imgs/vision-bearer-preaching-to-prayer-wariors.jpeg', './imgs/vision-bearer-preaching-to-prayer-wariors.jpeg', 7000, 5, 1, '2026-12-24 00:18:02', '2026-12-24 00:18:02');
 
 -- --------------------------------------------------------
 
@@ -621,11 +611,11 @@ INSERT INTO `missions` (`id`, `title`, `slug`, `location`, `gate`, `date_label`,
 (1, 'Agoro Rock Hills, Lamwo', 'agoro-rock-hills-lamwo', 'Lamwo District, Uganda', 'Northern Gate', 'Mission Assignment', NULL, 'Border intercession at a critical northern gate, standing in prayer for Uganda and South Sudan.', '[\"Border intercession\", \"Mountain prayer expeditions\", \"Regional prayer mobilization\"]', 'Evangelist Catherine Tagoboleka', './imgs/agoro-mountain.jpg', NULL, 1, '2026-12-24 08:02:54', '2026-12-24 08:02:54'),
 (2, 'Mt. Rwenzori', 'mt-rwenzori', 'Rwenzori Mountains, Uganda', 'Western Gate', 'Mission Assignment', NULL, 'Prayer expedition to the Mountains of the Moon for territorial intercession and altar establishment.', '[\"Mountain prayer expeditions\", \"Altar establishment\", \"Prophetic declarations\"]', 'Evangelist Catherine Tagoboleka', './imgs/rwenzori-high-mountain.jpg', NULL, 1, '2026-12-24 08:02:54', '2026-12-24 08:02:54'),
 (3, 'Mt. Elgon, Wagagai Peak', 'mt-elgon-mission', 'Mt. Elgon, Uganda', 'Eastern Region', 'Mission Assignment', NULL, 'High-place intercession at Wagagai Peak, contending for regional transformation.', '[\"Mountain prayer expeditions\", \"Territorial intercession\", \"Altar establishment\"]', 'Evangelist Catherine Tagoboleka', './imgs/Mountain-Elgon.jpg', NULL, 1, '2026-12-24 08:02:54', '2026-12-24 08:02:54'),
-(4, 'Migingo Island', 'migingo-island', 'Lake Victoria', 'Lake Region', 'Mission Assignment', NULL, 'Island evangelism and intercession addressing territorial and economic spiritual gates.', '[\"Island evangelism\", \"Economic gate intercession\", \"Prophetic prayer\"]', 'Evangelist Catherine Tagoboleka', './imgs/Source-of-the-Nile-in-Uganda.jpg', NULL, 1, '2026-12-24 08:02:54', '2026-12-24 08:02:54'),
+(4, 'Migingo Island', 'migingo-island', 'Lake Victoria', 'Lake Region', 'Mission Assignment', NULL, 'Island evangelism and intercession addressing territorial and economic spiritual gates.', '[\"Island evangelism\", \"Economic gate intercession\", \"Prophetic prayer\"]', 'Evangelist Catherine Tagoboleka', './imgs/Migingo-Island.webp', NULL, 1, '2026-12-24 08:02:54', '2026-12-24 08:02:54'),
 (5, 'Nkonse Ssese Island', 'nkonse-ssese-island', 'Ssese Islands, Uganda', 'Lake Region', 'Mission Assignment', NULL, 'Prayer mission to the islands, dismantling strongholds and raising worship to God.', '[\"Island mission\", \"Altar establishment\", \"Intercessor mobilization\"]', 'Evangelist Catherine Tagoboleka', './imgs/Ssese-Islands.jpg', NULL, 1, '2026-12-24 08:02:54', '2026-12-24 08:02:54'),
 (6, 'Equator Zero Point', 'equator-zero-point', 'Kayabwe, Uganda', 'Southern Gate', 'Mission Assignment', NULL, 'Prophetic intercession at the equator line, a symbolic global gate of balance and connection.', '[\"Prophetic declarations\", \"Spiritual mapping assignments\", \"Gate intercession\"]', 'Evangelist Catherine Tagoboleka', './imgs/Uganda_Equator_at_Kikorongo_equator_line_in_Kasese_District_02.jpg', NULL, 1, '2026-12-24 08:02:54', '2026-12-24 08:02:54'),
-(7, 'Hoima Oil Region, Kaiso', 'kaiso-hoima-oil-region', 'Kaiso, Hoima, Uganda', 'Western Region', 'Mission Assignment', NULL, 'Economic gate intercession over the oil region, praying for righteousness and godly stewardship.', '[\"Economic gate intercession\", \"Territorial prayer\", \"Prophetic declarations\"]', 'Evangelist Catherine Tagoboleka', './imgs/west-nile-gate-pakwach.jpg', NULL, 1, '2026-12-24 08:02:54', '2026-12-24 08:02:54'),
-(8, 'Moroto and Napak', 'moroto-napak', 'Karamoja, Uganda', 'North Eastern Region', 'Mission Assignment', NULL, 'Mission to Karamoja for intercession, peace, and spiritual restoration.', '[\"Regional intercession\", \"Peace prayers\", \"Community outreach\"]', 'Evangelist Catherine Tagoboleka', './imgs/agoro-mountain.jpg', NULL, 1, '2026-12-24 08:02:54', '2026-12-24 08:02:54'),
+(7, 'Hoima Oil Region, Kaiso', 'kaiso-hoima-oil-region', 'Kaiso, Hoima, Uganda', 'Western Region', 'Mission Assignment', NULL, 'Economic gate intercession over the oil region, praying for righteousness and godly stewardship.', '[\"Economic gate intercession\", \"Territorial prayer\", \"Prophetic declarations\"]', 'Evangelist Catherine Tagoboleka', './imgs/Kaiso-Hoima Oil Region.jpg', NULL, 1, '2026-12-24 08:02:54', '2026-12-24 08:02:54'),
+(8, 'Moroto and Napak', 'moroto-napak', 'Karamoja, Uganda', 'North Eastern Region', 'Mission Assignment', NULL, 'Mission to Karamoja for intercession, peace, and spiritual restoration.', '[\"Regional intercession\", \"Peace prayers\", \"Community outreach\"]', 'Evangelist Catherine Tagoboleka', './imgs/Mt. moroto and napak.jpeg', NULL, 1, '2026-12-24 08:02:54', '2026-12-24 08:02:54'),
 (9, 'South Sudan Altar Parliament', 'south-sudan-altar-parliament', 'South Sudan', 'International Gate', 'Mission Assignment', NULL, 'Cross-border altar gathering for peace, reconciliation, and regional spiritual alignment.', '[\"Cross-border ministry\", \"Peace and reconciliation prayers\", \"Altar establishment\"]', 'Evangelist Catherine Tagoboleka', './imgs/South Sudan - Nile Gate.jpeg', NULL, 1, '2026-12-24 08:02:54', '2026-12-24 08:02:54');
 
 -- --------------------------------------------------------
@@ -1125,7 +1115,7 @@ ALTER TABLE `announcements`
 -- AUTO_INCREMENT for table `chairs`
 --
 ALTER TABLE `chairs`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
 
 --
 -- AUTO_INCREMENT for table `daily_words`
@@ -1155,7 +1145,7 @@ ALTER TABLE `daily_word_reads`
 -- AUTO_INCREMENT for table `departments`
 --
 ALTER TABLE `departments`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=31;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=22;
 
 --
 -- AUTO_INCREMENT for table `donations`
@@ -1275,13 +1265,13 @@ ALTER TABLE `payment_webhooks`
 -- AUTO_INCREMENT for table `permissions`
 --
 ALTER TABLE `permissions`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=28;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=20;
 
 --
 -- AUTO_INCREMENT for table `roles`
 --
 ALTER TABLE `roles`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=61;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=42;
 
 --
 -- AUTO_INCREMENT for table `testimonies`

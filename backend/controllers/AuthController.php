@@ -248,13 +248,13 @@ class AuthController {
         try {
             $roles = $pdo->prepare('SELECT r.name FROM roles r INNER JOIN user_roles ur ON ur.role_id=r.id WHERE ur.user_id=?');
             $roles->execute([$userId]);
-            $user['roles'] = array_values(array_map(fn($r)=>$r['name'], $roles->fetchAll()));
+            $user['roles'] = array_values(array_map(function($r){ return $r['name']; }, $roles->fetchAll()));
         } catch (Throwable $e) { $user['roles'] = ['member']; }
         if (empty($user['roles'])) $user['roles'] = ['member'];
         try {
             $perms = $pdo->prepare('SELECT p.name FROM permissions p INNER JOIN role_permissions rp ON rp.permission_id=p.id INNER JOIN user_roles ur ON ur.role_id=rp.role_id WHERE ur.user_id=?');
             $perms->execute([$userId]);
-            $user['permissions'] = array_values(array_unique(array_map(fn($r)=>$r['name'], $perms->fetchAll())));
+            $user['permissions'] = array_values(array_unique(array_map(function($r){ return $r['name']; }, $perms->fetchAll())));
         } catch (Throwable $e) { $user['permissions'] = []; }
         try {
             $p = $pdo->prepare('SELECT bio,ministry_role,location FROM member_profiles WHERE user_id=? LIMIT 1'); $p->execute([$userId]); $prof=$p->fetch();

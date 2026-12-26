@@ -174,7 +174,7 @@ final class AdminUserController {
             json_response(['message' => 'Choose between one and eight account roles.'], 422);
         }
         $roles = array_values(array_unique(array_filter(array_map(
-            static fn($role): string => is_string($role) ? trim($role) : '',
+            static function($role): string { return is_string($role) ? trim($role) : ''; },
             $requested
         ))));
         $known = $pdo->query('SELECT name FROM roles')->fetchAll(PDO::FETCH_COLUMN);

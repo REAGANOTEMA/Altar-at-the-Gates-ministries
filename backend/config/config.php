@@ -1,6 +1,15 @@
 <?php
 declare(strict_types=1);
 
+// Ensure env is loaded even when config is included standalone.
+if (!function_exists('load_env')) {
+    $bootstrap = __DIR__ . '/bootstrap.php';
+    if (is_file($bootstrap)) require_once $bootstrap;
+}
+if (function_exists('load_env')) {
+    load_env(dirname(__DIR__, 2) . '/.env');
+}
+
 $host = getenv('DB_HOST') ?: 'localhost';
 $port = getenv('DB_PORT') ?: '3306';
 $charset = 'utf8mb4';

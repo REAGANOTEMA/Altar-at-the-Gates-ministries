@@ -3,6 +3,21 @@ declare(strict_types=1);
 
 ob_start();
 
+register_shutdown_function(static function (): void {
+    $err = error_get_last();
+    if ($err && in_array($err['type'] ?? 0, [E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR], true)) {
+        $logDir = __DIR__ . '/../logs';
+        if (!is_dir($logDir)) { @mkdir($logDir, 0775, true); }
+        @file_put_contents($logDir . '/php_fatal.log', '[' . date('Y-m-d H:i:s') . '] ' . json_encode($err) . PHP_EOL, FILE_APPEND);
+        while (ob_get_level() > 0) { @ob_end_clean(); }
+        if (!headers_sent()) {
+            http_response_code(500);
+            header('Content-Type: application/json; charset=utf-8');
+        }
+        echo json_encode(['message' => 'Server error. Please try again or contact support.'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    }
+});
+
 require_once __DIR__ . '/../config/bootstrap.php';
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../middleware/auth.php';
@@ -15,18 +30,6 @@ require_once __DIR__ . '/../controllers/ChatbotController.php';
 require_once __DIR__ . '/../controllers/AdminUserController.php';
 
 load_env(__DIR__ . '/../../.env');
-
-register_shutdown_function(static function (): void {
-    $err = error_get_last();
-    if ($err && in_array($err['type'] ?? 0, [E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR], true)) {
-        while (ob_get_level() > 0) { @ob_end_clean(); }
-        if (!headers_sent()) {
-            http_response_code(500);
-            header('Content-Type: application/json; charset=utf-8');
-        }
-        echo json_encode(['message' => 'Server error. Please try again or contact support.'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-    }
-});
 
 function send_cors_headers(): void {
     $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
@@ -107,6 +110,65 @@ try {
     // Public/health
     if (route('GET', '/', $path)) json_response(['ok' => true, 'service' => 'Altar at the Gates Ministries API']);
     if (route('GET', '/health', $path)) json_response(['ok' => true, 'time' => now_sql(), 'db' => ['website'=>db_available('website'),'system'=>db_available('system')]]);
+
+    // Protected diagnostics (set DIAG_TOKEN in server env/.env; never expose publicly)
+    if (route('GET', '/diagnostics', $path)) {
+        $token = (string)(getenv('DIAG_TOKEN') ?: '');
+        $given = (string)($_GET['token'] ?? ($_SERVER['HTTP_X_DIAG_TOKEN'] ?? ''));
+        if ($token === '' || $given === '' || !hash_equals($token, $given)) {
+            json_response(['message' => 'Forbidden'], 403);
+        }
+        $cfg = app_config();
+        $report = [
+            'ok' => true,
+            'time' => now_sql(),
+            'php_version' => PHP_VERSION,
+            'sapi' => PHP_SAPI,
+            'extensions' => [
+                'pdo' => extension_loaded('pdo'),
+                'pdo_mysql' => extension_loaded('pdo_mysql'),
+                'mbstring' => extension_loaded('mbstring'),
+                'curl' => extension_loaded('curl'),
+                'openssl' => extension_loaded('openssl'),
+                'json' => extension_loaded('json'),
+            ],
+            'config' => [
+                'app_env' => $cfg['app_env'] ?? null,
+                'app_url' => $cfg['app_url'] ?? null,
+                'app_key_set' => !empty($cfg['jwt_secret']) && strlen((string)$cfg['jwt_secret']) >= 32,
+                'db_host' => $cfg['db']['host'] ?? null,
+                'db_port' => $cfg['db']['port'] ?? null,
+                'website_db' => $cfg['db']['website']['name'] ?? null,
+                'website_user' => $cfg['db']['website']['user'] ?? null,
+                'system_db' => $cfg['db']['system']['name'] ?? null,
+                'system_user' => $cfg['db']['system']['user'] ?? null,
+            ],
+            'files' => [
+                '.env' => is_file(__DIR__ . '/../../.env'),
+                '.env.production' => is_file(__DIR__ . '/../../.env.production'),
+                'logs_writable' => is_writable(__DIR__ . '/../logs') || is_writable(__DIR__ . '/..'),
+                'uploads_writable' => is_writable(__DIR__ . '/../storage/uploads') || is_writable(__DIR__ . '/../storage'),
+            ],
+            'db' => [],
+        ];
+        foreach (['website','system'] as $which) {
+            $item = ['ok' => false, 'error' => null, 'missing_tables' => []];
+            try {
+                $pdoDiag = $which === 'system' ? db_system() : db_website();
+                $item['ok'] = true;
+                $tables = $pdoDiag->query('SHOW TABLES')->fetchAll(PDO::FETCH_COLUMN) ?: [];
+                $required = $which === 'system'
+                    ? ['users','roles','user_roles','contact_inquiries','prayer_requests','donations','chatbot_settings','chatbot_knowledge','chatbot_conversations','chatbot_messages','chatbot_enquiries','password_resets','member_profiles']
+                    : ['ministry_settings','hero_slides','daily_words','events','leadership_members'];
+                foreach ($required as $t) { if (!in_array($t, $tables, true)) $item['missing_tables'][] = $t; }
+                $item['table_count'] = count($tables);
+            } catch (Throwable $e) {
+                $item['error'] = $e->getMessage();
+            }
+            $report['db'][$which] = $item;
+        }
+        json_response($report);
+    }
 
     // Public chatbot endpoints
     if (route('GET', '/chatbot/config', $path)) { ChatbotController::publicConfig($systemPdo); exit; }

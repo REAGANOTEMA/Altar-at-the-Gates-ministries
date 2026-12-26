@@ -296,10 +296,10 @@ class ChatbotController {
         $keywordsValue = $data['keywords'] ?? '';
         if (is_array($keywordsValue)) {
             $keywordParts = array_map(
-                static fn($keyword): string => is_scalar($keyword) ? trim((string)$keyword) : '',
+                static function($keyword): string { return is_scalar($keyword) ? trim((string)$keyword) : ''; },
                 $keywordsValue
             );
-            $keywords = implode(', ', array_filter($keywordParts, static fn(string $keyword): bool => $keyword !== ''));
+            $keywords = implode(', ', array_filter($keywordParts, static function(string $keyword): bool { return $keyword !== ''; }));
         } elseif (is_scalar($keywordsValue)) {
             $keywords = trim((string)$keywordsValue);
         } else {

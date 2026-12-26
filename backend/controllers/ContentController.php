@@ -191,7 +191,7 @@ class ContentController {
 
     public static function chatbotReply(?PDO $systemPdo, ?PDO $websitePdo, string $message): string {
         $q = app_mb_strtolower(trim($message));
-        $tokens = array_values(array_filter(preg_split('/[^a-z0-9]+/i', $q), fn($w)=>strlen(trim($w))>=3));
+        $tokens = array_values(array_filter(preg_split('/[^a-z0-9]+/i', $q), function($w){ return strlen(trim((string)$w))>=3; }));
         $containsAny = function(array $words) use ($q): bool { foreach($words as $w){ if(str_contains($q,$w)) return true; } return false; };
 
         $contactDetails = self::chatbotContactDetails($websitePdo);
@@ -500,7 +500,7 @@ class ContentController {
             $rows = $pdo->query("SELECT id,name,email,phone,country,status,created_at,last_login_at FROM users ORDER BY id DESC LIMIT 300")->fetchAll();
             foreach ($rows as &$r) {
                 $st = $pdo->prepare("SELECT r.name FROM roles r INNER JOIN user_roles ur ON ur.role_id=r.id WHERE ur.user_id=?");
-                $st->execute([$r['id']]); $r['roles'] = array_map(fn($x)=>$x['name'], $st->fetchAll());
+                $st->execute([$r['id']]); $r['roles'] = array_map(function($x){ return $x['name']; }, $st->fetchAll());
             }
             json_response(['data'=>$rows]);
         } catch(Throwable $e) { json_response(['data'=>[]]); }

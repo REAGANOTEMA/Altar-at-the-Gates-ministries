@@ -20,35 +20,39 @@ if (!function_exists('str_contains')) {
 }
 
 function load_env(string $path): void {
-    $paths = [$path];
-    $alt = dirname($path) . '/.env.production';
-    if ($alt !== $path) $paths[] = $alt;
+    $primary = $path;
+    $production = dirname($path) . '/.env.production';
 
     $host = strtolower((string)($_SERVER['HTTP_HOST'] ?? $_SERVER['SERVER_NAME'] ?? ''));
     $host = preg_replace('/:\d+$/', '', $host) ?: $host;
     $isLocalHost = $host === '' || in_array($host, ['localhost', '127.0.0.1', '::1'], true) || str_ends_with($host, '.local') || str_ends_with($host, '.test');
 
-    $selected = null;
-    foreach ($paths as $p) {
-        if (!is_file($p)) continue;
-        $selected = $p;
-        // If both files exist, prefer the production env on non-local hosts.
-        if (count($paths) > 1 && !$isLocalHost && basename($p) === '.env' && is_file($alt)) {
-            $selected = $alt;
-        }
-        break;
+    $candidates = [];
+    // On real hosts prefer production env values; on local prefer .env.
+    if (!$isLocalHost) {
+        $candidates[] = $production;
+        $candidates[] = $primary;
+    } else {
+        $candidates[] = $primary;
+        $candidates[] = $production;
     }
-    if ($selected === null) return;
 
-    $lines = file($selected, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
-    if ($lines === false) return;
-    foreach ($lines as $line) {
-        $line = trim($line);
-        if ($line === '' || str_starts_with($line, '#') || !str_contains($line, '=')) continue;
-        [$k, $v] = array_map('trim', explode('=', $line, 2));
-        $v = trim($v, "\"'");
-        if ($k !== '' && getenv($k) === false) {
-            putenv("$k=$v");
+    foreach ($candidates as $selected) {
+        if (!is_string($selected) || $selected === '' || !is_file($selected) || !is_readable($selected)) continue;
+        $lines = file($selected, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+        if ($lines === false) continue;
+        foreach ($lines as $line) {
+            $line = trim((string)$line);
+            if ($line === '' || str_starts_with($line, '#')) continue;
+            if (str_starts_with($line, 'export ')) $line = trim(substr($line, 7));
+            if (!str_contains($line, '=')) continue;
+            [$k, $v] = array_map('trim', explode('=', $line, 2));
+            $v = trim($v, "\"'");
+            if ($k === '') continue;
+            // First loaded file wins for a key, but a later file can fill missing keys.
+            $existing = getenv($k);
+            if ($existing !== false && $existing !== '') continue;
+            putenv($k . '=' . $v);
             $_ENV[$k] = $v;
             $_SERVER[$k] = $v;
         }
