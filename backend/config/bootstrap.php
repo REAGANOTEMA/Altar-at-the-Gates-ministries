@@ -19,6 +19,16 @@ if (!function_exists('str_contains')) {
     }
 }
 
+function env_value_is_placeholder(string $v): bool {
+    $t = trim($v);
+    if ($t === '') return true;
+    $u = strtoupper($t);
+    foreach (['REPLACE_WITH_', 'SET_', 'GENERATE_', 'YOUR_', 'CHANGE_ME', 'CHANGEME', 'YOUR_PRIVATE_'] as $p) {
+        if (strpos($u, $p) === 0) return true;
+    }
+    return false;
+}
+
 function load_env(string $path): void {
     $primary = $path;
     $production = dirname($path) . '/.env.production';
@@ -36,9 +46,18 @@ function load_env(string $path): void {
         $candidates[] = $primary;
         $candidates[] = $production;
     }
+    // Also consider common server locations (document root / backend).
+    $root = dirname($path);
+    $candidates[] = $root . '/.env';
+    $candidates[] = $root . '/.env.production';
+    $candidates[] = dirname(__DIR__) . '/.env';
+    $candidates[] = dirname(__DIR__) . '/.env.production';
 
+    $seen = [];
     foreach ($candidates as $selected) {
-        if (!is_string($selected) || $selected === '' || !is_file($selected) || !is_readable($selected)) continue;
+        if (!is_string($selected) || $selected === '' || isset($seen[$selected])) continue;
+        $seen[$selected] = true;
+        if (!is_file($selected) || !is_readable($selected)) continue;
         $lines = file($selected, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
         if ($lines === false) continue;
         foreach ($lines as $line) {
@@ -49,9 +68,11 @@ function load_env(string $path): void {
             [$k, $v] = array_map('trim', explode('=', $line, 2));
             $v = trim($v, "\"'");
             if ($k === '') continue;
-            // First loaded file wins for a key, but a later file can fill missing keys.
+            // Never load obvious placeholder secrets/values.
+            if (env_value_is_placeholder($v)) continue;
+            // First real value wins, but a later file can fill missing keys.
             $existing = getenv($k);
-            if ($existing !== false && $existing !== '') continue;
+            if ($existing !== false && $existing !== '' && !env_value_is_placeholder((string)$existing)) continue;
             putenv($k . '=' . $v);
             $_ENV[$k] = $v;
             $_SERVER[$k] = $v;
