@@ -9,12 +9,8 @@ function db_connect(array $db): PDO {
     if (!extension_loaded('pdo_mysql')) {
         throw new RuntimeException('PHP extension pdo_mysql is not enabled on this server.');
     }
-    $hosts = [];
     $primary = trim((string)($db['host'] ?? 'localhost'));
-    if ($primary !== '') $hosts[] = $primary;
-    if (strtolower($primary) === 'localhost') $hosts[] = '127.0.0.1';
-    if (strtolower($primary) === '127.0.0.1') $hosts[] = 'localhost';
-    $hosts = array_values(array_unique($hosts));
+    $hosts = $primary !== '' ? [$primary] : ['localhost'];
 
     $port = (string)($db['port'] ?? '3306');
     $name = (string)($db['name'] ?? '');
