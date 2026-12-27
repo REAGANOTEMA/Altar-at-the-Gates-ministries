@@ -8,6 +8,8 @@
 -- PHP Version: 7.4.33
 
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
+SET FOREIGN_KEY_CHECKS=0;
+SET NAMES utf8mb4;
 START TRANSACTION;
 SET time_zone = "+00:00";
 
@@ -27,7 +29,7 @@ SET time_zone = "+00:00";
 -- Table structure for table `ai_conversations`
 --
 
-CREATE TABLE `ai_conversations` (
+CREATE TABLE IF NOT EXISTS `ai_conversations` (
   `id` bigint(20) UNSIGNED NOT NULL,
   `user_id` int(10) UNSIGNED DEFAULT NULL,
   `session_key` varchar(120) DEFAULT NULL,
@@ -41,7 +43,7 @@ CREATE TABLE `ai_conversations` (
 -- Table structure for table `ai_knowledge_base`
 --
 
-CREATE TABLE `ai_knowledge_base` (
+CREATE TABLE IF NOT EXISTS `ai_knowledge_base` (
   `id` int(10) UNSIGNED NOT NULL,
   `category` varchar(120) DEFAULT NULL,
   `question` varchar(500) NOT NULL,
@@ -57,7 +59,7 @@ CREATE TABLE `ai_knowledge_base` (
 -- Dumping data for table `ai_knowledge_base`
 --
 
-INSERT INTO `ai_knowledge_base` (`id`, `category`, `question`, `answer`, `keywords`, `is_active`, `sort_order`, `created_at`, `updated_at`) VALUES
+INSERT IGNORE INTO `ai_knowledge_base` (`id`, `category`, `question`, `answer`, `keywords`, `is_active`, `sort_order`, `created_at`, `updated_at`) VALUES
 (1, 'About', 'What is Altar at the Gates Ministries Uganda?', 'Altar at the Gates Ministries Uganda is a prophetic intercessory ministry founded in 2016 and officially launched in 2017 at the Source of the River Nile in Jinja, Uganda. It is mandated to restore godly altars, redeem gates, and raise intercessors for national and global transformation.', 'about,ministry,altar,gates,uganda,mission', 1, 1, '2026-12-23 22:05:38', '2026-12-23 22:05:38'),
 (2, 'Founder', 'Who is the founder?', 'The ministry was founded by Evangelist Catherine Miriam Atiang Tagoboleka, Vision Bearer and Executive Director, following a divine instruction in 2015 to deal with spiritual gates and evil altars.', 'founder,catherine,vision bearer,leader', 1, 2, '2026-12-23 22:05:38', '2026-12-23 22:05:38'),
 (3, 'Contact', 'How can I contact the ministry?', 'You can contact Altar at the Gates Ministries via email at info@altaratthegatesministries.org or phone/WhatsApp +256 787 427 243 / +256 752 205 423. Headquarters: Source of the River Nile, Jinja, Uganda.', 'contact,phone,email,whatsapp,address', 1, 3, '2026-12-23 22:05:38', '2026-12-23 22:05:38'),
@@ -72,7 +74,7 @@ INSERT INTO `ai_knowledge_base` (`id`, `category`, `question`, `answer`, `keywor
 -- Table structure for table `ai_messages`
 --
 
-CREATE TABLE `ai_messages` (
+CREATE TABLE IF NOT EXISTS `ai_messages` (
   `id` bigint(20) UNSIGNED NOT NULL,
   `conversation_id` bigint(20) UNSIGNED NOT NULL,
   `role` enum('user','assistant','system') NOT NULL,
@@ -86,7 +88,7 @@ CREATE TABLE `ai_messages` (
 -- Table structure for table `audit_logs`
 --
 
-CREATE TABLE `audit_logs` (
+CREATE TABLE IF NOT EXISTS `audit_logs` (
   `id` bigint(20) UNSIGNED NOT NULL,
   `user_id` int(10) UNSIGNED DEFAULT NULL,
   `action` varchar(120) NOT NULL,
@@ -103,7 +105,7 @@ CREATE TABLE `audit_logs` (
 -- Table structure for table `chairs`
 --
 
-CREATE TABLE `chairs` (
+CREATE TABLE IF NOT EXISTS `chairs` (
   `id` int(10) UNSIGNED NOT NULL,
   `name` varchar(120) NOT NULL,
   `role_name` varchar(80) NOT NULL,
@@ -117,7 +119,7 @@ CREATE TABLE `chairs` (
 -- Dumping data for table `chairs`
 --
 
-INSERT INTO `chairs` (`id`, `name`, `role_name`, `sort_order`, `is_active`, `created_at`, `updated_at`) VALUES
+INSERT IGNORE INTO `chairs` (`id`, `name`, `role_name`, `sort_order`, `is_active`, `created_at`, `updated_at`) VALUES
 (1, 'Chairman, Board of Directors', 'board_chair', 10, 1, '2026-12-24 14:17:07', '2026-12-24 14:47:47'),
 (2, 'Executive Committee Chair', 'committee_chair', 20, 1, '2026-12-24 14:17:07', '2026-12-24 14:47:47'),
 (3, 'Assistant Chairperson', 'assistant_chair', 30, 1, '2026-12-24 14:17:07', '2026-12-24 14:47:47');
@@ -128,7 +130,7 @@ INSERT INTO `chairs` (`id`, `name`, `role_name`, `sort_order`, `is_active`, `cre
 -- Table structure for table `chatbot_enquiries`
 --
 
-CREATE TABLE `chatbot_enquiries` (
+CREATE TABLE IF NOT EXISTS `chatbot_enquiries` (
   `id` bigint(20) UNSIGNED NOT NULL,
   `conversation_id` bigint(20) UNSIGNED DEFAULT NULL,
   `name` varchar(160) NOT NULL,
@@ -147,7 +149,7 @@ CREATE TABLE `chatbot_enquiries` (
 -- Table structure for table `chatbot_rate_limits`
 --
 
-CREATE TABLE `chatbot_rate_limits` (
+CREATE TABLE IF NOT EXISTS `chatbot_rate_limits` (
   `visitor_hash` char(64) NOT NULL,
   `window_started_at` datetime NOT NULL,
   `request_count` int(10) UNSIGNED NOT NULL DEFAULT 0,
@@ -160,7 +162,7 @@ CREATE TABLE `chatbot_rate_limits` (
 -- Table structure for table `chatbot_settings`
 --
 
-CREATE TABLE `chatbot_settings` (
+CREATE TABLE IF NOT EXISTS `chatbot_settings` (
   `id` tinyint(3) UNSIGNED NOT NULL,
   `enabled` tinyint(1) NOT NULL DEFAULT 1,
   `welcome_message` varchar(500) NOT NULL,
@@ -183,7 +185,7 @@ CREATE TABLE `chatbot_settings` (
 -- Dumping data for table `chatbot_settings`
 --
 
-INSERT INTO `chatbot_settings` (`id`, `enabled`, `welcome_message`, `instructions`, `model`, `max_message_chars`, `max_output_tokens`, `visitor_daily_limit`, `global_daily_request_limit`, `global_monthly_request_limit`, `global_daily_token_limit`, `global_monthly_token_limit`, `allow_enquiries`, `updated_by`, `created_at`, `updated_at`) VALUES
+INSERT IGNORE INTO `chatbot_settings` (`id`, `enabled`, `welcome_message`, `instructions`, `model`, `max_message_chars`, `max_output_tokens`, `visitor_daily_limit`, `global_daily_request_limit`, `global_monthly_request_limit`, `global_daily_token_limit`, `global_monthly_token_limit`, `allow_enquiries`, `updated_by`, `created_at`, `updated_at`) VALUES
 (1, 1, 'Peace and welcome. I can help with verified ministry information, events, Daily Word, gates, missions, prayer requests, partnership, and contact details.', 'Be warm, clear, and honest. Use verified ministry context for ministry facts. Never invent ministry details. If unsure, direct to the Contact page.', 'gpt-4o-mini', 2000, 600, 30, 300, 5000, 500000, 10000000, 1, NULL, '2026-12-24 11:35:41', '2026-12-25 08:47:26');
 
 -- --------------------------------------------------------
@@ -192,7 +194,7 @@ INSERT INTO `chatbot_settings` (`id`, `enabled`, `welcome_message`, `instruction
 -- Table structure for table `chatbot_usage`
 --
 
-CREATE TABLE `chatbot_usage` (
+CREATE TABLE IF NOT EXISTS `chatbot_usage` (
   `id` bigint(20) UNSIGNED NOT NULL,
   `conversation_id` bigint(20) UNSIGNED DEFAULT NULL,
   `visitor_hash` char(64) NOT NULL,
@@ -212,7 +214,7 @@ CREATE TABLE `chatbot_usage` (
 -- Table structure for table `contact_inquiries`
 --
 
-CREATE TABLE `contact_inquiries` (
+CREATE TABLE IF NOT EXISTS `contact_inquiries` (
   `id` bigint(20) UNSIGNED NOT NULL,
   `name` varchar(180) NOT NULL,
   `email` varchar(180) NOT NULL,
@@ -235,7 +237,7 @@ CREATE TABLE `contact_inquiries` (
 -- Table structure for table `conversations`
 --
 
-CREATE TABLE `conversations` (
+CREATE TABLE IF NOT EXISTS `conversations` (
   `id` bigint(20) UNSIGNED NOT NULL,
   `subject` varchar(255) DEFAULT NULL,
   `type` enum('direct','support','prayer','admin') NOT NULL DEFAULT 'direct',
@@ -251,7 +253,7 @@ CREATE TABLE `conversations` (
 -- Table structure for table `conversation_participants`
 --
 
-CREATE TABLE `conversation_participants` (
+CREATE TABLE IF NOT EXISTS `conversation_participants` (
   `conversation_id` bigint(20) UNSIGNED NOT NULL,
   `user_id` int(10) UNSIGNED NOT NULL,
   `last_read_at` datetime DEFAULT NULL
@@ -263,7 +265,7 @@ CREATE TABLE `conversation_participants` (
 -- Table structure for table `departments`
 --
 
-CREATE TABLE `departments` (
+CREATE TABLE IF NOT EXISTS `departments` (
   `id` int(10) UNSIGNED NOT NULL,
   `name` varchar(120) NOT NULL,
   `slug` varchar(120) NOT NULL,
@@ -277,7 +279,7 @@ CREATE TABLE `departments` (
 -- Dumping data for table `departments`
 --
 
-INSERT INTO `departments` (`id`, `name`, `slug`, `sort_order`, `is_active`, `created_at`, `updated_at`) VALUES
+INSERT IGNORE INTO `departments` (`id`, `name`, `slug`, `sort_order`, `is_active`, `created_at`, `updated_at`) VALUES
 (1, 'National Gates', 'national-gates', 10, 1, '2026-12-24 14:17:07', '2026-12-24 14:17:07'),
 (2, 'International Gates', 'international-gates', 20, 1, '2026-12-24 14:17:07', '2026-12-24 14:17:07'),
 (3, 'Events', 'events', 30, 1, '2026-12-24 14:17:07', '2026-12-24 14:17:07'),
@@ -295,7 +297,7 @@ INSERT INTO `departments` (`id`, `name`, `slug`, `sort_order`, `is_active`, `cre
 -- Table structure for table `donations`
 --
 
-CREATE TABLE `donations` (
+CREATE TABLE IF NOT EXISTS `donations` (
   `id` bigint(20) UNSIGNED NOT NULL,
   `donor_name` varchar(180) NOT NULL,
   `email` varchar(180) NOT NULL,
@@ -325,7 +327,7 @@ CREATE TABLE `donations` (
 -- Table structure for table `donation_receipts`
 --
 
-CREATE TABLE `donation_receipts` (
+CREATE TABLE IF NOT EXISTS `donation_receipts` (
   `id` bigint(20) UNSIGNED NOT NULL,
   `donation_id` bigint(20) UNSIGNED NOT NULL,
   `receipt_number` varchar(80) NOT NULL,
@@ -339,7 +341,7 @@ CREATE TABLE `donation_receipts` (
 -- Table structure for table `events`
 --
 
-CREATE TABLE `events` (
+CREATE TABLE IF NOT EXISTS `events` (
   `id` int(10) UNSIGNED NOT NULL,
   `title` varchar(255) NOT NULL,
   `slug` varchar(255) NOT NULL,
@@ -367,7 +369,7 @@ CREATE TABLE `events` (
 -- Dumping data for table `events`
 --
 
-INSERT INTO `events` (`id`, `title`, `slug`, `description`, `location`, `start_date`, `end_date`, `start_time`, `end_time`, `banner_url`, `is_featured`, `is_published`, `registration_enabled`, `is_paid`, `price`, `currency`, `capacity`, `template_key`, `created_by`, `created_at`, `updated_at`) VALUES
+INSERT IGNORE INTO `events` (`id`, `title`, `slug`, `description`, `location`, `start_date`, `end_date`, `start_time`, `end_time`, `banner_url`, `is_featured`, `is_published`, `registration_enabled`, `is_paid`, `price`, `currency`, `capacity`, `template_key`, `created_by`, `created_at`, `updated_at`) VALUES
 (1, 'May 2027 Prayer Conference', 'may-2027-prayer-conference', 'A featured prayer conference at the Source of the River Nile in Jinja, gathering intercessors for altar establishment and prayer movements from 3rd to 8th May 2027.', 'Source of River Nile, Jinja', '2027-05-03', '2027-05-08', NULL, NULL, NULL, 1, 1, 1, 0, NULL, 'UGX', NULL, 'may-2027', NULL, '2026-12-24 14:16:33', '2026-12-24 14:16:33');
 
 -- --------------------------------------------------------
@@ -376,7 +378,7 @@ INSERT INTO `events` (`id`, `title`, `slug`, `description`, `location`, `start_d
 -- Table structure for table `login_attempts`
 --
 
-CREATE TABLE `login_attempts` (
+CREATE TABLE IF NOT EXISTS `login_attempts` (
   `id` bigint(20) UNSIGNED NOT NULL,
   `identifier` varchar(190) NOT NULL,
   `ip_address` varchar(64) DEFAULT NULL,
@@ -390,7 +392,7 @@ CREATE TABLE `login_attempts` (
 -- Table structure for table `member_profiles`
 --
 
-CREATE TABLE `member_profiles` (
+CREATE TABLE IF NOT EXISTS `member_profiles` (
   `id` int(10) UNSIGNED NOT NULL,
   `user_id` int(10) UNSIGNED NOT NULL,
   `bio` text DEFAULT NULL,
@@ -407,7 +409,7 @@ CREATE TABLE `member_profiles` (
 -- Table structure for table `messages`
 --
 
-CREATE TABLE `messages` (
+CREATE TABLE IF NOT EXISTS `messages` (
   `id` bigint(20) UNSIGNED NOT NULL,
   `conversation_id` bigint(20) UNSIGNED NOT NULL,
   `sender_user_id` int(10) UNSIGNED DEFAULT NULL,
@@ -422,7 +424,7 @@ CREATE TABLE `messages` (
 -- Table structure for table `ministry_communications`
 --
 
-CREATE TABLE `ministry_communications` (
+CREATE TABLE IF NOT EXISTS `ministry_communications` (
   `id` bigint(20) UNSIGNED NOT NULL,
   `sender_user_id` int(10) UNSIGNED DEFAULT NULL,
   `recipient_role` varchar(80) DEFAULT NULL,
@@ -441,7 +443,7 @@ CREATE TABLE `ministry_communications` (
 -- Table structure for table `notifications`
 --
 
-CREATE TABLE `notifications` (
+CREATE TABLE IF NOT EXISTS `notifications` (
   `id` bigint(20) UNSIGNED NOT NULL,
   `user_id` int(10) UNSIGNED DEFAULT NULL,
   `role_name` varchar(80) DEFAULT NULL,
@@ -460,7 +462,7 @@ CREATE TABLE `notifications` (
 -- Table structure for table `notification_deliveries`
 --
 
-CREATE TABLE `notification_deliveries` (
+CREATE TABLE IF NOT EXISTS `notification_deliveries` (
   `id` bigint(20) UNSIGNED NOT NULL,
   `notification_id` bigint(20) UNSIGNED NOT NULL,
   `user_id` int(10) UNSIGNED DEFAULT NULL,
@@ -476,7 +478,7 @@ CREATE TABLE `notification_deliveries` (
 -- Table structure for table `notification_reads`
 --
 
-CREATE TABLE `notification_reads` (
+CREATE TABLE IF NOT EXISTS `notification_reads` (
   `id` bigint(20) UNSIGNED NOT NULL,
   `notification_id` bigint(20) UNSIGNED NOT NULL,
   `user_id` int(10) UNSIGNED NOT NULL,
@@ -489,7 +491,7 @@ CREATE TABLE `notification_reads` (
 -- Table structure for table `password_resets`
 --
 
-CREATE TABLE `password_resets` (
+CREATE TABLE IF NOT EXISTS `password_resets` (
   `id` bigint(20) UNSIGNED NOT NULL,
   `user_id` int(10) UNSIGNED NOT NULL,
   `token` varchar(255) NOT NULL,
@@ -504,7 +506,7 @@ CREATE TABLE `password_resets` (
 -- Table structure for table `payment_transactions`
 --
 
-CREATE TABLE `payment_transactions` (
+CREATE TABLE IF NOT EXISTS `payment_transactions` (
   `id` bigint(20) UNSIGNED NOT NULL,
   `donation_id` bigint(20) UNSIGNED DEFAULT NULL,
   `merchant_reference` varchar(120) DEFAULT NULL,
@@ -527,7 +529,7 @@ CREATE TABLE `payment_transactions` (
 -- Table structure for table `payment_webhooks`
 --
 
-CREATE TABLE `payment_webhooks` (
+CREATE TABLE IF NOT EXISTS `payment_webhooks` (
   `id` bigint(20) UNSIGNED NOT NULL,
   `provider` varchar(40) DEFAULT NULL,
   `order_tracking_id` varchar(120) DEFAULT NULL,
@@ -543,7 +545,7 @@ CREATE TABLE `payment_webhooks` (
 -- Table structure for table `permissions`
 --
 
-CREATE TABLE `permissions` (
+CREATE TABLE IF NOT EXISTS `permissions` (
   `id` int(10) UNSIGNED NOT NULL,
   `name` varchar(120) NOT NULL,
   `label` varchar(180) DEFAULT NULL,
@@ -554,7 +556,7 @@ CREATE TABLE `permissions` (
 -- Dumping data for table `permissions`
 --
 
-INSERT INTO `permissions` (`id`, `name`, `label`, `created_at`) VALUES
+INSERT IGNORE INTO `permissions` (`id`, `name`, `label`, `created_at`) VALUES
 (1, 'manage_users', 'Manage users', '2026-12-23 22:05:38'),
 (2, 'manage_content', 'Manage content', '2026-12-23 22:05:38'),
 (3, 'manage_events', 'Manage events', '2026-12-23 22:05:38'),
@@ -571,7 +573,7 @@ INSERT INTO `permissions` (`id`, `name`, `label`, `created_at`) VALUES
 -- Table structure for table `prayer_requests`
 --
 
-CREATE TABLE `prayer_requests` (
+CREATE TABLE IF NOT EXISTS `prayer_requests` (
   `id` bigint(20) UNSIGNED NOT NULL,
   `name` varchar(180) NOT NULL,
   `email` varchar(180) DEFAULT NULL,
@@ -593,7 +595,7 @@ CREATE TABLE `prayer_requests` (
 -- Table structure for table `push_subscriptions`
 --
 
-CREATE TABLE `push_subscriptions` (
+CREATE TABLE IF NOT EXISTS `push_subscriptions` (
   `id` bigint(20) UNSIGNED NOT NULL,
   `user_id` int(10) UNSIGNED DEFAULT NULL,
   `endpoint` varchar(1000) NOT NULL,
@@ -610,7 +612,7 @@ CREATE TABLE `push_subscriptions` (
 -- Table structure for table `roles`
 --
 
-CREATE TABLE `roles` (
+CREATE TABLE IF NOT EXISTS `roles` (
   `id` int(10) UNSIGNED NOT NULL,
   `name` varchar(80) NOT NULL,
   `label` varchar(120) NOT NULL,
@@ -622,7 +624,7 @@ CREATE TABLE `roles` (
 -- Dumping data for table `roles`
 --
 
-INSERT INTO `roles` (`id`, `name`, `label`, `created_at`, `updated_at`) VALUES
+INSERT IGNORE INTO `roles` (`id`, `name`, `label`, `created_at`, `updated_at`) VALUES
 (1, 'super_admin', 'Super Administrator', '2026-12-23 22:05:38', '2026-12-24 14:47:47'),
 (2, 'founder', 'Founder / Vision Bearer', '2026-12-23 22:05:38', '2026-12-24 14:47:47'),
 (3, 'executive_director', 'Executive Director', '2026-12-23 22:05:38', '2026-12-24 14:47:47'),
@@ -650,7 +652,7 @@ INSERT INTO `roles` (`id`, `name`, `label`, `created_at`, `updated_at`) VALUES
 -- Table structure for table `role_permissions`
 --
 
-CREATE TABLE `role_permissions` (
+CREATE TABLE IF NOT EXISTS `role_permissions` (
   `role_id` int(10) UNSIGNED NOT NULL,
   `permission_id` int(10) UNSIGNED NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -659,7 +661,7 @@ CREATE TABLE `role_permissions` (
 -- Dumping data for table `role_permissions`
 --
 
-INSERT INTO `role_permissions` (`role_id`, `permission_id`) VALUES
+INSERT IGNORE INTO `role_permissions` (`role_id`, `permission_id`) VALUES
 (1, 1),
 (1, 2),
 (1, 3),
@@ -729,7 +731,7 @@ INSERT INTO `role_permissions` (`role_id`, `permission_id`) VALUES
 -- Table structure for table `users`
 --
 
-CREATE TABLE `users` (
+CREATE TABLE IF NOT EXISTS `users` (
   `id` int(10) UNSIGNED NOT NULL,
   `name` varchar(180) NOT NULL,
   `email` varchar(180) NOT NULL,
@@ -748,7 +750,7 @@ CREATE TABLE `users` (
 -- Dumping data for table `users`
 --
 
-INSERT INTO `users` (`id`, `name`, `email`, `phone`, `country`, `password_hash`, `avatar_url`, `status`, `email_verified_at`, `last_login_at`, `created_at`, `updated_at`) VALUES
+INSERT IGNORE INTO `users` (`id`, `name`, `email`, `phone`, `country`, `password_hash`, `avatar_url`, `status`, `email_verified_at`, `last_login_at`, `created_at`, `updated_at`) VALUES
 (1, 'Ministry Super Admin', 'admin@altaratthegatesministries.org', '+256787427243', 'Uganda', '$2y$10$Mmj57t9GGDUAgCaGNDQyTOAISagQdRPVmR9TB13sRxjE6UKY4wlEq', NULL, 'active', '2026-12-23 22:05:38', NULL, '2026-12-23 22:05:38', '2026-12-23 22:05:38'),
 (2, 'Founder / Vision Bearer', 'founder@altaratthegatesministries.org', '+256787427243', 'Uganda', '$2y$10$ptHCBcFk9eP/vHMuiHvk0uv9H3C56UZ9xm399qNFavh1WLh36oxwG', NULL, 'active', NULL, NULL, '2026-12-25 08:47:27', '2026-12-25 08:47:27'),
 (3, 'Executive Director Office', 'executive.director@altaratthegatesministries.org', '+256787427243', 'Uganda', '$2y$10$ptHCBcFk9eP/vHMuiHvk0uv9H3C56UZ9xm399qNFavh1WLh36oxwG', NULL, 'active', NULL, NULL, '2026-12-25 08:47:27', '2026-12-25 08:47:27'),
@@ -769,7 +771,7 @@ INSERT INTO `users` (`id`, `name`, `email`, `phone`, `country`, `password_hash`,
 -- Table structure for table `user_password_policy`
 --
 
-CREATE TABLE `user_password_policy` (
+CREATE TABLE IF NOT EXISTS `user_password_policy` (
   `user_id` int(10) UNSIGNED NOT NULL,
   `must_change_password` tinyint(1) NOT NULL DEFAULT 0,
   `updated_at` datetime NOT NULL
@@ -779,7 +781,7 @@ CREATE TABLE `user_password_policy` (
 -- Dumping data for table `user_password_policy`
 --
 
-INSERT INTO `user_password_policy` (`user_id`, `must_change_password`, `updated_at`) VALUES
+INSERT IGNORE INTO `user_password_policy` (`user_id`, `must_change_password`, `updated_at`) VALUES
 (1, 1, '2026-12-24 11:35:18');
 
 -- --------------------------------------------------------
@@ -788,7 +790,7 @@ INSERT INTO `user_password_policy` (`user_id`, `must_change_password`, `updated_
 -- Table structure for table `user_roles`
 --
 
-CREATE TABLE `user_roles` (
+CREATE TABLE IF NOT EXISTS `user_roles` (
   `user_id` int(10) UNSIGNED NOT NULL,
   `role_id` int(10) UNSIGNED NOT NULL,
   `created_at` datetime DEFAULT NULL
@@ -798,7 +800,7 @@ CREATE TABLE `user_roles` (
 -- Dumping data for table `user_roles`
 --
 
-INSERT INTO `user_roles` (`user_id`, `role_id`, `created_at`) VALUES
+INSERT IGNORE INTO `user_roles` (`user_id`, `role_id`, `created_at`) VALUES
 (1, 1, '2026-12-23 22:05:38'),
 (2, 2, '2026-12-25 08:47:27'),
 (3, 3, '2026-12-25 08:47:27'),
@@ -1301,3 +1303,5 @@ COMMIT;
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
 /*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
+
+SET FOREIGN_KEY_CHECKS=1;

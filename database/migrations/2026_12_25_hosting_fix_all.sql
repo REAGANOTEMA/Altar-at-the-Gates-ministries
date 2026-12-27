@@ -1,7 +1,7 @@
-﻿-- 2026_12_25 hosting fix: ensure roles, office accounts, and chatbot/settings tables exist (SAFE/RERUNNABLE)
--- Run on SYSTEM DB (altaratthegate_system)
+-- 2026_12_25 hosting fix: ensure roles, office accounts, and chatbot/settings tables exist (SAFE/RERUNNABLE)
+-- Run on SYSTEM DB (altaratthegate_systems)
 
-CREATE TABLE IF NOT EXISTS roles (
+CREATE TABLE IF NOT EXISTS IF NOT EXISTS roles (
   id INT AUTO_INCREMENT PRIMARY KEY,
   name VARCHAR(80) NOT NULL UNIQUE,
   label VARCHAR(120) NOT NULL,
@@ -9,7 +9,7 @@ CREATE TABLE IF NOT EXISTS roles (
   updated_at DATETIME NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-CREATE TABLE IF NOT EXISTS user_roles (
+CREATE TABLE IF NOT EXISTS IF NOT EXISTS user_roles (
   user_id INT NOT NULL,
   role_id INT NOT NULL,
   created_at DATETIME NULL,
@@ -17,13 +17,13 @@ CREATE TABLE IF NOT EXISTS user_roles (
   KEY idx_ur_role (role_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-CREATE TABLE IF NOT EXISTS user_password_policy (
+CREATE TABLE IF NOT EXISTS IF NOT EXISTS user_password_policy (
   user_id INT PRIMARY KEY,
   must_change_password TINYINT(1) NOT NULL DEFAULT 0,
   updated_at DATETIME NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-CREATE TABLE IF NOT EXISTS login_attempts (
+CREATE TABLE IF NOT EXISTS IF NOT EXISTS login_attempts (
   id BIGINT AUTO_INCREMENT PRIMARY KEY,
   identifier VARCHAR(190) NULL,
   ip_address VARCHAR(64) NULL,
@@ -33,7 +33,7 @@ CREATE TABLE IF NOT EXISTS login_attempts (
   KEY idx_login_ip_time (ip_address, attempted_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-CREATE TABLE IF NOT EXISTS chatbot_settings (
+CREATE TABLE IF NOT EXISTS IF NOT EXISTS chatbot_settings (
   id TINYINT PRIMARY KEY,
   enabled TINYINT(1) NOT NULL DEFAULT 1,
   welcome_message VARCHAR(500) NOT NULL,
@@ -61,7 +61,7 @@ ON DUPLICATE KEY UPDATE
   model=VALUES(model),
   updated_at=VALUES(updated_at);
 
-CREATE TABLE IF NOT EXISTS ai_conversations (
+CREATE TABLE IF NOT EXISTS IF NOT EXISTS ai_conversations (
   id BIGINT AUTO_INCREMENT PRIMARY KEY,
   session_key VARCHAR(128) NOT NULL,
   created_at DATETIME NULL,
@@ -69,7 +69,7 @@ CREATE TABLE IF NOT EXISTS ai_conversations (
   KEY idx_session (session_key)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-CREATE TABLE IF NOT EXISTS ai_messages (
+CREATE TABLE IF NOT EXISTS IF NOT EXISTS ai_messages (
   id BIGINT AUTO_INCREMENT PRIMARY KEY,
   conversation_id BIGINT NOT NULL,
   role VARCHAR(20) NOT NULL,
@@ -78,7 +78,7 @@ CREATE TABLE IF NOT EXISTS ai_messages (
   KEY idx_conv (conversation_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-CREATE TABLE IF NOT EXISTS chatbot_usage (
+CREATE TABLE IF NOT EXISTS IF NOT EXISTS chatbot_usage (
   id BIGINT AUTO_INCREMENT PRIMARY KEY,
   conversation_id BIGINT NULL,
   visitor_hash VARCHAR(128) NULL,
@@ -94,14 +94,14 @@ CREATE TABLE IF NOT EXISTS chatbot_usage (
   KEY idx_status (status)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-CREATE TABLE IF NOT EXISTS chatbot_rate_limits (
+CREATE TABLE IF NOT EXISTS IF NOT EXISTS chatbot_rate_limits (
   visitor_hash VARCHAR(128) PRIMARY KEY,
   window_started_at DATETIME NULL,
   request_count INT NOT NULL DEFAULT 0,
   updated_at DATETIME NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-CREATE TABLE IF NOT EXISTS chatbot_enquiries (
+CREATE TABLE IF NOT EXISTS IF NOT EXISTS chatbot_enquiries (
   id BIGINT AUTO_INCREMENT PRIMARY KEY,
   conversation_id BIGINT NULL,
   name VARCHAR(160) NOT NULL,
@@ -114,7 +114,7 @@ CREATE TABLE IF NOT EXISTS chatbot_enquiries (
   updated_at DATETIME NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-CREATE TABLE IF NOT EXISTS ai_knowledge_base (
+CREATE TABLE IF NOT EXISTS IF NOT EXISTS ai_knowledge_base (
   id INT AUTO_INCREMENT PRIMARY KEY,
   category VARCHAR(120) NOT NULL,
   question VARCHAR(500) NOT NULL,
@@ -126,7 +126,7 @@ CREATE TABLE IF NOT EXISTS ai_knowledge_base (
   updated_at DATETIME NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-CREATE TABLE IF NOT EXISTS notification_reads (
+CREATE TABLE IF NOT EXISTS IF NOT EXISTS notification_reads (
   id BIGINT AUTO_INCREMENT PRIMARY KEY,
   notification_id INT NOT NULL,
   user_id INT NOT NULL,

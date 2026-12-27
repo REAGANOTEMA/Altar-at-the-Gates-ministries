@@ -90,7 +90,7 @@ foreach ($checks as $label => $db) {
         $item['tables_count'] = count($tables);
         $item['tables'] = array_slice($tables, 0, 60);
         $required = $label === 'system'
-            ? ['users','roles','user_roles','contact_inquiries','prayer_requests','donations','chatbot_settings','chatbot_knowledge','chatbot_conversations','chatbot_messages','chatbot_enquiries']
+            ? ['users','roles','user_roles','contact_inquiries','prayer_requests','donations','chatbot_settings','chatbot_knowledge','ai_conversations','ai_messages','chatbot_enquiries','ai_knowledge_base']
             : ['ministry_settings','hero_slides','daily_words','events','leadership'];
         foreach ($required as $t) { if (!in_array($t, $tables, true)) $item['missing'][] = $t; }
         $item['can_select_1'] = (int)$pdo->query('SELECT 1')->fetchColumn() === 1;

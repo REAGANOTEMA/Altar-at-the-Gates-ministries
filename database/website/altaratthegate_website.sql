@@ -8,6 +8,8 @@
 -- PHP Version: 7.4.33
 
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
+SET FOREIGN_KEY_CHECKS=0;
+SET NAMES utf8mb4;
 START TRANSACTION;
 SET time_zone = "+00:00";
 
@@ -27,7 +29,7 @@ SET time_zone = "+00:00";
 -- Table structure for table `announcements`
 --
 
-CREATE TABLE `announcements` (
+CREATE TABLE IF NOT EXISTS `announcements` (
   `id` int(10) UNSIGNED NOT NULL,
   `title` varchar(255) NOT NULL,
   `body` longtext NOT NULL,
@@ -47,7 +49,7 @@ CREATE TABLE `announcements` (
 -- Table structure for table `chairs`
 --
 
-CREATE TABLE `chairs` (
+CREATE TABLE IF NOT EXISTS `chairs` (
   `id` int(10) UNSIGNED NOT NULL,
   `name` varchar(120) NOT NULL,
   `role_name` varchar(80) NOT NULL,
@@ -61,7 +63,7 @@ CREATE TABLE `chairs` (
 -- Dumping data for table `chairs`
 --
 
-INSERT INTO `chairs` (`id`, `name`, `role_name`, `sort_order`, `is_active`, `created_at`, `updated_at`) VALUES
+INSERT IGNORE INTO `chairs` (`id`, `name`, `role_name`, `sort_order`, `is_active`, `created_at`, `updated_at`) VALUES
 (1, 'Chairman, Board of Directors', 'board_chair', 10, 1, '2026-12-24 14:17:16', '2026-12-24 14:47:57'),
 (2, 'Executive Committee Chair', 'committee_chair', 20, 1, '2026-12-24 14:17:16', '2026-12-24 14:47:57'),
 (3, 'Assistant Chairperson', 'assistant_chair', 30, 1, '2026-12-24 14:17:16', '2026-12-24 14:47:57');
@@ -72,7 +74,7 @@ INSERT INTO `chairs` (`id`, `name`, `role_name`, `sort_order`, `is_active`, `cre
 -- Table structure for table `daily_words`
 --
 
-CREATE TABLE `daily_words` (
+CREATE TABLE IF NOT EXISTS `daily_words` (
   `id` int(10) UNSIGNED NOT NULL,
   `title` varchar(255) NOT NULL,
   `scripture_reference` varchar(255) DEFAULT NULL,
@@ -96,7 +98,7 @@ CREATE TABLE `daily_words` (
 -- Dumping data for table `daily_words`
 --
 
-INSERT INTO `daily_words` (`id`, `title`, `scripture_reference`, `scripture_text`, `content`, `author`, `featured_image_url`, `audio_url`, `video_url`, `prayer_points`, `published_at`, `status`, `is_featured`, `amen_count`, `created_by`, `created_at`, `updated_at`) VALUES
+INSERT IGNORE INTO `daily_words` (`id`, `title`, `scripture_reference`, `scripture_text`, `content`, `author`, `featured_image_url`, `audio_url`, `video_url`, `prayer_points`, `published_at`, `status`, `is_featured`, `amen_count`, `created_by`, `created_at`, `updated_at`) VALUES
 (1, 'The First Altar After the Storm', 'Genesis 8:20', 'And Noah builded an altar unto the LORD... and offered burnt offerings on the altar.', 'Genesis foundation: Noah\'s first response after deliverance was worship. An altar is where gratitude becomes surrender and a new beginning is consecrated to God. Before Noah built anything else, he built an altar. In every new season, let the altar come first.', 'Evangelist Catherine Tagoboleka', './imgs/prayer-room.jpeg', NULL, NULL, 'Lord, I build an altar of thanksgiving. Consecrate my new season and let my life rise before You as worship.', '2026-01-01 06:00:00', 'published', 1, 0, NULL, '2026-12-24 01:02:08', '2026-12-24 01:02:08'),
 (2, 'The Altar of Victory', 'Exodus 17:15', 'And Moses built an altar, and called the name of it Jehovahnissi.', 'Exodus foundation: Moses raised an altar after battle and named it The LORD Is My Banner. Some victories are won in prayer before they are seen in public. When God fights for you, raise an altar of remembrance so pride never steals His glory.', 'Evangelist Catherine Tagoboleka', './imgs/prayer-room.jpeg', NULL, NULL, 'Jehovah Nissi, thank You for fighting my battles. I raise remembrance where You gave me victory.', '2026-01-02 06:00:00', 'published', 0, 0, NULL, '2026-12-24 01:02:08', '2026-12-24 01:02:08'),
 (3, 'Keep the Fire Burning', 'Leviticus 6:13', 'The fire shall ever be burning upon the altar; it shall never go out.', 'Leviticus foundation: God commanded that altar fire must never go out. A living prayer life is not occasional; it is maintained. Our 24/7 prayer watches (6am, 9am, 12pm, 3pm, 6pm, 9pm, 12am, 3am) are a commitment to keep the fire burning day and night.', 'Evangelist Catherine Tagoboleka', './imgs/prayer-room.jpeg', NULL, NULL, 'Holy Spirit, keep my prayer fire burning. Make me faithful in watch and intercession.', '2026-01-03 06:00:00', 'published', 0, 0, NULL, '2026-12-24 01:02:08', '2026-12-24 01:02:08'),
@@ -134,7 +136,7 @@ INSERT INTO `daily_words` (`id`, `title`, `scripture_reference`, `scripture_text
 -- Table structure for table `daily_word_comments`
 --
 
-CREATE TABLE `daily_word_comments` (
+CREATE TABLE IF NOT EXISTS `daily_word_comments` (
   `id` bigint(20) UNSIGNED NOT NULL,
   `daily_word_id` int(10) UNSIGNED NOT NULL,
   `user_id` int(10) UNSIGNED DEFAULT NULL,
@@ -152,7 +154,7 @@ CREATE TABLE `daily_word_comments` (
 -- Table structure for table `daily_word_reactions`
 --
 
-CREATE TABLE `daily_word_reactions` (
+CREATE TABLE IF NOT EXISTS `daily_word_reactions` (
   `id` bigint(20) UNSIGNED NOT NULL,
   `daily_word_id` int(10) UNSIGNED NOT NULL,
   `user_id` int(10) UNSIGNED DEFAULT NULL,
@@ -167,7 +169,7 @@ CREATE TABLE `daily_word_reactions` (
 -- Table structure for table `daily_word_reads`
 --
 
-CREATE TABLE `daily_word_reads` (
+CREATE TABLE IF NOT EXISTS `daily_word_reads` (
   `id` bigint(20) UNSIGNED NOT NULL,
   `daily_word_id` int(10) UNSIGNED NOT NULL,
   `user_id` int(10) UNSIGNED DEFAULT NULL,
@@ -181,7 +183,7 @@ CREATE TABLE `daily_word_reads` (
 -- Table structure for table `departments`
 --
 
-CREATE TABLE `departments` (
+CREATE TABLE IF NOT EXISTS `departments` (
   `id` int(10) UNSIGNED NOT NULL,
   `name` varchar(120) NOT NULL,
   `slug` varchar(120) NOT NULL,
@@ -195,7 +197,7 @@ CREATE TABLE `departments` (
 -- Dumping data for table `departments`
 --
 
-INSERT INTO `departments` (`id`, `name`, `slug`, `sort_order`, `is_active`, `created_at`, `updated_at`) VALUES
+INSERT IGNORE INTO `departments` (`id`, `name`, `slug`, `sort_order`, `is_active`, `created_at`, `updated_at`) VALUES
 (1, 'National Gates', 'national-gates', 10, 1, '2026-12-24 14:17:16', '2026-12-24 14:17:16'),
 (2, 'International Gates', 'international-gates', 20, 1, '2026-12-24 14:17:16', '2026-12-24 14:17:16'),
 (3, 'Events', 'events', 30, 1, '2026-12-24 14:17:16', '2026-12-24 14:17:16'),
@@ -213,7 +215,7 @@ INSERT INTO `departments` (`id`, `name`, `slug`, `sort_order`, `is_active`, `cre
 -- Table structure for table `donations`
 --
 
-CREATE TABLE `donations` (
+CREATE TABLE IF NOT EXISTS `donations` (
   `id` bigint(20) UNSIGNED NOT NULL,
   `donor_name` varchar(180) NOT NULL,
   `email` varchar(180) NOT NULL,
@@ -243,7 +245,7 @@ CREATE TABLE `donations` (
 -- Table structure for table `donation_receipts`
 --
 
-CREATE TABLE `donation_receipts` (
+CREATE TABLE IF NOT EXISTS `donation_receipts` (
   `id` bigint(20) UNSIGNED NOT NULL,
   `donation_id` bigint(20) UNSIGNED NOT NULL,
   `receipt_number` varchar(80) NOT NULL,
@@ -257,7 +259,7 @@ CREATE TABLE `donation_receipts` (
 -- Table structure for table `events`
 --
 
-CREATE TABLE `events` (
+CREATE TABLE IF NOT EXISTS `events` (
   `id` int(10) UNSIGNED NOT NULL,
   `title` varchar(255) NOT NULL,
   `slug` varchar(255) NOT NULL,
@@ -285,7 +287,7 @@ CREATE TABLE `events` (
 -- Dumping data for table `events`
 --
 
-INSERT INTO `events` (`id`, `title`, `slug`, `description`, `location`, `start_date`, `end_date`, `start_time`, `end_time`, `banner_url`, `is_featured`, `is_published`, `registration_enabled`, `is_paid`, `price`, `currency`, `capacity`, `template_key`, `created_by`, `created_at`, `updated_at`) VALUES
+INSERT IGNORE INTO `events` (`id`, `title`, `slug`, `description`, `location`, `start_date`, `end_date`, `start_time`, `end_time`, `banner_url`, `is_featured`, `is_published`, `registration_enabled`, `is_paid`, `price`, `currency`, `capacity`, `template_key`, `created_by`, `created_at`, `updated_at`) VALUES
 (1, 'Prophetic Prayer Conference', 'prophetic-prayer-conference', 'Annual prophetic prayer gathering at the Source of the Nile for worship, teaching, and corporate intercession.', 'Source of the River Nile, Jinja', '2026-05-01', NULL, NULL, NULL, NULL, 1, 1, 1, 0, NULL, 'UGX', NULL, NULL, NULL, '2026-12-24 08:02:54', '2026-12-24 08:02:54'),
 (2, 'May 2027 Prayer Conference', 'may-2027-prayer-conference', 'A featured prayer conference at the Source of the River Nile in Jinja, gathering intercessors for altar establishment and prayer movements from 3rd to 8th May 2027.', 'Source of River Nile, Jinja', '2027-05-03', '2027-05-08', NULL, NULL, NULL, 1, 1, 1, 0, NULL, 'UGX', NULL, 'may-2027', NULL, '2026-12-24 14:16:45', '2026-12-24 14:16:45');
 
@@ -295,7 +297,7 @@ INSERT INTO `events` (`id`, `title`, `slug`, `description`, `location`, `start_d
 -- Table structure for table `event_comments`
 --
 
-CREATE TABLE `event_comments` (
+CREATE TABLE IF NOT EXISTS `event_comments` (
   `id` bigint(20) UNSIGNED NOT NULL,
   `event_id` int(10) UNSIGNED NOT NULL,
   `user_id` int(10) UNSIGNED DEFAULT NULL,
@@ -312,7 +314,7 @@ CREATE TABLE `event_comments` (
 -- Table structure for table `event_registrations`
 --
 
-CREATE TABLE `event_registrations` (
+CREATE TABLE IF NOT EXISTS `event_registrations` (
   `id` bigint(20) UNSIGNED NOT NULL,
   `event_id` int(10) UNSIGNED NOT NULL,
   `user_id` int(10) UNSIGNED DEFAULT NULL,
@@ -331,7 +333,7 @@ CREATE TABLE `event_registrations` (
 -- Table structure for table `hero_slides`
 --
 
-CREATE TABLE `hero_slides` (
+CREATE TABLE IF NOT EXISTS `hero_slides` (
   `id` int(10) UNSIGNED NOT NULL,
   `title` varchar(255) NOT NULL,
   `subtitle` text DEFAULT NULL,
@@ -353,7 +355,7 @@ CREATE TABLE `hero_slides` (
 -- Dumping data for table `hero_slides`
 --
 
-INSERT INTO `hero_slides` (`id`, `title`, `subtitle`, `cta_primary_label`, `cta_primary_link`, `cta_secondary_label`, `cta_secondary_link`, `media_type`, `media_url`, `fallback_image_url`, `duration_ms`, `sort_order`, `is_active`, `created_at`, `updated_at`) VALUES
+INSERT IGNORE INTO `hero_slides` (`id`, `title`, `subtitle`, `cta_primary_label`, `cta_primary_link`, `cta_secondary_label`, `cta_secondary_link`, `media_type`, `media_url`, `fallback_image_url`, `duration_ms`, `sort_order`, `is_active`, `created_at`, `updated_at`) VALUES
 (1, 'Restoring Godly Altars. Redeeming Gates. Transforming Nations.', 'A prayer-driven altar ministry raising intercessors, dismantling evil altars and establishing godly altars across Uganda and the nations.', 'Join the Prayer Movement', '/contact', 'Partner With Us', '/partner', 'image', './imgs/all-members-and-directors-group-images.jpeg', './imgs/all-members-and-directors-group-images.jpeg', 7000, 1, 1, '2026-12-24 00:18:02', '2026-12-24 00:18:02'),
 (2, 'From the Source of the Nile to the Nations', 'Discover the prophetic and intercessory mandate of Altar at the Gates Ministries.', 'Explore Our Gates', '/gates/national', 'Discover Our Mission', '/about', 'image', './imgs/source-of-the-River-Nile.jpg', './imgs/source-of-the-River-Nile.jpg', 7000, 2, 1, '2026-12-24 00:18:02', '2026-12-24 00:18:02'),
 (3, 'Raising a Generation of Intercessors', 'Join a global prayer movement committed to spiritual restoration and national transformation.', 'Join the Movement', '/contact', 'Upcoming Events', '/events', 'image', './imgs/vision-bearer-teaching-intercessors-also-use-this-image-because-it-is-the-best-of-her.jpeg', './imgs/vision-bearer-teaching-intercessors-also-use-this-image-because-it-is-the-best-of-her.jpeg', 7000, 3, 1, '2026-12-24 00:18:02', '2026-12-24 00:18:02'),
@@ -366,7 +368,7 @@ INSERT INTO `hero_slides` (`id`, `title`, `subtitle`, `cta_primary_label`, `cta_
 -- Table structure for table `international_gates`
 --
 
-CREATE TABLE `international_gates` (
+CREATE TABLE IF NOT EXISTS `international_gates` (
   `id` int(10) UNSIGNED NOT NULL,
   `name` varchar(180) NOT NULL,
   `slug` varchar(180) NOT NULL,
@@ -390,7 +392,7 @@ CREATE TABLE `international_gates` (
 -- Dumping data for table `international_gates`
 --
 
-INSERT INTO `international_gates` (`id`, `name`, `slug`, `location`, `country`, `leader_name`, `spiritual_significance`, `scripture_ref`, `scripture_text`, `description`, `activities_json`, `focus`, `image_url`, `sort_order`, `is_active`, `created_at`, `updated_at`) VALUES
+INSERT IGNORE INTO `international_gates` (`id`, `name`, `slug`, `location`, `country`, `leader_name`, `spiritual_significance`, `scripture_ref`, `scripture_text`, `description`, `activities_json`, `focus`, `image_url`, `sort_order`, `is_active`, `created_at`, `updated_at`) VALUES
 (1, 'South Sudan - Nile Gate', 'south-sudan-nile-gate', 'South Sudan', 'South Sudan', 'Pr. Jok', 'Strategic gate covering the Nile corridor, with regular prayer meetings and intercession for the nation.', 'Isaiah 52:7', 'How beautiful upon the mountains.', 'Nile corridor intercession for South Sudan.', '[\"Nile corridor intercession\", \"Prayer meetings for national peace\", \"Altar establishment initiatives\"]', 'Peace, healing and spiritual restoration.', './imgs/South Sudan - Nile Gate.jpeg', 1, 1, '2026-12-24 08:02:54', '2026-12-24 08:02:54'),
 (2, 'Tanzania - Dar es Salaam Gate', 'tanzania-dar-es-salaam-gate', 'Dar es Salaam', 'Tanzania', 'Prophetess Pamela', 'A coastal gate for regional intercession and prayer movements in Tanzania.', 'Psalm 24:1', 'The earth is the LORD\'s.', 'Coastal intercession and regional prayer movements.', '[\"Coastal intercession\", \"Regional prayer movements\", \"Leadership partnership\"]', 'Coastal intercession and regional prayer movements.', './imgs/Tanzania - Dar es Salaam Gate.jpg', 2, 1, '2026-12-24 08:02:54', '2026-12-24 08:02:54'),
 (3, 'Kenya - Malindi Gate', 'kenya-malindi-gate', 'Malindi', 'Kenya', 'Pr. Dan Nganga', 'A maritime gate addressing coastal strongholds through prayer and altar ministry.', 'Psalm 107:23-24', 'They that go down to the sea in ships...', 'Maritime gate intercession in Kenya.', '[\"Maritime gate intercession\", \"Prayer gatherings\", \"Regional partnerships\"]', 'Maritime gates and coastal strongholds.', './imgs/Kenya - Malindi.webp', 3, 1, '2026-12-24 08:02:54', '2026-12-24 08:02:54'),
@@ -403,7 +405,7 @@ INSERT INTO `international_gates` (`id`, `name`, `slug`, `location`, `country`, 
 -- Table structure for table `leadership_members`
 --
 
-CREATE TABLE `leadership_members` (
+CREATE TABLE IF NOT EXISTS `leadership_members` (
   `id` int(10) UNSIGNED NOT NULL,
   `name` varchar(180) NOT NULL,
   `title` varchar(255) DEFAULT NULL,
@@ -420,7 +422,7 @@ CREATE TABLE `leadership_members` (
 -- Dumping data for table `leadership_members`
 --
 
-INSERT INTO `leadership_members` (`id`, `name`, `title`, `role_category`, `bio`, `photo_url`, `sort_order`, `is_published`, `created_at`, `updated_at`) VALUES
+INSERT IGNORE INTO `leadership_members` (`id`, `name`, `title`, `role_category`, `bio`, `photo_url`, `sort_order`, `is_published`, `created_at`, `updated_at`) VALUES
 (1, 'Evangelist Catherine Miriam Atiang Tagoboleka', 'Executive Director / Vision Bearer / Founder', 'executive', 'Evangelist Catherine Miriam Atiang Tagoboleka is the Vision Bearer and Executive Director of Altar at the Gates Ministries Uganda. In 2015, she received a divine instruction to deal with spiritual gates and evil altars. The ministry was founded in 2016 and officially launched in 2017 at the Source of the River Nile in Jinja, Uganda.', './imgs/vision-bearer-teaching-intercessors-also-use-this-image-because-it-is-the-best-of-her.jpeg', 1, 1, '2026-12-24 00:18:02', '2026-12-24 00:18:02'),
 (2, 'Pastor Samuel Ogwang', 'Personal Assistant to the Executive Director / Board Member', 'board', 'Provides administrative and ministry support to the Executive Director and serves on the Board of Directors.', './imgs/team-group-photo.jpg', 2, 1, '2026-12-24 00:18:02', '2026-12-24 00:18:02'),
 (3, 'Pastor Ben Onono', 'Board Member', 'board', 'Board member serving the ministry mission and governance.', './imgs/committee/WhatsApp Image 2026-05-08 at 11.54.46 AM.jpeg', 3, 1, '2026-12-24 00:18:02', '2026-12-24 00:18:02'),
@@ -491,7 +493,7 @@ INSERT INTO `leadership_members` (`id`, `name`, `title`, `role_category`, `bio`,
 -- Table structure for table `login_attempts`
 --
 
-CREATE TABLE `login_attempts` (
+CREATE TABLE IF NOT EXISTS `login_attempts` (
   `id` bigint(20) UNSIGNED NOT NULL,
   `identifier` varchar(190) NOT NULL,
   `ip_address` varchar(64) DEFAULT NULL,
@@ -505,7 +507,7 @@ CREATE TABLE `login_attempts` (
 -- Table structure for table `media_assets`
 --
 
-CREATE TABLE `media_assets` (
+CREATE TABLE IF NOT EXISTS `media_assets` (
   `id` int(10) UNSIGNED NOT NULL,
   `title` varchar(255) NOT NULL,
   `file_url` varchar(500) NOT NULL,
@@ -530,7 +532,7 @@ CREATE TABLE `media_assets` (
 -- Table structure for table `media_library`
 --
 
-CREATE TABLE `media_library` (
+CREATE TABLE IF NOT EXISTS `media_library` (
   `id` int(10) UNSIGNED NOT NULL,
   `title` varchar(255) NOT NULL,
   `file_name` varchar(255) NOT NULL,
@@ -552,7 +554,7 @@ CREATE TABLE `media_library` (
 -- Table structure for table `ministry_settings`
 --
 
-CREATE TABLE `ministry_settings` (
+CREATE TABLE IF NOT EXISTS `ministry_settings` (
   `id` int(10) UNSIGNED NOT NULL,
   `setting_key` varchar(120) NOT NULL,
   `setting_value` text DEFAULT NULL,
@@ -564,7 +566,7 @@ CREATE TABLE `ministry_settings` (
 -- Dumping data for table `ministry_settings`
 --
 
-INSERT INTO `ministry_settings` (`id`, `setting_key`, `setting_value`, `updated_at`, `created_at`) VALUES
+INSERT IGNORE INTO `ministry_settings` (`id`, `setting_key`, `setting_value`, `updated_at`, `created_at`) VALUES
 (1, 'ministry_name', 'Altar at the Gates Ministries Uganda', '2026-12-24 01:02:08', '2026-12-24 00:18:02'),
 (2, 'tagline', 'Restoring Godly Altars. Redeeming Gates. Transforming Nations.', '2026-12-24 01:02:08', '2026-12-24 00:18:02'),
 (3, 'email', 'altaratthegatesministries@gmail.com', '2026-12-24 01:02:08', '2026-12-24 00:18:02'),
@@ -585,7 +587,7 @@ INSERT INTO `ministry_settings` (`id`, `setting_key`, `setting_value`, `updated_
 -- Table structure for table `missions`
 --
 
-CREATE TABLE `missions` (
+CREATE TABLE IF NOT EXISTS `missions` (
   `id` int(10) UNSIGNED NOT NULL,
   `title` varchar(255) NOT NULL,
   `slug` varchar(255) NOT NULL,
@@ -607,7 +609,7 @@ CREATE TABLE `missions` (
 -- Dumping data for table `missions`
 --
 
-INSERT INTO `missions` (`id`, `title`, `slug`, `location`, `gate`, `date_label`, `start_date`, `description`, `highlights_json`, `lead_minister`, `cover_image_url`, `gallery_json`, `is_published`, `created_at`, `updated_at`) VALUES
+INSERT IGNORE INTO `missions` (`id`, `title`, `slug`, `location`, `gate`, `date_label`, `start_date`, `description`, `highlights_json`, `lead_minister`, `cover_image_url`, `gallery_json`, `is_published`, `created_at`, `updated_at`) VALUES
 (1, 'Agoro Rock Hills, Lamwo', 'agoro-rock-hills-lamwo', 'Lamwo District, Uganda', 'Northern Gate', 'Mission Assignment', NULL, 'Border intercession at a critical northern gate, standing in prayer for Uganda and South Sudan.', '[\"Border intercession\", \"Mountain prayer expeditions\", \"Regional prayer mobilization\"]', 'Evangelist Catherine Tagoboleka', './imgs/agoro-mountain.jpg', NULL, 1, '2026-12-24 08:02:54', '2026-12-24 08:02:54'),
 (2, 'Mt. Rwenzori', 'mt-rwenzori', 'Rwenzori Mountains, Uganda', 'Western Gate', 'Mission Assignment', NULL, 'Prayer expedition to the Mountains of the Moon for territorial intercession and altar establishment.', '[\"Mountain prayer expeditions\", \"Altar establishment\", \"Prophetic declarations\"]', 'Evangelist Catherine Tagoboleka', './imgs/rwenzori-high-mountain.jpg', NULL, 1, '2026-12-24 08:02:54', '2026-12-24 08:02:54'),
 (3, 'Mt. Elgon, Wagagai Peak', 'mt-elgon-mission', 'Mt. Elgon, Uganda', 'Eastern Region', 'Mission Assignment', NULL, 'High-place intercession at Wagagai Peak, contending for regional transformation.', '[\"Mountain prayer expeditions\", \"Territorial intercession\", \"Altar establishment\"]', 'Evangelist Catherine Tagoboleka', './imgs/Mountain-Elgon.jpg', NULL, 1, '2026-12-24 08:02:54', '2026-12-24 08:02:54'),
@@ -624,7 +626,7 @@ INSERT INTO `missions` (`id`, `title`, `slug`, `location`, `gate`, `date_label`,
 -- Table structure for table `national_gates`
 --
 
-CREATE TABLE `national_gates` (
+CREATE TABLE IF NOT EXISTS `national_gates` (
   `id` int(10) UNSIGNED NOT NULL,
   `name` varchar(180) NOT NULL,
   `slug` varchar(180) NOT NULL,
@@ -646,7 +648,7 @@ CREATE TABLE `national_gates` (
 -- Dumping data for table `national_gates`
 --
 
-INSERT INTO `national_gates` (`id`, `name`, `slug`, `location`, `leader_name`, `spiritual_significance`, `scripture_ref`, `scripture_text`, `description`, `activities_json`, `image_url`, `sort_order`, `is_active`, `created_at`, `updated_at`) VALUES
+INSERT IGNORE INTO `national_gates` (`id`, `name`, `slug`, `location`, `leader_name`, `spiritual_significance`, `scripture_ref`, `scripture_text`, `description`, `activities_json`, `image_url`, `sort_order`, `is_active`, `created_at`, `updated_at`) VALUES
 (1, 'Eastern Gate - Source of the River Nile', 'eastern-gate-source-of-the-nile', 'Jinja, Uganda', NULL, 'The birthplace of the ministry and headquarters altar. A strategic entry point for East Africa.', 'Psalm 87:7', 'All my springs are in you.', 'Headquarters altar and prayer center at the Source of the River Nile.', '[\"Biannual prayer conferences in May and November\", \"Headquarters altar maintenance\", \"Intercessor training center\"]', './imgs/source-of-the-River-Nile.jpg', 1, 1, '2026-12-24 08:02:54', '2026-12-24 08:02:54'),
 (2, 'Southern Gate - Equator Zero Point, Kayabwe', 'southern-gate-equator-zero-point', 'Kayabwe, Uganda', NULL, 'A strategic spiritual gate representing balance and global connectivity.', 'Psalm 24:1', 'The earth is the LORD\'s.', 'Equator gate assignment for prophetic declarations and intercession.', '[\"Regular prayer missions\", \"Prophetic declarations over nations\", \"Spiritual mapping assignments\"]', './imgs/Uganda_Equator_at_Kikorongo_equator_line_in_Kasese_District_02.jpg', 2, 1, '2026-12-24 08:02:54', '2026-12-24 08:02:54'),
 (3, 'Western Gate - Rwenzori Mountain Range', 'western-gate-rwenzori-mountains', 'Rwenzori, Uganda', NULL, 'The Mountains of the Moon, an ancient high place and territorial stronghold requiring intercession.', 'Psalm 121:1', 'I lift up my eyes to the mountains.', 'Western gate intercession and mountain prayer expeditions.', '[\"Western Gate Conference\", \"Mountain prayer expeditions\", \"Altar establishment missions\"]', './imgs/rwenzori-high-mountain.jpg', 3, 1, '2026-12-24 08:02:54', '2026-12-24 08:02:54'),
@@ -658,7 +660,7 @@ INSERT INTO `national_gates` (`id`, `name`, `slug`, `location`, `leader_name`, `
 -- Table structure for table `newsletter_subscribers`
 --
 
-CREATE TABLE `newsletter_subscribers` (
+CREATE TABLE IF NOT EXISTS `newsletter_subscribers` (
   `id` int(10) UNSIGNED NOT NULL,
   `email` varchar(180) NOT NULL,
   `name` varchar(180) DEFAULT NULL,
@@ -674,7 +676,7 @@ CREATE TABLE `newsletter_subscribers` (
 -- Table structure for table `notifications`
 --
 
-CREATE TABLE `notifications` (
+CREATE TABLE IF NOT EXISTS `notifications` (
   `id` bigint(20) UNSIGNED NOT NULL,
   `user_id` int(10) UNSIGNED DEFAULT NULL,
   `role_name` varchar(80) DEFAULT NULL,
@@ -693,7 +695,7 @@ CREATE TABLE `notifications` (
 -- Table structure for table `notification_reads`
 --
 
-CREATE TABLE `notification_reads` (
+CREATE TABLE IF NOT EXISTS `notification_reads` (
   `id` bigint(20) UNSIGNED NOT NULL,
   `notification_id` bigint(20) UNSIGNED NOT NULL,
   `user_id` int(10) UNSIGNED NOT NULL,
@@ -706,7 +708,7 @@ CREATE TABLE `notification_reads` (
 -- Table structure for table `payment_transactions`
 --
 
-CREATE TABLE `payment_transactions` (
+CREATE TABLE IF NOT EXISTS `payment_transactions` (
   `id` bigint(20) UNSIGNED NOT NULL,
   `donation_id` bigint(20) UNSIGNED DEFAULT NULL,
   `merchant_reference` varchar(120) DEFAULT NULL,
@@ -729,7 +731,7 @@ CREATE TABLE `payment_transactions` (
 -- Table structure for table `payment_webhooks`
 --
 
-CREATE TABLE `payment_webhooks` (
+CREATE TABLE IF NOT EXISTS `payment_webhooks` (
   `id` bigint(20) UNSIGNED NOT NULL,
   `provider` varchar(40) DEFAULT NULL,
   `order_tracking_id` varchar(120) DEFAULT NULL,
@@ -745,7 +747,7 @@ CREATE TABLE `payment_webhooks` (
 -- Table structure for table `permissions`
 --
 
-CREATE TABLE `permissions` (
+CREATE TABLE IF NOT EXISTS `permissions` (
   `id` int(10) UNSIGNED NOT NULL,
   `name` varchar(120) NOT NULL,
   `label` varchar(180) DEFAULT NULL,
@@ -756,7 +758,7 @@ CREATE TABLE `permissions` (
 -- Dumping data for table `permissions`
 --
 
-INSERT INTO `permissions` (`id`, `name`, `label`, `created_at`) VALUES
+INSERT IGNORE INTO `permissions` (`id`, `name`, `label`, `created_at`) VALUES
 (1, 'manage_users', 'Manage users', '2026-12-24 14:17:16'),
 (2, 'manage_content', 'Manage content', '2026-12-24 14:17:16'),
 (3, 'manage_events', 'Manage events', '2026-12-24 14:17:16'),
@@ -773,7 +775,7 @@ INSERT INTO `permissions` (`id`, `name`, `label`, `created_at`) VALUES
 -- Table structure for table `roles`
 --
 
-CREATE TABLE `roles` (
+CREATE TABLE IF NOT EXISTS `roles` (
   `id` int(10) UNSIGNED NOT NULL,
   `name` varchar(80) NOT NULL,
   `label` varchar(120) NOT NULL,
@@ -785,7 +787,7 @@ CREATE TABLE `roles` (
 -- Dumping data for table `roles`
 --
 
-INSERT INTO `roles` (`id`, `name`, `label`, `created_at`, `updated_at`) VALUES
+INSERT IGNORE INTO `roles` (`id`, `name`, `label`, `created_at`, `updated_at`) VALUES
 (1, 'member', 'Registered Member', '2026-12-24 14:17:16', '2026-12-24 14:47:57'),
 (2, 'super_admin', 'Super Administrator', '2026-12-24 14:17:16', '2026-12-24 14:47:57'),
 (3, 'founder', 'Founder / Vision Bearer', '2026-12-24 14:17:16', '2026-12-24 14:47:57'),
@@ -813,7 +815,7 @@ INSERT INTO `roles` (`id`, `name`, `label`, `created_at`, `updated_at`) VALUES
 -- Table structure for table `role_permissions`
 --
 
-CREATE TABLE `role_permissions` (
+CREATE TABLE IF NOT EXISTS `role_permissions` (
   `role_id` int(10) UNSIGNED NOT NULL,
   `permission_id` int(10) UNSIGNED NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -822,7 +824,7 @@ CREATE TABLE `role_permissions` (
 -- Dumping data for table `role_permissions`
 --
 
-INSERT INTO `role_permissions` (`role_id`, `permission_id`) VALUES
+INSERT IGNORE INTO `role_permissions` (`role_id`, `permission_id`) VALUES
 (5, 2),
 (5, 3),
 (5, 9),
@@ -856,7 +858,7 @@ INSERT INTO `role_permissions` (`role_id`, `permission_id`) VALUES
 -- Table structure for table `testimonies`
 --
 
-CREATE TABLE `testimonies` (
+CREATE TABLE IF NOT EXISTS `testimonies` (
   `id` int(10) UNSIGNED NOT NULL,
   `name` varchar(180) NOT NULL,
   `location` varchar(180) DEFAULT NULL,
@@ -873,7 +875,7 @@ CREATE TABLE `testimonies` (
 -- Table structure for table `user_password_policy`
 --
 
-CREATE TABLE `user_password_policy` (
+CREATE TABLE IF NOT EXISTS `user_password_policy` (
   `user_id` int(10) UNSIGNED NOT NULL,
   `must_change_password` tinyint(1) NOT NULL DEFAULT 0,
   `updated_at` datetime NOT NULL
@@ -1317,3 +1319,5 @@ COMMIT;
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
 /*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
+
+SET FOREIGN_KEY_CHECKS=1;
