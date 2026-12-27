@@ -30,28 +30,17 @@ function env_value_is_placeholder(string $v): bool {
 }
 
 function load_env(string $path): void {
-    $primary = $path;
-    $production = dirname($path) . '/.env.production';
-
-    $host = strtolower((string)($_SERVER['HTTP_HOST'] ?? $_SERVER['SERVER_NAME'] ?? ''));
-    $host = preg_replace('/:\d+$/', '', $host) ?: $host;
-    $isLocalHost = $host === '' || in_array($host, ['localhost', '127.0.0.1', '::1'], true) || str_ends_with($host, '.local') || str_ends_with($host, '.test');
-
-    $candidates = [];
-    // On real hosts prefer production env values; on local prefer .env.
-    if (!$isLocalHost) {
-        $candidates[] = $production;
-        $candidates[] = $primary;
-    } else {
-        $candidates[] = $primary;
-        $candidates[] = $production;
+    // Select exactly one file. Never merge development secrets into production.
+    // APP_ENV must be set by the hosting process to opt into development.
+    $mode = getenv('APP_ENV') ?: 'production';
+    if (!in_array($mode, ['production', 'development', 'test'], true)) {
+        throw new RuntimeException('Invalid application environment.');
     }
-    // Also consider common server locations (document root / backend).
-    $root = dirname($path);
-    $candidates[] = $root . '/.env';
-    $candidates[] = $root . '/.env.production';
-    $candidates[] = dirname(__DIR__) . '/.env';
-    $candidates[] = dirname(__DIR__) . '/.env.production';
+    $selected = $mode === 'production' ? dirname($path) . '/.env.production' : $path;
+    if (!is_file($selected) || !is_readable($selected)) {
+        throw new RuntimeException('Application environment file is unavailable.');
+    }
+    $candidates = [$selected];
 
     $seen = [];
     foreach ($candidates as $selected) {
@@ -62,6 +51,7 @@ function load_env(string $path): void {
         if ($lines === false) continue;
         foreach ($lines as $line) {
             $line = trim((string)$line);
+            $line = preg_replace('/^\\xEF\\xBB\\xBF/', '', $line) ?? $line;
             if ($line === '' || str_starts_with($line, '#')) continue;
             if (str_starts_with($line, 'export ')) $line = trim(substr($line, 7));
             if (!str_contains($line, '=')) continue;

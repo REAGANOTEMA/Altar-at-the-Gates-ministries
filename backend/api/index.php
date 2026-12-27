@@ -264,10 +264,5 @@ try {
     $code = is_int($e->getCode()) && $e->getCode() >= 400 && $e->getCode() < 600 ? $e->getCode() : 500;
     app_log('api_error', ['path' => $path, 'method' => $method, 'error' => $e->getMessage(), 'file' => $e->getFile(), 'line' => $e->getLine()]);
     $payload = ['message' => $code === 500 ? 'Server error. Please try again or contact support.' : $e->getMessage()];
-    $cfg = require __DIR__ . '/../config/config.php';
-    if (($cfg['app_env'] ?? 'local') !== 'production') {
-        $payload['debug'] = $e->getMessage();
-        $payload['debug_file'] = basename($e->getFile()) . ':' . $e->getLine();
-    }
     json_response($payload, $code);
 }

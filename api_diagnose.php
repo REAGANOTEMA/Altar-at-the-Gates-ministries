@@ -76,52 +76,22 @@ $report = [
         'api_settings_public' => null,
     ],
 ];
-$appBootstrap = $root . '/backend/config/bootstrap.php';
-$appDb = $root . '/backend/config/database.php';
-$appConfig = $root . '/backend/config/config.php';
-$canUseApp = is_file($appBootstrap) && is_file($appDb) && is_file($appConfig);
-if ($canUseApp) {
-    require_once $appBootstrap;
-    require_once $appDb;
-    if (function_exists('load_env')) load_env($envPath);
-}
-
 $checks = [
     'website' => ['host'=>$env['DB_HOST']??'localhost','port'=>$env['DB_PORT']??'3306','name'=>$env['DB_WEBSITE_NAME']??($env['DB_NAME']??''),'user'=>$env['DB_WEBSITE_USER']??($env['DB_USER']??''),'pass'=>$env['DB_WEBSITE_PASS']??($env['DB_PASS']??'')],
-    'system'  => ['host'=>$env['DB_HOST']??'localhost','port'=>$env['DB_PORT']??'3306','name'=>$env['DB_SYSTEM_NAME']??'','user'=>$env['DB_SYSTEM_USER']??'','pass'=>$env['DB_SYSTEM_PASS']??''],
+    'system'  => ['host'=>$env['DB_HOST']??'localhost','port'=>$env['DB_PORT']??'3306','name'=>$env['DB_SYSTEM_NAME']??'','user'=>$env['DB_SYSTEM_USER']??($env['DB_WEBSITE_USER']??($env['DB_USER']??'')),'pass'=>$env['DB_SYSTEM_PASS']??($env['DB_WEBSITE_PASS']??($env['DB_PASS']??''))],
 ];
-if ($canUseApp && function_exists('app_config')) {
-    $cfg = app_config();
-    $checks['website'] = $cfg['db']['website'] ?? $checks['website'];
-    $checks['system'] = $cfg['db']['system'] ?? $checks['system'];
-    $report['config_resolved'] = [
-        'app_env' => $cfg['app_env'] ?? null,
-        'app_url' => $cfg['app_url'] ?? null,
-        'db_host' => $cfg['db']['host'] ?? null,
-        'db_port' => $cfg['db']['port'] ?? null,
-        'website_db' => $cfg['db']['website']['name'] ?? null,
-        'website_user' => $cfg['db']['website']['user'] ?? null,
-        'system_db' => $cfg['db']['system']['name'] ?? null,
-        'system_user' => $cfg['db']['system']['user'] ?? null,
-    ];
-}
-
 foreach ($checks as $label => $db) {
-    $item = ['ok'=>false,'host'=>$db['host']??null,'port'=>$db['port']??null,'name'=>$db['name']??null,'user'=>$db['user']??null,'error'=>null,'tables_count'=>0,'tables'=>[],'missing'=>[]];
+    $item = ['ok'=>false,'host'=>$db['host'],'port'=>$db['port'],'name'=>$db['name'],'user'=>$db['user'],'error'=>null,'tables_count'=>0,'tables'=>[],'missing'=>[]];
     try {
-        if ($canUseApp && function_exists('db_connect')) {
-            $pdo = db_connect($db);
-        } else {
-            $dsn = "mysql:host={$db['host']};port={$db['port']};dbname={$db['name']};charset=utf8mb4";
-            $pdo = new PDO($dsn, (string)($db['user'] ?? ''), (string)($db['pass'] ?? ''), [PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION, PDO::ATTR_TIMEOUT=>8, PDO::ATTR_DEFAULT_FETCH_MODE=>PDO::FETCH_ASSOC]);
-        }
+        $dsn = "mysql:host={$db['host']};port={$db['port']};dbname={$db['name']};charset=utf8mb4";
+        $pdo = new PDO($dsn, (string)$db['user'], (string)$db['pass'], [PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION, PDO::ATTR_TIMEOUT=>8, PDO::ATTR_DEFAULT_FETCH_MODE=>PDO::FETCH_ASSOC]);
         $item['ok'] = true;
         $tables = $pdo->query("SHOW TABLES")->fetchAll(PDO::FETCH_COLUMN) ?: [];
         $item['tables_count'] = count($tables);
         $item['tables'] = array_slice($tables, 0, 60);
         $required = $label === 'system'
-            ? ['users','roles','user_roles','contact_inquiries','prayer_requests','donations','chatbot_settings','chatbot_knowledge','chatbot_conversations','chatbot_messages','chatbot_enquiries','password_resets','member_profiles']
-            : ['ministry_settings','hero_slides','daily_words','events','leadership_members','national_gates','international_gates','missions','testimonies'];
+            ? ['users','roles','user_roles','contact_inquiries','prayer_requests','donations','chatbot_settings','chatbot_knowledge','chatbot_conversations','chatbot_messages','chatbot_enquiries']
+            : ['ministry_settings','hero_slides','daily_words','events','leadership'];
         foreach ($required as $t) { if (!in_array($t, $tables, true)) $item['missing'][] = $t; }
         $item['can_select_1'] = (int)$pdo->query('SELECT 1')->fetchColumn() === 1;
     } catch (Throwable $e) {

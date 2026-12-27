@@ -1,7 +1,6 @@
 <?php
 declare(strict_types=1);
 
-// Ensure env is loaded even when config is included standalone.
 if (!function_exists('load_env')) {
     $bootstrap = __DIR__ . '/bootstrap.php';
     if (is_file($bootstrap)) require_once $bootstrap;
@@ -10,27 +9,33 @@ if (function_exists('load_env')) {
     load_env(dirname(__DIR__, 2) . '/.env');
 }
 
-$host = getenv('DB_HOST') ?: 'localhost';
-$port = getenv('DB_PORT') ?: '3306';
+$host = trim((string)(getenv('DB_HOST') ?: ''));
+if ($host === '') $host = 'altaratthegatesministries.org';
+$port = trim((string)(getenv('DB_PORT') ?: '')) ?: '3306';
 $charset = 'utf8mb4';
 
-$websiteName = getenv('DB_WEBSITE_NAME') ?: (getenv('DB_NAME') ?: 'altaratthegate_website');
-$websiteUser = getenv('DB_WEBSITE_USER') ?: (getenv('DB_USER') ?: 'root');
+$websiteName = trim((string)(getenv('DB_WEBSITE_NAME') ?: getenv('DB_NAME') ?: '')) ?: 'altaratthegate_website';
+$websiteUser = trim((string)(getenv('DB_WEBSITE_USER') ?: getenv('DB_USER') ?: '')) ?: 'altaratthegate_website';
 $websitePass = getenv('DB_WEBSITE_PASS');
-if ($websitePass === false || $websitePass === null) { $websitePass = getenv('DB_PASS') ?: ''; }
+if ($websitePass === false || $websitePass === null || $websitePass === '') { $websitePass = (string)(getenv('DB_PASS') ?: ''); }
+$websiteHost = trim((string)(getenv('DB_WEBSITE_HOST') ?: '')) ?: $host;
+$websitePort = trim((string)(getenv('DB_WEBSITE_PORT') ?: '')) ?: $port;
 
-$systemName = getenv('DB_SYSTEM_NAME') ?: 'altaratthegate_system';
-$systemUser = getenv('DB_SYSTEM_USER') ?: $websiteUser;
+$systemName = trim((string)(getenv('DB_SYSTEM_NAME') ?: '')) ?: 'altaratthegate_system';
+$systemUser = trim((string)(getenv('DB_SYSTEM_USER') ?: '')) ?: 'altaratthegate_system';
 $systemPass = getenv('DB_SYSTEM_PASS');
-if ($systemPass === false || $systemPass === null) { $systemPass = $websitePass; }
+if ($systemPass === false || $systemPass === null || $systemPass === '') { $systemPass = (string)$websitePass; }
+$systemHost = trim((string)(getenv('DB_SYSTEM_HOST') ?: '')) ?: $host;
+$systemPort = trim((string)(getenv('DB_SYSTEM_PORT') ?: '')) ?: $port;
 
 $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
-$detectedHost = $_SERVER['HTTP_HOST'] ?? 'localhost';
-$appUrl = rtrim(getenv('APP_URL') ?: ($scheme . '://' . $detectedHost), '/');
-$frontendUrl = rtrim(getenv('FRONTEND_URL') ?: $appUrl, '/');
+$detectedHost = $_SERVER['HTTP_HOST'] ?? 'altaratthegatesministries.org';
+$appUrl = rtrim((string)(getenv('APP_URL') ?: ($scheme . '://' . $detectedHost)), '/');
+$frontendUrl = rtrim((string)(getenv('FRONTEND_URL') ?: $appUrl), '/');
 
 $appEnv = getenv('APP_ENV') ?: 'production';
-$appKey = getenv('APP_KEY') ?: '';
+$appKey = (string)(getenv('APP_KEY') ?: '');
+
 return [
     'app_name' => 'Altar at the Gates Ministries',
     'app_env' => $appEnv,
@@ -44,10 +49,20 @@ return [
         'user' => $websiteUser,
         'pass' => $websitePass,
         'website' => [
-            'host' => $host, 'port' => $port, 'name' => $websiteName, 'user' => $websiteUser, 'pass' => (string)$websitePass, 'charset' => $charset,
+            'host' => $websiteHost,
+            'port' => $websitePort,
+            'name' => $websiteName,
+            'user' => $websiteUser,
+            'pass' => (string)$websitePass,
+            'charset' => $charset,
         ],
         'system' => [
-            'host' => $host, 'port' => $port, 'name' => $systemName, 'user' => $systemUser, 'pass' => (string)$systemPass, 'charset' => $charset,
+            'host' => $systemHost,
+            'port' => $systemPort,
+            'name' => $systemName,
+            'user' => $systemUser,
+            'pass' => (string)$systemPass,
+            'charset' => $charset,
         ],
     ],
     'jwt_secret' => $appKey,

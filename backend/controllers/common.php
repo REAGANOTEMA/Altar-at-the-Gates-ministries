@@ -46,13 +46,14 @@ function list_table(PDO $pdo, string $table, string $order = 'id DESC', int $lim
 
 function table_columns(PDO $pdo, string $table): array {
     static $cache = [];
-    if (isset($cache[$table])) return $cache[$table];
+    $key = spl_object_hash($pdo) . ':' . $table;
+    if (isset($cache[$key])) return $cache[$key];
     try {
         $stmt = $pdo->prepare("SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?");
         $stmt->execute([$table]);
         $cols = array_map(function($r){ return $r['COLUMN_NAME']; }, $stmt->fetchAll());
     } catch (Throwable $e) { $cols = []; }
-    $cache[$table] = $cols;
+    $cache[$key] = $cols;
     return $cols;
 }
 

@@ -4,21 +4,27 @@
 
 <IfModule mod_rewrite.c>
   RewriteEngine On
-  RewriteBase /
+  
 
-  # Let real API files/endpoints execute (api.php, api_diagnose.php, etc.)
+  # Protect private files BEFORE allowing existing files or directories.
+  RewriteRule (^|/)\.(?!well-known/) - [F,L]
+  RewriteRule ^(database|docs|frontend|system|website|vendor)(/|$) - [F,L,NC]
+  RewriteRule ^backend/(config|controllers|middleware|logs|services)(/|$) - [F,L,NC]
+  RewriteRule ^backend/storage/(?!uploads/) - [F,L,NC]
+  RewriteRule ^(api_diagnose|php_probe|_t|router)\.php$ - [F,L,NC]
+  RewriteRule ^backend/api(/|$) - [F,L,NC]
+  RewriteRule ^backend/.*\.(php[0-9]?|phtml|phar)(/|$) - [F,L,NC]
+
+  # API requests must reach PHP even if a matching directory exists.
+  RewriteRule ^api/?$ api.php [QSA,L]
+  RewriteRule ^api/(.*)$ api.php [QSA,L]
+
   RewriteCond %{REQUEST_FILENAME} -f [OR]
   RewriteCond %{REQUEST_FILENAME} -d
   RewriteRule ^ - [L]
 
-  # Route API requests to PHP front controller.
-  RewriteRule ^api/?$ api.php [QSA,L]
-  RewriteRule ^api/(.*)$ api.php [QSA,L]
-
-  # Never expose dotfiles, source repositories, SQL dumps, logs or private config.
-  RewriteRule (^|/)\.(?!well-known/) - [F,L]
-  RewriteRule ^(database|docs|frontend|system|website|vendor)(/|$) - [F,L,NC]
-  RewriteRule ^backend/(config|controllers|middleware|logs|services|storage/logs)(/|$) - [F,L,NC]
+  # Missing assets must not return HTML with a JavaScript MIME type.
+  RewriteRule \.(js|mjs|css|map|png|jpe?g|webp|svg|ico|woff2?)$ - [R=404,L,NC]
 
   # SPA fallback for non-API front-end routes only.
   RewriteRule ^ index.html [L]

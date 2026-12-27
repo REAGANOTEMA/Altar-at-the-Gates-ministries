@@ -20,6 +20,9 @@ export async function apiFetch<T>(path: string, options: RequestInit = {}): Prom
   const text = await res.text();
   let data: any = null;
   try { data = text ? JSON.parse(text) : null; } catch { data = null; }
+  if (res.ok && (data === null || !res.headers.get('content-type')?.includes('application/json'))) {
+    throw new Error('The server returned an invalid API response. Please contact support.');
+  }
   if (!res.ok) {
     const fallback = res.status === 503
       ? 'The service is temporarily unavailable. Please try again shortly.'
