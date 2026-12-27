@@ -14,27 +14,44 @@ function db_connect(array $db): PDO {
             throw new RuntimeException('Required database configuration is missing.');
         }
     }
-    $host = (string)$db['host'];
     $name = (string)$db['name'];
     $port = (string)($db['port'] ?? '3306');
     $charset = (string)($db['charset'] ?? 'utf8mb4');
-    if (preg_match('/[;\\x00]/', $host . $name . $port) || !ctype_digit($port) || $charset !== 'utf8mb4') {
-        throw new RuntimeException('Invalid database configuration.');
+    $user = (string)$db['user'];
+    $pass = (string)$db['pass'];
+
+    $hosts = [];
+    $primary = trim((string)$db['host']);
+    foreach ([$primary, 'localhost', '127.0.0.1'] as $h) {
+        $h = trim((string)$h);
+        if ($h !== '' && !in_array($h, $hosts, true)) $hosts[] = $h;
     }
-    $dsn = "mysql:host={$host};port={$port};dbname={$name};charset={$charset}";
-    try {
-        $pdo = new PDO($dsn, (string)$db['user'], (string)$db['pass'], [
-            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-            PDO::ATTR_EMULATE_PREPARES => false,
-            PDO::ATTR_TIMEOUT => 8,
-        ]);
-        $pdo->exec("SET time_zone = '+00:00'");
-        return $pdo;
-    } catch (Throwable $e) {
-        app_log('db_connect_failed', ['code' => (string)$e->getCode(), 'driver_code' => $e instanceof PDOException ? ($e->errorInfo[1] ?? null) : null]);
-        throw new RuntimeException('Database connection unavailable.', 0, $e);
+
+    $last = null;
+    foreach ($hosts as $host) {
+        if (preg_match('/[;\\x00]/', $host . $name . $port) || !ctype_digit($port) || $charset !== 'utf8mb4') {
+            throw new RuntimeException('Invalid database configuration.');
+        }
+        $dsn = "mysql:host={$host};port={$port};dbname={$name};charset={$charset}";
+        try {
+            $options = [
+                PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+                PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+                PDO::ATTR_EMULATE_PREPARES => false,
+                PDO::ATTR_TIMEOUT => 8,
+            ];
+            if (defined('PDO::MYSQL_ATTR_INIT_COMMAND')) {
+                $options[PDO::MYSQL_ATTR_INIT_COMMAND] = "SET NAMES {$charset} COLLATE {$charset}_unicode_ci";
+            }
+            $pdo = new PDO($dsn, $user, $pass, $options);
+            $pdo->exec("SET time_zone = '+00:00'");
+            return $pdo;
+        } catch (Throwable $e) {
+            $last = $e;
+            app_log('db_connect_failed', ['host' => $host, 'db' => $name, 'user' => $user, 'code' => (string)$e->getCode()]);
+        }
     }
+    throw new RuntimeException('Database connection unavailable.', 0, $last);
 }
 
 function db_website(): PDO {

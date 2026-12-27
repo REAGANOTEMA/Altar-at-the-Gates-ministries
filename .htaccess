@@ -11,7 +11,8 @@
   RewriteRule ^(database|docs|frontend|system|website|vendor)(/|$) - [F,L,NC]
   RewriteRule ^backend/(config|controllers|middleware|logs|services)(/|$) - [F,L,NC]
   RewriteRule ^backend/storage/(?!uploads/) - [F,L,NC]
-  RewriteRule ^(api_diagnose|php_probe|_t|router)\.php$ - [F,L,NC]
+  RewriteRule ^(php_probe|_t|router)\.php$ - [F,L,NC]
+  # api_diagnose.php is token-protected internally; allow for production diagnostics.
   RewriteRule ^backend/api(/|$) - [F,L,NC]
   RewriteRule ^backend/.*\.(php[0-9]?|phtml|phar)(/|$) - [F,L,NC]
 

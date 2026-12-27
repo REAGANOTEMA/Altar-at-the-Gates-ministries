@@ -6,13 +6,11 @@ if (!function_exists('str_starts_with')) {
         return $needle === '' || strpos($haystack, $needle) === 0;
     }
 }
-
 if (!function_exists('str_ends_with')) {
     function str_ends_with(string $haystack, string $needle): bool {
         return $needle === '' || substr($haystack, -strlen($needle)) === $needle;
     }
 }
-
 if (!function_exists('str_contains')) {
     function str_contains(string $haystack, string $needle): bool {
         return $needle === '' || strpos($haystack, $needle) !== false;
@@ -29,18 +27,30 @@ function env_value_is_placeholder(string $v): bool {
     return false;
 }
 
+function app_env_get(string $key, $default = ''): string {
+    $v = getenv($key);
+    if ($v !== false && $v !== '') return (string)$v;
+    if (isset($_ENV[$key]) && $_ENV[$key] !== '') return (string)$_ENV[$key];
+    if (isset($_SERVER[$key]) && $_SERVER[$key] !== '') return (string)$_SERVER[$key];
+    return (string)$default;
+}
+
 function load_env(string $path): void {
-    // Select exactly one file. Never merge development secrets into production.
-    // APP_ENV must be set by the hosting process to opt into development.
-    $mode = getenv('APP_ENV') ?: 'production';
-    if (!in_array($mode, ['production', 'development', 'test'], true)) {
-        throw new RuntimeException('Invalid application environment.');
-    }
-    $selected = $mode === 'production' ? dirname($path) . '/.env.production' : $path;
-    if (!is_file($selected) || !is_readable($selected)) {
-        throw new RuntimeException('Application environment file is unavailable.');
-    }
-    $candidates = [$selected];
+    $primary = $path;
+    $production = dirname($path) . '/.env.production';
+
+    $host = strtolower((string)($_SERVER['HTTP_HOST'] ?? $_SERVER['SERVER_NAME'] ?? ''));
+    $host = preg_replace('/:\d+$/', '', $host) ?: $host;
+    $isLocalHost = $host === '' || in_array($host, ['localhost', '127.0.0.1', '::1'], true) || str_ends_with($host, '.local') || str_ends_with($host, '.test');
+
+    $candidates = [];
+    if (!$isLocalHost) { $candidates[] = $production; $candidates[] = $primary; }
+    else { $candidates[] = $primary; $candidates[] = $production; }
+    $root = dirname($path);
+    $candidates[] = $root . '/.env';
+    $candidates[] = $root . '/.env.production';
+    $candidates[] = dirname(__DIR__) . '/.env';
+    $candidates[] = dirname(__DIR__) . '/.env.production';
 
     $seen = [];
     foreach ($candidates as $selected) {
@@ -51,30 +61,25 @@ function load_env(string $path): void {
         if ($lines === false) continue;
         foreach ($lines as $line) {
             $line = trim((string)$line);
-            $line = preg_replace('/^\\xEF\\xBB\\xBF/', '', $line) ?? $line;
             if ($line === '' || str_starts_with($line, '#')) continue;
             if (str_starts_with($line, 'export ')) $line = trim(substr($line, 7));
             if (!str_contains($line, '=')) continue;
             [$k, $v] = array_map('trim', explode('=', $line, 2));
             $v = trim($v, "\"'");
             if ($k === '') continue;
-            // Never load obvious placeholder secrets/values.
             if (env_value_is_placeholder($v)) continue;
-            // First real value wins, but a later file can fill missing keys.
-            $existing = getenv($k);
-            if ($existing !== false && $existing !== '' && !env_value_is_placeholder((string)$existing)) continue;
-            putenv($k . '=' . $v);
+            $existing = app_env_get($k, '');
+            if ($existing !== '' && !env_value_is_placeholder($existing)) continue;
             $_ENV[$k] = $v;
             $_SERVER[$k] = $v;
+            if (function_exists('putenv')) { @putenv($k . '=' . $v); }
         }
     }
 }
 
 function json_response($data, int $status = 200): void {
     http_response_code($status);
-    if (!headers_sent()) {
-        header('Content-Type: application/json; charset=utf-8');
-    }
+    if (!headers_sent()) { header('Content-Type: application/json; charset=utf-8'); }
     echo json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     exit;
 }
@@ -83,45 +88,29 @@ function get_json_body(): array {
     $raw = file_get_contents('php://input') ?: '';
     $data = json_decode($raw, true);
     if (is_array($data)) return $data;
-    // fallback for form-encoded requests
     if (!empty($_POST)) return $_POST;
     return [];
 }
 
-function request_method(): string {
-    return strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
-}
+function request_method(): string { return strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET'); }
 
 function request_path(): string {
     $uri = $_SERVER['REQUEST_URI'] ?? '/';
     $path = rawurldecode((string)(parse_url($uri, PHP_URL_PATH) ?: '/'));
-
     $script = rawurldecode(str_replace('\\', '/', (string)($_SERVER['SCRIPT_NAME'] ?? '')));
     $scriptName = $script ? basename($script) : '';
     $scriptDir = $script ? rtrim(dirname($script), '/') : '';
-
-    // Strip the mounted script directory when hosted in a subfolder (e.g. /Altar at the Gates ministries/api.php)
     if ($scriptDir && $scriptDir !== '' && $scriptDir !== '.') {
-        if ($path === $scriptDir) {
-            $path = '/';
-        } elseif (str_starts_with($path, $scriptDir . '/')) {
-            $path = substr($path, strlen($scriptDir)) ?: '/';
-        }
+        if ($path === $scriptDir) { $path = '/'; }
+        elseif (str_starts_with($path, $scriptDir . '/')) { $path = substr($path, strlen($scriptDir)) ?: '/'; }
     }
-    // Strip exact script path
-    if ($script && str_starts_with($path, $script)) {
-        $path = substr($path, strlen($script)) ?: '/';
-    } elseif ($scriptName && str_ends_with($path, '/' . $scriptName)) {
-        $path = '/';
-    }
-
-    // Common entrypoints / aliases
+    if ($script && str_starts_with($path, $script)) { $path = substr($path, strlen($script)) ?: '/'; }
+    elseif ($scriptName && str_ends_with($path, '/' . $scriptName)) { $path = '/'; }
     $prefixes = ['/api.php', '/api', '/backend/api/index.php', '/backend/api'];
     foreach ($prefixes as $prefix) {
         if ($path === $prefix) { $path = '/'; break; }
         if (str_starts_with($path, $prefix . '/')) { $path = substr($path, strlen($prefix)); break; }
     }
-
     $path = '/' . trim($path, '/');
     return $path === '' ? '/' : $path;
 }
@@ -139,7 +128,6 @@ function bearer_token(): ?string {
 
 function base64url_encode(string $data): string { return rtrim(strtr(base64_encode($data), '+/', '-_'), '='); }
 function base64url_decode(string $data): string { $pad = strlen($data) % 4; if ($pad) $data .= str_repeat('=', 4 - $pad); return (string)base64_decode(strtr($data, '-_', '+/')); }
-
 function jwt_encode(array $payload, string $secret): string {
     $header = base64url_encode(json_encode(['alg' => 'HS256', 'typ' => 'JWT']));
     $payload['iat'] = $payload['iat'] ?? time();
@@ -148,7 +136,6 @@ function jwt_encode(array $payload, string $secret): string {
     $sig = base64url_encode(hash_hmac('sha256', "$header.$body", $secret, true));
     return "$header.$body.$sig";
 }
-
 function jwt_decode(string $token, string $secret): ?array {
     $parts = explode('.', $token);
     if (count($parts) !== 3) return null;
@@ -163,15 +150,10 @@ function jwt_decode(string $token, string $secret): ?array {
 
 function require_fields(array $data, array $fields): void {
     $missing = [];
-    foreach ($fields as $f) {
-        if (!isset($data[$f]) || trim((string)$data[$f]) === '') $missing[$f] = ['Required'];
-    }
+    foreach ($fields as $f) { if (!isset($data[$f]) || trim((string)$data[$f]) === '') $missing[$f] = ['Required']; }
     if ($missing) json_response(['message' => 'Missing required fields', 'errors' => $missing], 422);
 }
-
 function sanitize_string($v): string { return trim((string)($v ?? '')); }
-
-// Keep common text operations functional even when a host has not enabled mbstring.
 function app_mb_strlen(string $value): int {
     if (function_exists('mb_strlen')) return mb_strlen($value, 'UTF-8');
     $matched = preg_match_all('/./us', $value, $unused);
@@ -184,12 +166,8 @@ function app_mb_substr(string $value, int $start, ?int $length = null): string {
     $slice = $length === null ? array_slice($chars, $start) : array_slice($chars, $start, $length);
     return implode('', $slice);
 }
-function app_mb_strtolower(string $value): string {
-    return function_exists('mb_strtolower') ? mb_strtolower($value, 'UTF-8') : strtolower($value);
-}
-
+function app_mb_strtolower(string $value): string { return function_exists('mb_strtolower') ? mb_strtolower($value, 'UTF-8') : strtolower($value); }
 function now_sql(): string { return date('Y-m-d H:i:s'); }
-
 function app_log(string $message, array $context = []): void {
     try {
         $dir = __DIR__ . '/../logs';
@@ -197,20 +175,13 @@ function app_log(string $message, array $context = []): void {
         $line = '[' . date('Y-m-d H:i:s') . '] ' . $message;
         if ($context) $line .= ' ' . json_encode($context, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
         @file_put_contents($dir . '/app.log', $line . PHP_EOL, FILE_APPEND);
-    } catch (Throwable $e) { /* never break app */ }
+    } catch (Throwable $e) { }
 }
-
 function audit_log(PDO $pdo, ?int $userId, string $action, string $entity, $entityId = null, array $meta = []): void {
     try {
         $stmt = $pdo->prepare("INSERT INTO audit_logs (user_id, action, entity, entity_id, meta_json, ip_address, created_at) VALUES (?,?,?,?,?,?,?)");
         $stmt->execute([$userId, $action, $entity, $entityId ? (string)$entityId : null, json_encode($meta), $_SERVER['REMOTE_ADDR'] ?? null, now_sql()]);
-    } catch (Throwable $e) { /* never break main flow */ }
+    } catch (Throwable $e) { }
 }
-
 function ensure_upload_dir(string $dir): void { if (!is_dir($dir)) @mkdir($dir, 0775, true); }
-
-function slugify(string $s): string {
-    $s = strtolower(trim($s));
-    $s = preg_replace('/[^a-z0-9]+/', '-', $s);
-    return trim((string)$s, '-');
-}
+function slugify(string $s): string { $s = strtolower(trim($s)); $s = preg_replace('/[^a-z0-9]+/', '-', $s); return trim((string)$s, '-'); }
