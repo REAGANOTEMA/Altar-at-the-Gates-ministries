@@ -9,24 +9,26 @@ if (function_exists('load_env')) {
     load_env(dirname(__DIR__, 2) . '/.env');
 }
 
-$host = trim((string)(getenv('DB_HOST') ?: ''));
-if ($host === '') $host = 'altaratthegatesministries.org';
-$port = trim((string)(getenv('DB_PORT') ?: '')) ?: '3306';
+$host = trim((string)(getenv('DB_HOST') ?: getenv('WEBSITE_DB_HOST') ?: getenv('SYSTEM_DB_HOST') ?: ''));
+if ($host === '') $host = 'localhost';
+$port = trim((string)(getenv('DB_PORT') ?: getenv('WEBSITE_DB_PORT') ?: '')) ?: '3306';
 $charset = 'utf8mb4';
 
-$websiteName = trim((string)(getenv('DB_WEBSITE_NAME') ?: getenv('DB_NAME') ?: '')) ?: 'altaratthegate_website';
-$websiteUser = trim((string)(getenv('DB_WEBSITE_USER') ?: getenv('DB_USER') ?: '')) ?: 'altaratthegate_website';
+$websiteName = trim((string)(getenv('DB_WEBSITE_NAME') ?: getenv('WEBSITE_DB_NAME') ?: getenv('DB_NAME') ?: '')) ?: 'altaratthegate_websites';
+$websiteUser = trim((string)(getenv('DB_WEBSITE_USER') ?: getenv('WEBSITE_DB_USER') ?: getenv('DB_USER') ?: '')) ?: 'altaratthegate_websites';
 $websitePass = getenv('DB_WEBSITE_PASS');
-if ($websitePass === false || $websitePass === null || $websitePass === '') { $websitePass = (string)(getenv('DB_PASS') ?: ''); }
-$websiteHost = trim((string)(getenv('DB_WEBSITE_HOST') ?: '')) ?: $host;
-$websitePort = trim((string)(getenv('DB_WEBSITE_PORT') ?: '')) ?: $port;
+if ($websitePass === false || $websitePass === null || $websitePass === '') { $websitePass = getenv('WEBSITE_DB_PASSWORD'); }
+if ($websitePass === false || $websitePass === null || $websitePass === '') { $websitePass = getenv('DB_PASS') ?: ''; }
+$websiteHost = trim((string)(getenv('DB_WEBSITE_HOST') ?: getenv('WEBSITE_DB_HOST') ?: '')) ?: $host;
+$websitePort = trim((string)(getenv('DB_WEBSITE_PORT') ?: getenv('WEBSITE_DB_PORT') ?: '')) ?: $port;
 
-$systemName = trim((string)(getenv('DB_SYSTEM_NAME') ?: '')) ?: 'altaratthegate_system';
-$systemUser = trim((string)(getenv('DB_SYSTEM_USER') ?: '')) ?: 'altaratthegate_system';
+$systemName = trim((string)(getenv('DB_SYSTEM_NAME') ?: getenv('SYSTEM_DB_NAME') ?: '')) ?: 'altaratthegate_systems';
+$systemUser = trim((string)(getenv('DB_SYSTEM_USER') ?: getenv('SYSTEM_DB_USER') ?: '')) ?: 'altaratthegate_systems';
 $systemPass = getenv('DB_SYSTEM_PASS');
+if ($systemPass === false || $systemPass === null || $systemPass === '') { $systemPass = getenv('SYSTEM_DB_PASSWORD'); }
 if ($systemPass === false || $systemPass === null || $systemPass === '') { $systemPass = (string)$websitePass; }
-$systemHost = trim((string)(getenv('DB_SYSTEM_HOST') ?: '')) ?: $host;
-$systemPort = trim((string)(getenv('DB_SYSTEM_PORT') ?: '')) ?: $port;
+$systemHost = trim((string)(getenv('DB_SYSTEM_HOST') ?: getenv('SYSTEM_DB_HOST') ?: '')) ?: $host;
+$systemPort = trim((string)(getenv('DB_SYSTEM_PORT') ?: getenv('SYSTEM_DB_PORT') ?: '')) ?: $port;
 
 $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
 $detectedHost = $_SERVER['HTTP_HOST'] ?? 'altaratthegatesministries.org';

@@ -2,16 +2,16 @@
 
 The application uses **two separate databases**:
 
-- Website/public content: `altaratthegate_website`
-- System/authentication/communications: `altaratthegate_system`
+- Website/public content: `altaratthegate_websites`
+- System/authentication/communications: `altaratthegate_systems`
 
-Use the exact database names created in Webuzo. If Webuzo prefixes them (for example, `account_altaratthegate_system`), set those exact names in `.env`.
+Use the exact database names created in Webuzo. If Webuzo prefixes them (for example, `account_altaratthegate_systems`), set those exact names in `.env`.
 
 ## Fresh installation
 
 1. Create the two databases in Webuzo/cPanel/phpMyAdmin and grant the application database user privileges on both.
-2. Select the website database in phpMyAdmin and import `database/website/altaratthegate_website.sql`.
-3. Select the system database and import `database/system/altaratthegate_system.sql`.
+2. Select the website database in phpMyAdmin and import `database/website/altaratthegate_websites.sql`.
+3. Select the system database and import `database/system/altaratthegate_systems.sql`.
 4. Apply the system upgrades in this order:
    - `database/system/2026_05_24_repair_system.sql`
    - `database/system/2026_12_24_notifications_and_security_system.sql`

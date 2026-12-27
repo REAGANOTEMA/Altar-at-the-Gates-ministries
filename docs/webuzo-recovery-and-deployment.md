@@ -32,7 +32,7 @@ Create a new `.env` in the website document root using `.env.example` as the tem
 - `DB_WEBSITE_NAME`, `DB_WEBSITE_USER`, `DB_WEBSITE_PASS`
 - `DB_SYSTEM_NAME`, `DB_SYSTEM_USER`, `DB_SYSTEM_PASS`
 
-The two database names expected by this project are `altaratthegate_website` and `altaratthegate_system`. Confirm the exact names and database-user grants in Webuzo; shared hosts sometimes prefix database names and usernames. For a fresh install, import the matching base dumps in `database/website/` and `database/system/`, then apply the dated migrations in `database/README_INSTALL.md`. For an existing installation, do not re-import base dumps; back up and apply only the additive dated migrations.
+The two database names expected by this project are `altaratthegate_websites` and `altaratthegate_systems`. Confirm the exact names and database-user grants in Webuzo; shared hosts sometimes prefix database names and usernames. For a fresh install, import the matching base dumps in `database/website/` and `database/system/`, then apply the dated migrations in `database/README_INSTALL.md`. For an existing installation, do not re-import base dumps; back up and apply only the additive dated migrations.
 
 Protect `.env` from web access. The updated root `.htaccess` denies dotfiles and private source/config directories. Keep `.env` outside the document root if your hosting layout supports it, and adjust the loader path accordingly.
 

@@ -10,13 +10,13 @@
 
 This project uses two databases, not one combined database:
 
-- `altaratthegate_website`
-- `altaratthegate_system`
+- `altaratthegate_websites`
+- `altaratthegate_systems`
 
 For a fresh installation, create both databases and import the matching base dump:
 
-1. Website DB: `database/website/altaratthegate_website.sql`
-2. System DB: `database/system/altaratthegate_system.sql`
+1. Website DB: `database/website/altaratthegate_websites.sql`
+2. System DB: `database/system/altaratthegate_systems.sql`
 
 Then apply the dated migrations in `database/README_INSTALL.md`. For an existing live installation, back up first and apply only the dated repair/upgrade scripts; never re-import a base dump over live data.
 
