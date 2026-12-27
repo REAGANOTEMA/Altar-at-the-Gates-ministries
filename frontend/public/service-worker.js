@@ -1,7 +1,7 @@
-const CACHE_NAME = 'altar-v6';
+const CACHE_NAME = 'altar-v7';
 const APP_SHELL = [
   './', './index.html', './manifest.webmanifest', './offline.html',
-  './imgs/altar-logo-transparent.png', './imgs/icon-192.png',
+  './imgs/logo-altar-real.jpeg', './imgs/icon-192.png',
   './imgs/icon-512.png', './imgs/icon-512-maskable.png', './imgs/apple-touch-icon.png'
 ];
 
