@@ -95,6 +95,10 @@ function get_json_body(): array {
 function request_method(): string { return strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET'); }
 
 function request_path(): string {
+    if (!empty($_GET['__api_route']) && is_string($_GET['__api_route'])) {
+        $routed = '/' . trim(rawurldecode($_GET['__api_route']), '/');
+        return $routed === '' ? '/' : $routed;
+    }
     $uri = $_SERVER['REQUEST_URI'] ?? '/';
     $path = rawurldecode((string)(parse_url($uri, PHP_URL_PATH) ?: '/'));
     $script = rawurldecode(str_replace('\\', '/', (string)($_SERVER['SCRIPT_NAME'] ?? '')));

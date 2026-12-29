@@ -143,7 +143,16 @@ try {
                 'system_db' => $cfg['db']['system']['name'] ?? null,
                 'system_user' => $cfg['db']['system']['user'] ?? null,
             ],
+            'hosting' => [
+                'document_root' => $_SERVER['DOCUMENT_ROOT'] ?? null,
+                'script_filename' => $_SERVER['SCRIPT_FILENAME'] ?? null,
+                'http_host' => $_SERVER['HTTP_HOST'] ?? null,
+                'request_uri' => $_SERVER['REQUEST_URI'] ?? null,
+                'mod_rewrite' => function_exists('apache_get_modules') ? in_array('mod_rewrite', apache_get_modules(), true) : null,
+            ],
             'files' => [
+                '.htaccess' => is_file(__DIR__ . '/../../.htaccess'),
+                'api.php' => is_file(__DIR__ . '/../../api.php'),
                 '.env' => is_file(__DIR__ . '/../../.env'),
                 '.env.production' => is_file(__DIR__ . '/../../.env.production'),
                 'logs_writable' => is_writable(__DIR__ . '/../logs') || is_writable(__DIR__ . '/..'),

@@ -1,3 +1,6 @@
+DirectoryIndex index.html
+AcceptPathInfo On
+
 <IfModule mod_negotiation.c>
   Options -MultiViews
 </IfModule>

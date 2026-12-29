@@ -8,6 +8,17 @@ function resolveApiBase() {
 }
 export const API_BASE = resolveApiBase();
 
+let useDirectPhpEndpoint: boolean | null = null;
+
+function requestUrl(path: string): string {
+  if (useDirectPhpEndpoint) {
+    const [routePart, queryPart] = path.split('?');
+    const base = `/api.php?__api_route=${encodeURIComponent(routePart || '/')}`;
+    return queryPart ? `${base}&${queryPart}` : base;
+  }
+  return `${API_BASE}${path}`;
+}
+
 export async function apiFetch<T>(path: string, options: RequestInit = {}): Promise<T> {
   const token = localStorage.getItem('altar_token');
   const headers: Record<string, string> = {
@@ -16,7 +27,12 @@ export async function apiFetch<T>(path: string, options: RequestInit = {}): Prom
     ...(options.headers as Record<string, string> || {}),
   };
   if (token) headers['Authorization'] = `Bearer ${token}`;
-  const res = await fetch(`${API_BASE}${path}`, { ...options, headers, credentials: 'include' });
+  const res = await fetch(requestUrl(path), { ...options, headers });
+  const isJson = (res.headers.get('content-type') || '').toLowerCase().includes('application/json');
+  if (res.status === 404 && !isJson && useDirectPhpEndpoint !== true && (envBase || '').trim() === '' && import.meta.env.PROD) {
+    useDirectPhpEndpoint = true;
+    return apiFetch<T>(path, options);
+  }
   const text = await res.text();
   let data: any = null;
   try { data = text ? JSON.parse(text) : null; } catch { data = null; }
