@@ -3,9 +3,9 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: localhost:3306
--- Generation Time: Dec 27, 2026 at 12:30 AM
--- Server version: 10.11.19-MariaDB
--- PHP Version: 7.4.33
+-- Generation Time: Dec 28, 2026 at 10:52 PM
+-- Server version: 10.5.29-MariaDB
+-- PHP Version: 8.4.29
 
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 START TRANSACTION;

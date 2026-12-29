@@ -22,7 +22,13 @@ function db_connect(array $db): PDO {
 
     $hosts = [];
     $primary = trim((string)$db['host']);
-    foreach ([$primary, 'localhost', '127.0.0.1'] as $h) {
+    $configuredHosts = [$primary];
+    // Allow common local fallbacks only for local development hosts.
+    $localHosts = ['localhost', '127.0.0.1', '::1'];
+    if (in_array(strtolower($primary), $localHosts, true)) {
+        $configuredHosts = array_merge($configuredHosts, $localHosts);
+    }
+    foreach ($configuredHosts as $h) {
         $h = trim((string)$h);
         if ($h !== '' && !in_array($h, $hosts, true)) $hosts[] = $h;
     }

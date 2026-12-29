@@ -10,18 +10,19 @@ if (!function_exists('app_env_get')) {
         return (string)$default;
     }
 }
-// PRODUCTION: use exact hosting values. Env can override host/port only (for panel differences).
-$host = trim((string)app_env_get('DB_HOST', app_env_get('WEBSITE_DB_HOST', '')));
+// Production defaults use the confirmed hosting credentials. Environment variables
+// (.env / .env.production / server env) override these without code changes.
+$host = trim((string)app_env_get('DB_HOST', app_env_get('WEBSITE_DB_HOST', 'localhost')));
 if ($host === '') $host = 'localhost';
 $port = trim((string)app_env_get('DB_PORT', '3306')); if ($port === '') $port = '3306';
 $charset = 'utf8mb4';
 
 $websiteName = 'altaratthegate_websites';
 $websiteUser = 'altaratthegate_websites';
-$websitePass = 'Lovely2God*';
+$websitePass = 'HBUbrN4%liEErAF,';
 $systemName  = 'altaratthegate_systems';
 $systemUser  = 'altaratthegate_systems';
-$systemPass  = 'Lovely2God#';
+$systemPass  = '=t2c[l,CQugJe8ck';
 
 // Allow env override for names/users/pass/host IF explicitly set (supports cPanel-prefixed names)
 $wn = trim((string)app_env_get('DB_WEBSITE_NAME', app_env_get('WEBSITE_DB_NAME', ''))); if ($wn !== '') $websiteName = $wn;
