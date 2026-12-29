@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: localhost:3306
--- Generation Time: Dec 28, 2026 at 11:01 PM
+-- Generation Time: Dec 28, 2026 at 11:25 PM
 -- Server version: 10.5.29-MariaDB
 -- PHP Version: 8.4.29
 
@@ -935,7 +935,8 @@ ALTER TABLE `departments`
 ALTER TABLE `donations`
   ADD PRIMARY KEY (`id`),
   ADD KEY `idx_don_status` (`status`),
-  ADD KEY `idx_don_ref` (`merchant_reference`);
+  ADD KEY `idx_don_ref` (`merchant_reference`),
+  ADD KEY `idx_donations_merchant_reference` (`merchant_reference`);
 
 --
 -- Indexes for table `donation_receipts`
