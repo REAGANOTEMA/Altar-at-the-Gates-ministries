@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: localhost:3306
--- Generation Time: Dec 28, 2026 at 10:52 PM
+-- Generation Time: Dec 28, 2026 at 11:01 PM
 -- Server version: 10.5.29-MariaDB
 -- PHP Version: 8.4.29
 
@@ -433,6 +433,22 @@ CREATE TABLE `ministry_communications` (
   `priority` varchar(30) NOT NULL DEFAULT 'normal',
   `is_important` tinyint(1) NOT NULL DEFAULT 0,
   `created_at` datetime DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `newsletter_subscribers`
+--
+
+CREATE TABLE `newsletter_subscribers` (
+  `id` int(10) UNSIGNED NOT NULL,
+  `email` varchar(190) NOT NULL,
+  `name` varchar(190) DEFAULT NULL,
+  `status` varchar(30) NOT NULL DEFAULT 'active',
+  `source` varchar(60) DEFAULT 'website',
+  `created_at` datetime DEFAULT NULL,
+  `updated_at` datetime DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
@@ -965,6 +981,13 @@ ALTER TABLE `ministry_communications`
   ADD KEY `idx_comm_sender` (`sender_user_id`,`created_at`);
 
 --
+-- Indexes for table `newsletter_subscribers`
+--
+ALTER TABLE `newsletter_subscribers`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `uniq_newsletter_email` (`email`);
+
+--
 -- Indexes for table `notifications`
 --
 ALTER TABLE `notifications`
@@ -1170,6 +1193,12 @@ ALTER TABLE `messages`
 --
 ALTER TABLE `ministry_communications`
   MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `newsletter_subscribers`
+--
+ALTER TABLE `newsletter_subscribers`
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT;
 
 --
 -- AUTO_INCREMENT for table `notifications`

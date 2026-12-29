@@ -158,8 +158,8 @@ try {
                 $item['ok'] = true;
                 $tables = $pdoDiag->query('SHOW TABLES')->fetchAll(PDO::FETCH_COLUMN) ?: [];
                 $required = $which === 'system'
-                    ? ['users','roles','user_roles','contact_inquiries','prayer_requests','donations','chatbot_settings','chatbot_knowledge','ai_conversations','ai_messages','chatbot_enquiries','ai_knowledge_base','password_resets','member_profiles']
-                    : ['ministry_settings','hero_slides','daily_words','events','leadership_members'];
+                    ? ['users','roles','user_roles','contact_inquiries','prayer_requests','donations','chatbot_settings','ai_conversations','ai_messages','chatbot_enquiries','ai_knowledge_base','password_resets','member_profiles','login_attempts','notifications','notification_reads','user_password_policy']
+                    : ['ministry_settings','hero_slides','daily_words','events','leadership_members','newsletter_subscribers'];
                 foreach ($required as $t) { if (!in_array($t, $tables, true)) $item['missing_tables'][] = $t; }
                 $item['table_count'] = count($tables);
             } catch (Throwable $e) {
