@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
-import { api, API_BASE } from '@/services/api';
+import { api, apiUrl } from '@/services/api';
 import { Save, KeyRound, Upload } from 'lucide-react';
 
 export default function MemberProfilePage() {
@@ -11,7 +11,7 @@ export default function MemberProfilePage() {
   useEffect(()=>{ if(user){ setForm({ name:user.name||'', phone:user.phone||'', country:user.country||'', bio:(user as any).bio||'', ministry_role:(user as any).ministry_role||'', location:(user as any).location||'', avatar_url:user.avatar_url||'' }); } },[user]);
   const save = async (e:React.FormEvent)=>{ e.preventDefault(); setSaving(true); setMsg(''); setErr(''); try{ await api.post('/auth/profile', form); await refresh(); setMsg('Profile saved.'); } catch(e:any){ setErr(e.message||'Failed to save.'); } finally{ setSaving(false);} };
   const changePw = async (e:React.FormEvent)=>{ e.preventDefault(); setPwMsg(''); setPwErr(''); if(pw.new_password.length<12){ setPwErr('Use at least 12 characters for your new password.'); return; } if(pw.new_password!==pw.confirm){ setPwErr('Passwords do not match.'); return; } try{ const r=await api.post<any>('/auth/change-password', {current_password:pw.current_password,new_password:pw.new_password}); await refresh(); setPwMsg(r.message||'Password updated.'); setPw({current_password:'',new_password:'',confirm:''}); } catch(e:any){ setPwErr(e.message||'Failed.'); } };
-  const upload = async (e:React.ChangeEvent<HTMLInputElement>)=>{ const f=e.target.files?.[0]; if(!f) return; setErr(''); setMsg(''); const fd=new FormData(); fd.append('avatar', f); try{ const res = await fetch(`${API_BASE}/auth/avatar`, { method:'POST', headers: { Authorization: `Bearer ${localStorage.getItem('altar_token')||''}` }, body: fd }); const j=await res.json(); if(!res.ok) throw new Error(j.message||'Upload failed'); setForm(v=>({...v, avatar_url:j.avatar_url})); await refresh(); setMsg('Profile photo updated.'); } catch(er:any){ setErr(er.message||'Upload failed'); } };
+  const upload = async (e:React.ChangeEvent<HTMLInputElement>)=>{ const f=e.target.files?.[0]; if(!f) return; setErr(''); setMsg(''); const fd=new FormData(); fd.append('avatar', f); try{ const res = await fetch(apiUrl('/auth/avatar'), { method:'POST', headers: { Authorization: `Bearer ${localStorage.getItem('altar_token')||''}` }, body: fd }); const j=await res.json(); if(!res.ok) throw new Error(j.message||'Upload failed'); setForm(v=>({...v, avatar_url:j.avatar_url})); await refresh(); setMsg('Profile photo updated.'); } catch(er:any){ setErr(er.message||'Upload failed'); } };
   const avatar = form.avatar_url ? (form.avatar_url.startsWith('http') ? form.avatar_url : `${import.meta.env.BASE_URL}${form.avatar_url.replace(/^\.\//,'')}`) : '';
   return (
     <div>

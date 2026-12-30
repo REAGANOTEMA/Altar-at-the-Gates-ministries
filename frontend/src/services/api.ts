@@ -1,19 +1,18 @@
 const envBase = (import.meta as any).env?.VITE_API_BASE_URL as string | undefined;
-function resolveApiBase() {
-  if (envBase && envBase.trim()) return envBase.replace(/\/$/, '');
+
+function resolveApiBase(): string {
+  const configured = (envBase || '').trim().replace(/\/+$/, '');
+  if (configured) return configured;
   if (import.meta.env.DEV) return '/api';
-  // Resolve from the loaded bundle so client-side routes cannot shift the API path.
-  const apiRelativePath = ['..', 'api'].join('/');
-  return new URL(apiRelativePath, import.meta.url).pathname.replace(/\/$/, '') || '/api';
+  return '/api.php?__api_route=';
 }
+
 export const API_BASE = resolveApiBase();
 
-let useDirectPhpEndpoint: boolean | null = null;
-
-function requestUrl(path: string): string {
-  if (useDirectPhpEndpoint) {
-    const [routePart, queryPart] = path.split('?');
-    const base = `/api.php?__api_route=${encodeURIComponent(routePart || '/')}`;
+export function apiUrl(path: string): string {
+  if (API_BASE.includes('__api_route=')) {
+    const [routePart, queryPart = ''] = path.split('?');
+    const base = `${API_BASE}${encodeURIComponent(routePart || '/')}`;
     return queryPart ? `${base}&${queryPart}` : base;
   }
   return `${API_BASE}${path}`;
@@ -22,23 +21,15 @@ function requestUrl(path: string): string {
 export async function apiFetch<T>(path: string, options: RequestInit = {}): Promise<T> {
   const token = localStorage.getItem('altar_token');
   const headers: Record<string, string> = {
-    'Accept': 'application/json',
+    Accept: 'application/json',
     ...(options.body instanceof FormData ? {} : { 'Content-Type': 'application/json' }),
-    ...(options.headers as Record<string, string> || {}),
+    ...((options.headers as Record<string, string>) || {}),
   };
-  if (token) headers['Authorization'] = `Bearer ${token}`;
-  const res = await fetch(requestUrl(path), { ...options, headers });
-  const isJson = (res.headers.get('content-type') || '').toLowerCase().includes('application/json');
-  if (res.status === 404 && !isJson && useDirectPhpEndpoint !== true && (envBase || '').trim() === '' && import.meta.env.PROD) {
-    useDirectPhpEndpoint = true;
-    return apiFetch<T>(path, options);
-  }
+  if (token) headers.Authorization = `Bearer ${token}`;
+  const res = await fetch(apiUrl(path), { ...options, headers });
   const text = await res.text();
   let data: any = null;
   try { data = text ? JSON.parse(text) : null; } catch { data = null; }
-  if (res.ok && (data === null || !res.headers.get('content-type')?.includes('application/json'))) {
-    throw new Error('The server returned an invalid API response. Please contact support.');
-  }
   if (!res.ok) {
     const fallback = res.status === 503
       ? 'The service is temporarily unavailable. Please try again shortly.'
@@ -50,6 +41,9 @@ export async function apiFetch<T>(path: string, options: RequestInit = {}): Prom
     err.errors = data?.errors;
     err.data = data;
     throw err;
+  }
+  if (data === null || !res.headers.get('content-type')?.toLowerCase().includes('application/json')) {
+    throw new Error('The server returned an invalid API response. Please contact support.');
   }
   return data as T;
 }

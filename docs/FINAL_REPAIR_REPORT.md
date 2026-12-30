@@ -91,3 +91,41 @@ The latest `Altar_at_the_Gates_PREMIUM_REFINED.zip` was re-opened and audited. T
 - The current dashboards provide role-gated overview and core management pages, but not every conceivable ministry workflow or full edit/delete/media/publishing lifecycle has been implemented or end-to-end tested.
 
 No destructive database statements were added. Do not claim zero runtime errors or fully working live login until the production database migrations, PHP extensions, frontend build and live authentication tests have all passed.
+
+## Production repair and deployment — 2026-12-30
+
+### Root cause confirmed on live
+- `https://altaratthegatesministries.org/api.php/health` and `/api.php?__api_route=/health` returned `200 application/json` with both databases OK, while `/api/health`, `/about`, `/login`, `/admin` returned LiteSpeed `404 Not Found`.
+- Root `.htaccess` rewrite/security rules are not being honored by the live server: `/backend/logs/app.log` was publicly downloadable (`200 text/x-log`), security headers were absent, and dev scripts `/php_probe.php` and `/_t.php` were web-accessible.
+- Because `/api/*` is not rewritten on live, the frontend's former `/api` base and 404-triggered fallback caused every API request to fail once before retrying.
+
+### Code and deployment changes
+- Centralized environment loading in `backend/config/bootstrap.php` and `backend/config/config.php`: single env file selected by `APP_ENV` (`production` → `.env.production`, `development`/localhost → `.env.local`), optional `APP_ENV_FILE` pointing outside web root, process environment wins, no cross-env merging. Added `APP_ENV`, `API_BASE_URL`, `DB_CHARSET`, `DB_SOCKET`, `APP_PRIVATE_DIR`, cPanel `DB_CPANEL_PREFIX`. Kept live-safe fallbacks so existing production DB credentials continue to work without exposing them in reports.
+- `backend/config/database.php`: removed blind multi-host fallback, added socket support and explicit config guard.
+- `backend/middleware/auth.php`: JWT verification now fails closed when `APP_KEY` is missing or shorter than 32 characters.
+- `backend/api/index.php`: generic public 5xx/4xx error responses; 500 exceptions never leak `$e->getMessage()`; `/diagnostics` requires `DIAG_TOKEN` via `X-Diag-Token` header only and returns redacted output.
+- Public scripts `api_diagnose.php`, `php_probe.php`, `_t.php`: replaced with 404 stubs; `.htaccess` now explicitly blocks `api_diagnose.php`; `app_log()` writes outside `DOCUMENT_ROOT` (`.altar_private_storage` / `APP_PRIVATE_DIR`) and redacts credential-like context keys. Moved legacy public `backend/logs/app.log` out of the web root locally; delete/deny it on live.
+- Added CLI-only `backend/bin/diagnose.php`: checks PHP/extensions, config, both DB connections and required tables, private logging, public log exposure, `.htaccess`, disabled public scripts and optional `--url` HTTP probes. Prints PASS/FAIL/WARNING/ACTION REQUIRED without passwords.
+- `frontend/src/services/api.ts`: production default is `/api.php?__api_route=...` (unless `VITE_API_BASE_URL` is explicitly set); dev uses `/api` via Vite proxy. Updated direct `fetch` callers in `DailyWordDetailPage.tsx`, `MemberProfilePage.tsx`, and added `onError` fallback in `MediaPlaceholder.tsx` so missing DB image paths show the existing placeholder instead of a broken image.
+- Rebuilt frontend (`npm run lint`, `npm run build`) and published root `index.html`, `assets/index-BsyhZEKu.js`, `assets/index-DbMdQtzz.css`, `service-worker.js`, `manifest.webmanifest`, `offline.html`.
+- Added 32 static `index.html` route shells for declared SPA routes (`/about`, `/login`, `/admin`, `/portal`, etc.) using absolute `/assets/` paths so direct URL navigation works even if the host ignores `.htaccess`. Dynamic slug routes still require server-side SPA rewrite.
+- Updated `router.php` to route `/api` and `/api.php` to `api.php` and serve static route shells during local PHP built-in server tests.
+
+### Verified locally (production schema/data dumps + additive reconcile migrations)
+- `attg_verify_websites` (31 tables) and `attg_verify_systems` (35 tables) imported from `database/website/altaratthegate_websites.sql`, `database/system/altaratthegate_systems.sql`, and both `2026_12_29_production_reconcile_*.sql` migrations with exit code 0.
+- `php backend/bin/diagnose.php` against verification DBs: 24 checks, 0 blocking/action items.
+- Built-in PHP server smoke tests passed: `/api.php/health`, `/api.php?__api_route=/settings/public`, `/hero-slides`, `/events`, `/chatbot/config`, `POST /chatbot/message`, register (201), duplicate register (409), invalid login (401), valid login (200), `/auth/me`, `/auth/profile`, `/auth/logout`, `/about` and `/admin` shells (200), disabled dev scripts (404).
+- Simulated production config (`APP_ENV=production`) resolved `altaratthegate_websites`/`altaratthegate_systems` with credentials set and `app_debug=false`.
+- `npm run lint` and `npm run build` passed on Windows; PHP `php -l` passed on all changed PHP files.
+
+### Required live deployment steps
+1. Back up both production databases and the entire current web root before uploading. Do not drop, truncate, or reset admin accounts.
+2. Upload all changed root files, `assets/index-BsyhZEKu.js`, `assets/index-DbMdQtzz.css`, `backend/` changes, `.htaccess`, and the static route directories. Remove stale `assets/index-DzqWgeMv.js` and `assets/index-DLtAnm_5.js` after confirming the new bundle loads.
+3. Delete or move `backend/logs/app.log` out of the public web root on live. Confirm `/backend/logs/app.log`, `/api_diagnose.php`, `/php_probe.php`, `/_t.php`, `/.env`, `/.env.production` all return 403/404.
+4. Keep `.env.production` (or configure `APP_ENV_FILE` outside the document root) with `APP_ENV=production`, `APP_DEBUG=false`, `APP_KEY` >= 32 chars, exact production DB names/users/passwords, and `API_BASE_URL=https://altaratthegatesministries.org/api`. Do not publish secrets or `DIAG_TOKEN` in URLs.
+5. In hosting panel, upload dotfiles including `.htaccess` and enable Apache/LiteSpeed `.htaccess` processing (`AllowOverride All`, `mod_rewrite` / LiteSpeed rewrite). If `.htaccess` can be enabled, `/api/*` and all dynamic SPA slugs will work normally; static route shells already cover declared non-slug routes.
+6. On the server CLI, run `php backend/bin/diagnose.php --url=https://altaratthegatesministries.org` (add `--env=production` if `APP_ENV` is not set in shell). Every DB/table check must be PASS.
+7. Verify live `/api.php/health`, `/api.php?__api_route=/settings/public`, `/about`, `/login`, `/admin`, and a real admin login. Investigate `chatbot_limit_check_failed {"error":"RuntimeException"}` from the prior live log if it recurs after deployment; it was not reproducible against the local verification dumps.
+
+### Rollback
+- Restore the pre-deployment web-root backup and keep the databases untouched; no schema destructive changes were made. If only the frontend bundle needs rollback, restore the previous `index.html` and `assets/index-DzqWgeMv.js` and point `index.html` back to it.

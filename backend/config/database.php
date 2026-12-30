@@ -2,62 +2,52 @@
 declare(strict_types=1);
 
 function app_config(): array {
-    return require __DIR__ . '/config.php';
+    $cfg = require __DIR__ . '/config.php';
+    if (!is_array($cfg)) throw new RuntimeException('Application configuration could not be loaded.');
+    return $cfg;
 }
 
 function db_connect(array $db): PDO {
     if (!extension_loaded('pdo_mysql')) {
         throw new RuntimeException('PDO MySQL is unavailable.');
     }
-    foreach (['host', 'name', 'user', 'pass'] as $key) {
+    foreach (['name', 'user'] as $key) {
         if (!isset($db[$key]) || (string)$db[$key] === '') {
             throw new RuntimeException('Required database configuration is missing.');
         }
     }
     $name = (string)$db['name'];
     $port = (string)($db['port'] ?? '3306');
+    $socket = trim((string)($db['socket'] ?? ''));
     $charset = (string)($db['charset'] ?? 'utf8mb4');
     $user = (string)$db['user'];
-    $pass = (string)$db['pass'];
-
-    $hosts = [];
-    $primary = trim((string)$db['host']);
-    $configuredHosts = [$primary];
-    // Allow common local fallbacks only for local development hosts.
-    $localHosts = ['localhost', '127.0.0.1', '::1'];
-    if (in_array(strtolower($primary), $localHosts, true)) {
-        $configuredHosts = array_merge($configuredHosts, $localHosts);
+    $pass = (string)($db['pass'] ?? '');
+    $host = trim((string)($db['host'] ?? 'localhost'));
+    if ($host === '' && $socket === '') $host = 'localhost';
+    if (preg_match('/[;\\x00]/', $host . $name . $port . $socket) || !ctype_digit($port) || $charset !== 'utf8mb4') {
+        throw new RuntimeException('Invalid database configuration.');
     }
-    foreach ($configuredHosts as $h) {
-        $h = trim((string)$h);
-        if ($h !== '' && !in_array($h, $hosts, true)) $hosts[] = $h;
-    }
-
-    $last = null;
-    foreach ($hosts as $host) {
-        if (preg_match('/[;\\x00]/', $host . $name . $port) || !ctype_digit($port) || $charset !== 'utf8mb4') {
-            throw new RuntimeException('Invalid database configuration.');
+    $dsn = $socket !== ''
+        ? "mysql:unix_socket={$socket};dbname={$name};charset={$charset}"
+        : "mysql:host={$host};port={$port};dbname={$name};charset={$charset}";
+    try {
+        $options = [
+            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+            PDO::ATTR_EMULATE_PREPARES => false,
+            PDO::ATTR_TIMEOUT => 8,
+        ];
+        if (defined('PDO::MYSQL_ATTR_INIT_COMMAND')) {
+            $options[PDO::MYSQL_ATTR_INIT_COMMAND] = "SET NAMES {$charset} COLLATE {$charset}_unicode_ci";
         }
-        $dsn = "mysql:host={$host};port={$port};dbname={$name};charset={$charset}";
-        try {
-            $options = [
-                PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-                PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-                PDO::ATTR_EMULATE_PREPARES => false,
-                PDO::ATTR_TIMEOUT => 8,
-            ];
-            if (defined('PDO::MYSQL_ATTR_INIT_COMMAND')) {
-                $options[PDO::MYSQL_ATTR_INIT_COMMAND] = "SET NAMES {$charset} COLLATE {$charset}_unicode_ci";
-            }
-            $pdo = new PDO($dsn, $user, $pass, $options);
-            $pdo->exec("SET time_zone = '+00:00'");
-            return $pdo;
-        } catch (Throwable $e) {
-            $last = $e;
-            app_log('db_connect_failed', ['host' => $host, 'db' => $name, 'user' => $user, 'code' => (string)$e->getCode()]);
-        }
+        $pdo = new PDO($dsn, $user, $pass, $options);
+        $pdo->exec("SET time_zone = '+00:00'");
+        return $pdo;
+    } catch (Throwable $e) {
+        $code = is_numeric($e->getCode()) ? (string)$e->getCode() : 'driver_error';
+        app_log('db_connect_failed', ['host' => $host !== '' ? $host : 'socket', 'db' => $name, 'user' => $user, 'code' => $code]);
+        throw new RuntimeException('Database connection unavailable.', 0, $e);
     }
-    throw new RuntimeException('Database connection unavailable.', 0, $last);
 }
 
 function db_website(): PDO {

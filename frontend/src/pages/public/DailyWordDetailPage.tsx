@@ -3,7 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import PageHero from '@/components/common/PageHero';
 import { Reveal } from '@/components/common/Reveal';
 import { useApi } from '@/hooks/useApi';
-import { api, API_BASE } from '@/services/api';
+import { api, apiUrl } from '@/services/api';
 import { formatDate } from '@/utilities/format';
 import type { DailyWord } from '@/types';
 import { Heart, Send, CheckCircle2 } from 'lucide-react';
@@ -31,8 +31,8 @@ export default function DailyWordDetailPage() {
 
   const loadExtra = async () => {
     if (!id) return;
-    try { const r = await fetch(`${API_BASE}/daily-words/${id}/comments`); const j = await r.json(); setComments(j.comments || []); } catch {}
-    try { const r = await fetch(`${API_BASE}/daily-words/${id}/reactions`); const j = await r.json(); setReactions(j.reactions || []); setTotal(j.total || 0); } catch {}
+    try { const r = await fetch(apiUrl(`/daily-words/${id}/comments`)); const j = await r.json(); setComments(j.comments || []); } catch {}
+    try { const r = await fetch(apiUrl(`/daily-words/${id}/reactions`)); const j = await r.json(); setReactions(j.reactions || []); setTotal(j.total || 0); } catch {}
   };
   useEffect(()=>{ loadExtra(); },[id]);
   useEffect(()=>{ if (user?.name) setName(user.name); },[user]);

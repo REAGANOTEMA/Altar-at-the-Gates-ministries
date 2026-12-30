@@ -35,45 +35,56 @@ function app_env_get(string $key, $default = ''): string {
     return (string)$default;
 }
 
+function app_private_dir(): ?string {
+    $explicit = trim((string)app_env_get('APP_PRIVATE_DIR', ''));
+    if ($explicit !== '' && is_dir($explicit) && is_writable($explicit)) return rtrim($explicit, '/\\');
+    $docRoot = realpath((string)($_SERVER['DOCUMENT_ROOT'] ?? ''));
+    $projectRoot = realpath(dirname(__DIR__, 2));
+    if ($projectRoot !== false && ($docRoot === false || strcasecmp($docRoot, $projectRoot) === 0)) {
+        $outside = dirname($projectRoot) . DIRECTORY_SEPARATOR . '.altar_private_storage';
+        if (!is_dir($outside)) { @mkdir($outside, 0700, true); }
+        if (is_dir($outside) && is_writable($outside)) return $outside;
+    }
+    return null;
+}
+
 function load_env(string $path): void {
-    $primary = $path;
-    $production = dirname($path) . '/.env.production';
-
-    $host = strtolower((string)($_SERVER['HTTP_HOST'] ?? $_SERVER['SERVER_NAME'] ?? ''));
-    $host = preg_replace('/:\d+$/', '', $host) ?: $host;
-    $isLocalHost = $host === '' || in_array($host, ['localhost', '127.0.0.1', '::1'], true) || str_ends_with($host, '.local') || str_ends_with($host, '.test');
-
-    $candidates = [];
-    if (!$isLocalHost) { $candidates[] = $production; $candidates[] = $primary; }
-    else { $candidates[] = $primary; $candidates[] = $production; }
     $root = dirname($path);
-    $candidates[] = $root . '/.env';
-    $candidates[] = $root . '/.env.production';
-    $candidates[] = dirname(__DIR__) . '/.env';
-    $candidates[] = dirname(__DIR__) . '/.env.production';
-
-    $seen = [];
-    foreach ($candidates as $selected) {
-        if (!is_string($selected) || $selected === '' || isset($seen[$selected])) continue;
-        $seen[$selected] = true;
-        if (!is_file($selected) || !is_readable($selected)) continue;
-        $lines = file($selected, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
-        if ($lines === false) continue;
-        foreach ($lines as $line) {
-            $line = trim((string)$line);
-            if ($line === '' || str_starts_with($line, '#')) continue;
-            if (str_starts_with($line, 'export ')) $line = trim(substr($line, 7));
-            if (!str_contains($line, '=')) continue;
-            [$k, $v] = array_map('trim', explode('=', $line, 2));
-            $v = trim($v, "\"'");
-            if ($k === '') continue;
-            if (env_value_is_placeholder($v)) continue;
-            $existing = app_env_get($k, '');
-            if ($existing !== '' && !env_value_is_placeholder($existing)) continue;
-            $_ENV[$k] = $v;
-            $_SERVER[$k] = $v;
-            if (function_exists('putenv')) { @putenv($k . '=' . $v); }
+    $selected = null;
+    $explicit = trim((string)getenv('APP_ENV_FILE'));
+    if ($explicit !== '' && is_file($explicit) && is_readable($explicit)) {
+        $selected = $explicit;
+    } else {
+        $appEnv = strtolower(trim((string)app_env_get('APP_ENV', '')));
+        $host = strtolower((string)($_SERVER['HTTP_HOST'] ?? $_SERVER['SERVER_NAME'] ?? ''));
+        $host = preg_replace('/:\d+$/', '', $host) ?: $host;
+        $isLocalHost = $host === '' || in_array($host, ['localhost', '127.0.0.1', '::1'], true)
+            || str_ends_with($host, '.local') || str_ends_with($host, '.test');
+        $isDev = $appEnv === 'development' || $appEnv === 'local' || ($appEnv === '' && $isLocalHost);
+        $candidates = $isDev
+            ? [$root . '/.env.local', $root . '/.env.development', $root . '/.env']
+            : [$root . '/.env.production', $root . '/.env'];
+        foreach ($candidates as $candidate) {
+            if (is_file($candidate) && is_readable($candidate)) { $selected = $candidate; break; }
         }
+    }
+    if ($selected === null) return;
+    $lines = file($selected, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+    if ($lines === false) return;
+    foreach ($lines as $line) {
+        $line = trim((string)$line);
+        if ($line === '' || str_starts_with($line, '#')) continue;
+        if (str_starts_with($line, 'export ')) $line = trim(substr($line, 7));
+        if (!str_contains($line, '=')) continue;
+        [$k, $v] = array_map('trim', explode('=', $line, 2));
+        $v = trim($v, "\"'");
+        if ($k === '') continue;
+        if (env_value_is_placeholder($v)) continue;
+        $existing = app_env_get($k, '');
+        if ($existing !== '' && !env_value_is_placeholder($existing)) continue;
+        $_ENV[$k] = $v;
+        $_SERVER[$k] = $v;
+        if (function_exists('putenv')) { @putenv($k . '=' . $v); }
     }
 }
 
@@ -174,11 +185,30 @@ function app_mb_strtolower(string $value): string { return function_exists('mb_s
 function now_sql(): string { return date('Y-m-d H:i:s'); }
 function app_log(string $message, array $context = []): void {
     try {
-        $dir = __DIR__ . '/../logs';
-        if (!is_dir($dir)) @mkdir($dir, 0775, true);
+        $safe = [];
+        foreach ($context as $key => $value) {
+            if (stripos((string)$key, 'pass') !== false
+                || stripos((string)$key, 'secret') !== false
+                || stripos((string)$key, 'token') !== false
+                || stripos((string)$key, 'key') !== false) continue;
+            $safe[$key] = is_string($value) ? substr($value, 0, 300) : $value;
+        }
         $line = '[' . date('Y-m-d H:i:s') . '] ' . $message;
-        if ($context) $line .= ' ' . json_encode($context, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
-        @file_put_contents($dir . '/app.log', $line . PHP_EOL, FILE_APPEND);
+        if ($safe) $line .= ' ' . json_encode($safe, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+        $privateDir = app_private_dir();
+        if ($privateDir !== null) {
+            @file_put_contents($privateDir . '/app.log', $line . PHP_EOL, FILE_APPEND | LOCK_EX);
+            return;
+        }
+        $localDir = __DIR__ . '/../logs';
+        $docRoot = realpath((string)($_SERVER['DOCUMENT_ROOT'] ?? ''));
+        $localReal = realpath($localDir);
+        if ($docRoot !== false && $localReal !== false && str_starts_with($localReal, $docRoot . DIRECTORY_SEPARATOR)) {
+            if (function_exists('syslog')) { @syslog(LOG_ERR, 'altar: ' . $line); }
+            return;
+        }
+        if (!is_dir($localDir)) @mkdir($localDir, 0770, true);
+        @file_put_contents($localDir . '/app.log', $line . PHP_EOL, FILE_APPEND | LOCK_EX);
     } catch (Throwable $e) { }
 }
 function audit_log(PDO $pdo, ?int $userId, string $action, string $entity, $entityId = null, array $meta = []): void {

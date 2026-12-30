@@ -1,4 +1,5 @@
-﻿import { ImageIcon, Play } from 'lucide-react';
+﻿import { useEffect, useState } from 'react';
+import { ImageIcon, Play } from 'lucide-react';
 
 interface Props {
   label: string;
@@ -9,8 +10,10 @@ interface Props {
   position?: string;
 }
 export default function MediaPlaceholder({ label, aspect = 'aspect-[4/3]', className = '', icon = 'image', src, position = 'object-center' }: Props) {
-  if (src) {
-    return <div className={`${aspect} ${className} overflow-hidden bg-midnight/5`}><img src={src} alt={label} className={`w-full h-full object-cover ${position}`} loading="lazy" /></div>;
+  const [failed, setFailed] = useState(false);
+  useEffect(() => { setFailed(false); }, [src]);
+  if (src && !failed) {
+    return <div className={`${aspect} ${className} overflow-hidden bg-midnight/5`}><img src={src} alt={label} className={`w-full h-full object-cover ${position}`} loading="lazy" onError={() => setFailed(true)} /></div>;
   }
   const Icon = icon === 'video' ? Play : ImageIcon;
   return (

@@ -29,7 +29,7 @@ require_once __DIR__ . '/../services/OpenAIResponsesClient.php';
 require_once __DIR__ . '/../controllers/ChatbotController.php';
 require_once __DIR__ . '/../controllers/AdminUserController.php';
 
-load_env(__DIR__ . '/../../.env');
+load_env(dirname(__DIR__, 2) . '/.env');
 
 function send_cors_headers(): void {
     $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
@@ -111,21 +111,20 @@ try {
     if (route('GET', '/', $path)) json_response(['ok' => true, 'service' => 'Altar at the Gates Ministries API']);
     if (route('GET', '/health', $path)) json_response(['ok' => true, 'time' => now_sql(), 'db' => ['website'=>db_available('website'),'system'=>db_available('system')]]);
 
-    // Protected diagnostics (set DIAG_TOKEN in server env/.env; never expose publicly)
+    // Protected diagnostics (set DIAG_TOKEN in server env; pass X-Diag-Token header).
+    // Full diagnostics are available via the CLI tool backend/bin/diagnose.php.
     if (route('GET', '/diagnostics', $path)) {
-        $token = (string)(getenv('DIAG_TOKEN') ?: '');
-        $given = (string)($_GET['token'] ?? ($_SERVER['HTTP_X_DIAG_TOKEN'] ?? ''));
+        $cfg = app_config();
+        $token = (string)($cfg['diagnostics_token'] ?? '');
+        $given = (string)($_SERVER['HTTP_X_DIAG_TOKEN'] ?? '');
         if ($token === '' || $given === '' || !hash_equals($token, $given)) {
             json_response(['message' => 'Forbidden'], 403);
         }
-        $cfg = app_config();
         $report = [
             'ok' => true,
             'time' => now_sql(),
             'php_version' => PHP_VERSION,
-            'sapi' => PHP_SAPI,
             'extensions' => [
-                'pdo' => extension_loaded('pdo'),
                 'pdo_mysql' => extension_loaded('pdo_mysql'),
                 'mbstring' => extension_loaded('mbstring'),
                 'curl' => extension_loaded('curl'),
@@ -134,45 +133,24 @@ try {
             ],
             'config' => [
                 'app_env' => $cfg['app_env'] ?? null,
-                'app_url' => $cfg['app_url'] ?? null,
-                'app_key_set' => !empty($cfg['jwt_secret']) && strlen((string)$cfg['jwt_secret']) >= 32,
-                'db_host' => $cfg['db']['host'] ?? null,
-                'db_port' => $cfg['db']['port'] ?? null,
-                'website_db' => $cfg['db']['website']['name'] ?? null,
-                'website_user' => $cfg['db']['website']['user'] ?? null,
-                'system_db' => $cfg['db']['system']['name'] ?? null,
-                'system_user' => $cfg['db']['system']['user'] ?? null,
-            ],
-            'hosting' => [
-                'document_root' => $_SERVER['DOCUMENT_ROOT'] ?? null,
-                'script_filename' => $_SERVER['SCRIPT_FILENAME'] ?? null,
-                'http_host' => $_SERVER['HTTP_HOST'] ?? null,
-                'request_uri' => $_SERVER['REQUEST_URI'] ?? null,
-                'mod_rewrite' => function_exists('apache_get_modules') ? in_array('mod_rewrite', apache_get_modules(), true) : null,
-            ],
-            'files' => [
-                '.htaccess' => is_file(__DIR__ . '/../../.htaccess'),
-                'api.php' => is_file(__DIR__ . '/../../api.php'),
-                '.env' => is_file(__DIR__ . '/../../.env'),
-                '.env.production' => is_file(__DIR__ . '/../../.env.production'),
-                'logs_writable' => is_writable(__DIR__ . '/../logs') || is_writable(__DIR__ . '/..'),
-                'uploads_writable' => is_writable(__DIR__ . '/../storage/uploads') || is_writable(__DIR__ . '/../storage'),
+                'app_key_set' => strlen((string)($cfg['jwt_secret'] ?? '')) >= 32,
             ],
             'db' => [],
+            'notice' => 'Use backend/bin/diagnose.php on the server for full diagnostics.',
         ];
-        foreach (['website','system'] as $which) {
-            $item = ['ok' => false, 'error' => null, 'missing_tables' => []];
+        foreach (['website', 'system'] as $which) {
+            $item = ['ok' => false, 'table_count' => 0, 'missing_tables' => [], 'error' => null];
             try {
                 $pdoDiag = $which === 'system' ? db_system() : db_website();
                 $item['ok'] = true;
                 $tables = $pdoDiag->query('SHOW TABLES')->fetchAll(PDO::FETCH_COLUMN) ?: [];
                 $required = $which === 'system'
-                    ? ['users','roles','user_roles','contact_inquiries','prayer_requests','donations','chatbot_settings','ai_conversations','ai_messages','chatbot_enquiries','ai_knowledge_base','password_resets','member_profiles','login_attempts','notifications','notification_reads','user_password_policy']
+                    ? ['users','roles','user_roles','contact_inquiries','prayer_requests','donations','chatbot_settings','ai_conversations','ai_messages','chatbot_enquiries','ai_knowledge_base','password_resets','member_profiles','login_attempts','notifications','notification_reads','user_password_policy','chatbot_usage','chatbot_rate_limits']
                     : ['ministry_settings','hero_slides','daily_words','events','leadership_members','newsletter_subscribers'];
                 foreach ($required as $t) { if (!in_array($t, $tables, true)) $item['missing_tables'][] = $t; }
                 $item['table_count'] = count($tables);
             } catch (Throwable $e) {
-                $item['error'] = $e->getMessage();
+                $item['error'] = 'Connection or query failed (see private log)';
             }
             $report['db'][$which] = $item;
         }
@@ -271,7 +249,22 @@ try {
     json_response(['message' => 'Not found', 'path' => $path], 404);
 } catch (Throwable $e) {
     $code = is_int($e->getCode()) && $e->getCode() >= 400 && $e->getCode() < 600 ? $e->getCode() : 500;
-    app_log('api_error', ['path' => $path, 'method' => $method, 'error' => $e->getMessage(), 'file' => $e->getFile(), 'line' => $e->getLine()]);
-    $payload = ['message' => $code === 500 ? 'Server error. Please try again or contact support.' : $e->getMessage()];
-    json_response($payload, $code);
+    if ($code < 500) {
+        $public = $e->getMessage();
+        if (!preg_match('/^[A-Za-z0-9 .,\'\-\/]{1,160}$/', $public)) {
+            $public = 'Request could not be completed.';
+            $code = 400;
+        }
+    } else {
+        $public = 'Server error. Please try again or contact support.';
+    }
+    app_log('api_error', [
+        'path' => $path,
+        'method' => $method,
+        'exception' => get_class($e),
+        'code' => is_numeric($e->getCode()) ? (string)$e->getCode() : 'runtime',
+        'file' => basename($e->getFile()),
+        'line' => $e->getLine(),
+    ]);
+    json_response(['message' => $public], $code);
 }

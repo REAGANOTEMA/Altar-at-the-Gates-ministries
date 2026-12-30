@@ -8,7 +8,12 @@ function auth_user(?PDO $pdo): ?array {
     $token = bearer_token();
     if (!$token) return null;
     $cfg = app_config();
-    $payload = jwt_decode($token, $cfg['jwt_secret']);
+    $secret = (string)($cfg['jwt_secret'] ?? '');
+    if (strlen($secret) < 32) {
+        app_log('auth_secret_missing', ['path' => request_path()]);
+        return null;
+    }
+    $payload = jwt_decode($token, $secret);
     if (!$payload || empty($payload['sub'])) return null;
     try {
         $stmt = $pdo->prepare("SELECT id, name, email, phone, country, avatar_url, email_verified_at, status FROM users WHERE id = ? LIMIT 1");
