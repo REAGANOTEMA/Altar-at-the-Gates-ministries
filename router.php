@@ -6,7 +6,7 @@ if (preg_match('#^/api(?:\.php)?(?:/|$)#', $uri)) {
     require __DIR__ . '/api.php';
     return true;
 }
-if (str_contains($uri, '..') || preg_match('#(^|/)(\.|backend|database|frontend|docs|tests|vendor)(/|$)|\.(php|sql|log|md)$#i', $uri)) {
+if (str_contains($uri, '..') || preg_match('#(^|/)\.(?!well-known/)|(^|/)(backend|database|frontend|docs|tests|vendor|scripts)(/|$)|\.(php|sql|log|md)$#i', $uri)) {
     http_response_code(404); echo 'Not found'; return true;
 }
 $file = __DIR__ . $uri;

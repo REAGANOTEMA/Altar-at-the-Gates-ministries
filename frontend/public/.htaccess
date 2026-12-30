@@ -7,8 +7,8 @@ Options -Indexes
 
   # Block hidden files and private source/config directories.
   RewriteRule (^|/)\.(?!well-known/) - [F,L]
-  RewriteRule ^(database|docs|frontend|system|website)(/|$) - [F,L,NC]
-  RewriteRule ^backend/(config|controllers|middleware|logs)(/|$) - [F,L,NC]
+  RewriteRule ^(database|docs|frontend|system|website|vendor|tests|scripts)(/|$) - [F,L,NC]
+  RewriteRule ^backend/(?!api/index\.php$|storage/uploads/) - [F,L,NC]
 
   RewriteRule ^index\.html$ - [L]
   RewriteCond %{REQUEST_FILENAME} -f [OR]

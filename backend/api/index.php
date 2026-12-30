@@ -42,8 +42,6 @@ function send_cors_headers(): void {
         'http://127.0.0.1',
         $appUrl,
         $frontend,
-        'https://altaratthegatesministries.org',
-        'https://www.altaratthegatesministries.org',
     ]);
     $isAllowed = false;
     if ($origin) {
@@ -133,7 +131,10 @@ try {
             ],
             'config' => [
                 'app_env' => $cfg['app_env'] ?? null,
+                'app_debug' => (bool)($cfg['app_debug'] ?? false),
+                'env_file' => function_exists('env_file_loaded') ? env_file_loaded() : null,
                 'app_key_set' => strlen((string)($cfg['jwt_secret'] ?? '')) >= 32,
+                'api_base_url' => $cfg['api_base_url'] ?? null,
             ],
             'db' => [],
             'notice' => 'Use backend/bin/diagnose.php on the server for full diagnostics.',

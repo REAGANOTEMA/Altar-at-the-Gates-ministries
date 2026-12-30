@@ -12,7 +12,7 @@ if (!function_exists('app_env_get')) {
 }
 
 $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
-$detectedHost = $_SERVER['HTTP_HOST'] ?? 'altaratthegatesministries.org';
+$detectedHost = $_SERVER['HTTP_HOST'] ?? 'localhost';
 $hostName = strtolower(preg_replace('/:\d+$/', '', (string)$detectedHost) ?: (string)$detectedHost);
 $rawEnv = strtolower(trim((string)app_env_get('APP_ENV', '')));
 $isLocalHost = $hostName === '' || in_array($hostName, ['localhost', '127.0.0.1', '::1'], true)
@@ -24,7 +24,7 @@ $appDebug = !$isDevelopment && filter_var(app_env_get('APP_DEBUG', 'false'), FIL
 
 $appUrl = rtrim((string)app_env_get('APP_URL', $scheme . '://' . $detectedHost), '/');
 $frontendUrl = rtrim((string)app_env_get('FRONTEND_URL', $appUrl), '/');
-$apiBaseUrl = rtrim((string)app_env_get('API_BASE_URL', $appUrl . '/api'), '/');
+$apiBaseUrl = rtrim((string)app_env_get('API_BASE_URL', $appUrl . '/api.php?__api_route='), '/');
 $appKey = (string)app_env_get('APP_KEY', '');
 $charset = strtolower(trim((string)app_env_get('DB_CHARSET', 'utf8mb4')));
 if ($charset !== 'utf8mb4') $charset = 'utf8mb4';
@@ -35,13 +35,13 @@ $socket = trim((string)app_env_get('DB_SOCKET', ''));
 if ($host === '' && $socket === '') $host = 'localhost';
 if ($port === '') $port = '3306';
 
-$prefix = trim((string)app_env_get('DB_CPANEL_PREFIX', ''));
-$websiteName = $isDevelopment ? 'altaratthegate_website' : $prefix . 'altaratthegate_websites';
-$websiteUser = $isDevelopment ? 'root' : $prefix . 'altaratthegate_websites';
-$websitePass = $isDevelopment ? '' : 'HBUbrN4%liEErAF,';
-$systemName  = $isDevelopment ? 'altaratthegate_system' : $prefix . 'altaratthegate_systems';
-$systemUser  = $isDevelopment ? 'root' : $prefix . 'altaratthegate_systems';
-$systemPass  = $isDevelopment ? '' : '=t2c[l,CQugJe8ck';
+// Production credentials must come from the environment file; never hardcode them here.
+$websiteName = $isDevelopment ? 'altaratthegate_website' : '';
+$websiteUser = $isDevelopment ? 'root' : '';
+$websitePass = '';
+$systemName  = $isDevelopment ? 'altaratthegate_system' : '';
+$systemUser  = $isDevelopment ? 'root' : '';
+$systemPass  = '';
 
 $wn = trim((string)app_env_get('DB_WEBSITE_NAME', app_env_get('WEBSITE_DB_NAME', app_env_get('DB_NAME', ''))));
 if ($wn !== '') $websiteName = $wn;

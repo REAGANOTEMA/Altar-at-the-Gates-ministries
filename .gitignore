@@ -16,3 +16,5 @@ backend/logs/*.log
 Thumbs.db
 *.zip
 .vscode/
+
+deploy-output/

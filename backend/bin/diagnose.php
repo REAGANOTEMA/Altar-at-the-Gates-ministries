@@ -20,9 +20,17 @@ $add = function (string $status, string $check, string $detail): void {
 };
 
 $url = null;
-foreach ($argv as $i => $arg) {
-    if ($arg === '--url' && isset($argv[$i + 1])) $url = rtrim((string)$argv[$i + 1], '/');
-    if ($arg === '--env' && isset($argv[$i + 1])) { @putenv('APP_ENV=' . $argv[$i + 1]); $_ENV['APP_ENV'] = $argv[$i + 1]; $_SERVER['APP_ENV'] = $argv[$i + 1]; }
+$args = array_slice($argv, 1);
+for ($i = 0; $i < count($args); $i++) {
+    $arg = $args[$i];
+    $name = $arg;
+    $val = null;
+    if (str_contains($arg, '=')) { [$name, $val] = explode('=', $arg, 2); }
+    if (($name === '--url' || $name === '--env') && ($val === null || $val === '') && isset($args[$i + 1]) && !str_starts_with($args[$i + 1], '--')) {
+        $val = $args[++$i];
+    }
+    if ($name === '--url' && $val !== null && $val !== '') $url = rtrim((string)$val, '/');
+    if ($name === '--env' && $val !== null && $val !== '') { @putenv('APP_ENV=' . $val); $_ENV['APP_ENV'] = $val; $_SERVER['APP_ENV'] = $val; }
 }
 
 $add('PASS', 'PHP CLI', PHP_VERSION . ' (' . PHP_SAPI . ')');
@@ -39,6 +47,9 @@ try {
 }
 
 if ($cfg !== null) {
+    $envFile = env_file_loaded();
+    $add($envFile !== null ? 'PASS' : 'FAIL', 'config:env_file',
+        $envFile !== null ? 'loaded ' . $envFile : 'no environment file loaded; APP_KEY and production DB credentials are missing');
     $add('PASS', 'config:app_env', (string)$cfg['app_env']);
     $add($cfg['app_debug'] ? 'WARNING' : 'PASS', 'config:app_debug', $cfg['app_debug'] ? 'enabled' : 'disabled');
     $add(strlen((string)$cfg['jwt_secret']) >= 32 ? 'PASS' : 'ACTION REQUIRED',
@@ -53,6 +64,28 @@ if ($cfg !== null) {
                       'ai_messages', 'chatbot_enquiries', 'ai_knowledge_base', 'password_resets',
                       'member_profiles', 'login_attempts', 'notifications', 'notification_reads', 'user_password_policy'],
     ];
+    $requiredColumns = [
+        'website' => [
+            'ministry_settings' => ['setting_key', 'setting_value'],
+            'hero_slides' => ['id', 'title', 'is_active'],
+            'daily_words' => ['id', 'title', 'status'],
+            'events' => ['id', 'slug', 'title', 'is_published'],
+            'leadership_members' => ['id', 'name', 'is_published'],
+            'newsletter_subscribers' => ['id', 'email', 'status'],
+        ],
+        'system' => [
+            'users' => ['id', 'name', 'email', 'password_hash', 'status'],
+            'roles' => ['id', 'name'],
+            'user_roles' => ['user_id', 'role_id'],
+            'login_attempts' => ['identifier', 'ip_address', 'attempted_at', 'successful'],
+            'notifications' => ['id', 'user_id', 'title', 'is_read'],
+            'notification_reads' => ['notification_id', 'user_id'],
+            'user_password_policy' => ['user_id', 'must_change_password'],
+            'contact_inquiries' => ['id', 'status'],
+            'prayer_requests' => ['id', 'status'],
+            'donations' => ['id', 'status'],
+        ],
+    ];
     foreach (['website', 'system'] as $which) {
         try {
             $pdo = $which === 'system' ? db_system() : db_website();
@@ -61,6 +94,17 @@ if ($cfg !== null) {
             $add('PASS', 'db:' . $which . ':connect', 'connected; database=' . (string)$cfg['db'][$which]['name'] . '; tables=' . count($tables));
             $add($missing === [] ? 'PASS' : 'ACTION REQUIRED', 'db:' . $which . ':tables',
                 $missing === [] ? 'all required tables present' : 'missing: ' . implode(', ', $missing));
+            $colProblems = [];
+            foreach ($requiredColumns[$which] as $table => $cols) {
+                if (!in_array($table, $tables, true)) continue;
+                $stmt = $pdo->prepare('SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?');
+                $stmt->execute([$table]);
+                $present = array_map('strval', $stmt->fetchAll(PDO::FETCH_COLUMN));
+                $missCols = array_values(array_diff($cols, $present));
+                if ($missCols !== []) $colProblems[] = $table . ':' . implode('|', $missCols);
+            }
+            $add($colProblems === [] ? 'PASS' : 'ACTION REQUIRED', 'db:' . $which . ':columns',
+                $colProblems === [] ? 'required columns present' : 'missing columns: ' . implode(', ', $colProblems));
             $add((int)$pdo->query('SELECT 1')->fetchColumn() === 1 ? 'PASS' : 'FAIL', 'db:' . $which . ':select1', 'query ok');
         } catch (Throwable $e) {
             $code = is_numeric($e->getCode()) ? (string)$e->getCode() : 'driver';
@@ -95,23 +139,50 @@ if (function_exists('apache_get_modules')) {
 }
 
 if ($url !== null && function_exists('curl_init')) {
-    $probes = [
-        '/api.php/health' => 200,
-        '/api.php?__api_route=/settings/public' => 200,
-        '/api/health' => 200,
-        '/about' => 200,
-    ];
-    foreach ($probes as $path => $expected) {
+    $probe = function (string $path, bool $follow = false) use ($url): array {
         $ch = curl_init($url . $path);
-        curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_FOLLOWLOCATION => false,
-            CURLOPT_TIMEOUT => 10, CURLOPT_HTTPHEADER => ['Accept: application/json, text/html']]);
-        $body = curl_exec($ch);
+        curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_FOLLOWLOCATION => $follow,
+            CURLOPT_MAXREDIRS => 3, CURLOPT_TIMEOUT => 15, CURLOPT_HTTPHEADER => ['Accept: application/json, text/html, */*']]);
+        $body = (string)curl_exec($ch);
         $status = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
         $ctype = (string)curl_getinfo($ch, CURLINFO_CONTENT_TYPE);
         curl_close($ch);
-        $ok = $status === $expected;
+        return [$status, $ctype, $body];
+    };
+
+    // Functional routes reachable without server rewrite support.
+    foreach (['/api.php/health', '/api.php?__api_route=/settings/public', '/about', '/login', '/daily-word/1'] as $path) {
+        [$status, $ctype, $body] = $probe($path, true);
+        $ok = $status === 200 && !str_contains($body, 'Index of /');
         $add($ok ? 'PASS' : 'ACTION REQUIRED', 'probe:' . $path,
-            'HTTP ' . $status . ' ' . $ctype . ($ok ? '' : ' (expected ' . $expected . ')'));
+            'HTTP ' . $status . ' ' . $ctype . ($ok ? '' : ' (expected 200, no directory index)'));
+    }
+
+    // These need .htaccess rewrites; the frontend falls back to query-routed API + static shells.
+    [$status] = $probe('/api/health');
+    $add($status === 200 ? 'PASS' : 'WARNING', 'probe:api_rewrite',
+        $status === 200 ? '/api/* rewrite active' : 'HTTP ' . $status . ' - host is not applying .htaccess rewrites; upload .htaccess and enable AllowOverride/mod_rewrite for full SPA routing');
+    [$status] = $probe('/api_diagnose.php');
+    $add(in_array($status, [403, 404], true) ? 'PASS' : 'ACTION REQUIRED', 'probe:disabled_scripts', 'HTTP ' . $status);
+
+    // Sensitive files must never be downloadable/publicly listable.
+    $deniedPaths = [
+        '/.env.production', '/.env',
+        '/database/website/altaratthegate_websites.sql', '/database/system/altaratthegate_systems.sql',
+        '/website/installation.sql', '/docs/FINAL_REPAIR_REPORT.md', '/backend/logs/app.log',
+    ];
+    foreach ($deniedPaths as $path) {
+        [$status, $ctype] = $probe($path);
+        $ok = in_array($status, [403, 404], true);
+        $add($ok ? 'PASS' : 'ACTION REQUIRED', 'exposure:' . $path, 'HTTP ' . $status . ($ok ? '' : ' - file is publicly reachable'));
+    }
+    [$status, , $body] = $probe('/backend/config/config.php');
+    $leaked = $status === 200 && str_contains($body, '<?php');
+    $add($leaked ? 'ACTION REQUIRED' : 'PASS', 'exposure:/backend/config/config.php', $leaked ? 'PHP source is downloadable' : 'HTTP ' . $status . ' (source not exposed)');
+    foreach (['/imgs/', '/assets/', '/backend/', '/database/', '/docs/'] as $dir) {
+        [$status, , $body] = $probe($dir);
+        $listed = str_contains($body, 'Index of /') || str_contains($body, 'autoindex');
+        $add($listed ? 'ACTION REQUIRED' : 'PASS', 'autoindex:' . $dir, $listed ? 'directory listing is enabled publicly' : 'HTTP ' . $status);
     }
 }
 

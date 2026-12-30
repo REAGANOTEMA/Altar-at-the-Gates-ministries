@@ -1,22 +1,22 @@
 DirectoryIndex index.html
 AcceptPathInfo On
 
+<IfModule mod_autoindex.c>
+  Options -Indexes
+</IfModule>
+
 <IfModule mod_negotiation.c>
   Options -MultiViews
 </IfModule>
 
 <IfModule mod_rewrite.c>
   RewriteEngine On
-  
 
   # Protect private files BEFORE allowing existing files or directories.
   RewriteRule (^|/)\.(?!well-known/) - [F,L]
-  RewriteRule ^(database|docs|frontend|system|website|vendor)(/|$) - [F,L,NC]
-  RewriteRule ^backend/(config|controllers|middleware|logs|services)(/|$) - [F,L,NC]
-  RewriteRule ^backend/storage/(?!uploads/) - [F,L,NC]
+  RewriteRule ^(database|docs|frontend|system|website|vendor|tests|scripts)(/|$) - [F,L,NC]
+  RewriteRule ^backend/(?!api/index\.php$|storage/uploads/) - [F,L,NC]
   RewriteRule ^(php_probe|_t|router|api_diagnose)\.php$ - [F,L,NC]
-  RewriteRule ^backend/api(/|$) - [F,L,NC]
-  RewriteRule ^backend/.*\.(php[0-9]?|phtml|phar)(/|$) - [F,L,NC]
 
   # API requests must reach PHP even if a matching directory exists.
   RewriteRule ^api/?$ api.php [QSA,L]

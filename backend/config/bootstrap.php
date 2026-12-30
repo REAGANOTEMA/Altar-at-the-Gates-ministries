@@ -48,6 +48,13 @@ function app_private_dir(): ?string {
     return null;
 }
 
+$GLOBALS['altar_env_file_loaded'] = null;
+
+function env_file_loaded(): ?string {
+    return isset($GLOBALS['altar_env_file_loaded']) && is_string($GLOBALS['altar_env_file_loaded'])
+        ? $GLOBALS['altar_env_file_loaded'] : null;
+}
+
 function load_env(string $path): void {
     $root = dirname($path);
     $selected = null;
@@ -69,8 +76,11 @@ function load_env(string $path): void {
         }
     }
     if ($selected === null) return;
-    $lines = file($selected, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
-    if ($lines === false) return;
+    $content = @file_get_contents($selected);
+    if ($content === false) return;
+    $content = preg_replace('/^\xEF\xBB\xBF/', '', $content);
+    $lines = preg_split('/\r\n|\r|\n/', (string)$content) ?: [];
+    $GLOBALS['altar_env_file_loaded'] = basename($selected);
     foreach ($lines as $line) {
         $line = trim((string)$line);
         if ($line === '' || str_starts_with($line, '#')) continue;
