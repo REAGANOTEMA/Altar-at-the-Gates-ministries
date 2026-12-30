@@ -26,6 +26,7 @@ const nav = [
   ]},
   { label: 'Events', to: '/events' },
   { label: 'Daily Word', to: '/daily-word' },
+  { label: 'Verses', to: '/verses' },
   { label: 'Partner', to: '/partner' },
   { label: 'Contact', to: '/contact' },
 ];

@@ -30,6 +30,9 @@ import { useAuth } from '@/contexts/AuthContext';
 import MemberDashboard from '@/pages/member/MemberDashboard';
 import MemberMessagesPage from '@/pages/member/MemberMessagesPage';
 import MemberProfilePage from '@/pages/member/MemberProfilePage';
+import CommunityPage from '@/pages/member/CommunityPage';
+import TemporaryVersesPage from '@/pages/member/TemporaryVersesPage';
+import CallsPage from '@/pages/member/CallsPage';
 import AdminDashboard from '@/pages/admin/AdminDashboard';
 import OfficeDashboard from '@/pages/admin/OfficeDashboard';
 import AdminContentPage from '@/pages/admin/AdminContentPage';
@@ -79,6 +82,7 @@ export default function App() {
         <Route path="/events/:slug" element={<EventDetailPage />} />
         <Route path="/daily-word" element={<DailyWordPage />} />
         <Route path="/daily-word/:id" element={<DailyWordDetailPage />} />
+        <Route path="/verses" element={<div className="bg-pearl py-8 sm:py-12"><div className="container-shell"><TemporaryVersesPage publicView /></div></div>} />
         <Route path="/partner" element={<PartnerPage />} />
         <Route path="/give" element={<GivePage />} />
         <Route path="/give/success" element={<GivePage success />} />
@@ -95,6 +99,9 @@ export default function App() {
       <Route path="/portal" element={<Protected><DashboardLayout scope="member" /></Protected>}>
         <Route index element={<MemberDashboard />} />
         <Route path="messages" element={<MemberMessagesPage />} />
+        <Route path="community" element={<CommunityPage />} />
+        <Route path="verses" element={<TemporaryVersesPage />} />
+        <Route path="calls" element={<CallsPage />} />
         <Route path="profile" element={<MemberProfilePage />} />
       </Route>
 

@@ -1,10 +1,10 @@
 ﻿import { useEffect, useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { api } from '@/services/api';
 import { useAuth } from '@/contexts/AuthContext';
 import { formatDate } from '@/utilities/format';
 import {
-  AlertCircle, CheckCircle2, ChevronLeft, HeartHandshake, Lock, Mail, MessageSquare, Plus, RefreshCw, Send, Users, X,
+  AlertCircle, CheckCircle2, ChevronLeft, Flag, HeartHandshake, Lock, Mail, MessageSquare, Plus, RefreshCw, Send, Users, X,
 } from 'lucide-react';
 
 const MESSAGE_ROLES = ['super_admin', 'founder', 'executive_director', 'ministry_admin', 'board_chair', 'committee_chair', 'assistant_chair', 'communications_officer', 'prayer_coordinator'];
@@ -15,7 +15,7 @@ const TEAM_ROLES = [
   'daily_word_editor', 'communications_officer', 'prayer_coordinator',
   'finance_officer', 'accountant', 'media_manager', 'content_editor',
 ];
-type Tab = 'contact' | 'prayer' | 'team' | 'members';
+type Tab = 'contact' | 'prayer' | 'team' | 'members' | 'community-reports';
 
 type Inquiry = {
   id: number; name?: string | null; email?: string | null; phone?: string | null; subject?: string | null;
@@ -598,6 +598,93 @@ function MemberMessagesPanel({ conversationId, onSelectConversation }: { convers
   );
 }
 
+type CommunityReport = {
+  id: number; message_id: number; conversation_id: number; reporter_name?: string | null;
+  reason: string; details?: string | null; status: string; created_at?: string | null; reviewed_at?: string | null;
+  message_body?: string | null; message_sender_name?: string | null; conversation_subject?: string | null;
+};
+
+function CommunityReportsPanel() {
+  const [reports, setReports] = useState<CommunityReport[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+  const [busyId, setBusyId] = useState(0);
+
+  const load = async () => {
+    setLoading(true); setError('');
+    try {
+      const result = await api.get<{ data: CommunityReport[] }>('/admin/community/reports');
+      setReports(result.data || []);
+    } catch (caught: any) { setError(caught.message || 'Unable to load community reports.'); }
+    finally { setLoading(false); }
+  };
+  useEffect(() => { load(); }, []);
+
+  const updateStatus = async (report: CommunityReport, status: string) => {
+    setBusyId(report.id); setError(''); setNotice('');
+    try {
+      const result = await api.patch<{ ok: boolean; message?: string }>(`/admin/community/reports/${report.id}`, { status });
+      setNotice(result.message || 'Report updated.');
+      await load();
+    } catch (caught: any) { setError(caught.message || 'Unable to update this report.'); }
+    finally { setBusyId(0); }
+  };
+
+  return (
+    <section>
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div>
+          <h3 className="font-display text-2xl text-midnight flex items-center gap-2"><Flag size={20} className="text-gold-dark" />Community Message Reports <span className="text-sm font-body text-midnight/45">({reports.length})</span></h3>
+          <p className="text-sm text-midnight/55 mt-1">Messages flagged by members in Community Chat. Deleted messages show as removed.</p>
+        </div>
+        <button type="button" onClick={load} disabled={loading} className="inline-flex items-center gap-1.5 px-3 py-2 border border-midnight/15 bg-white text-sm font-semibold text-midnight hover:border-gold disabled:opacity-50"><RefreshCw size={14} className={loading ? 'animate-spin' : ''} />Refresh</button>
+      </div>
+      {notice && <div role="status" className="mb-4 p-3 bg-green-50 border border-green-200 text-green-800 text-sm rounded-sm flex items-center gap-2"><CheckCircle2 size={15} />{notice}</div>}
+      {error && <div role="alert" className="mb-4 p-3 bg-red-50 border border-red-200 text-red-700 text-sm rounded-sm flex items-center justify-between gap-2"><span className="inline-flex items-center gap-2"><AlertCircle size={15} />{error}</span><button type="button" onClick={load} className="px-2 py-1 border border-red-300 text-xs font-semibold">Retry</button></div>}
+      {loading && !reports.length ? <div role="status" className="space-y-3">{[0, 1, 2].map(i => <div key={i} className="h-28 bg-white border border-midnight/10 animate-pulse rounded-sm" />)}</div>
+        : reports.length === 0 ? <div className="bg-white border border-gold/10 p-8 text-center text-midnight/55 rounded-sm">No community message reports have been submitted.</div>
+        : (
+          <ul className="space-y-4">
+            {reports.map(report => (
+              <li key={report.id} className="bg-white border border-gold/10 shadow-card rounded-sm p-5">
+                <div className="flex flex-wrap items-start justify-between gap-3 mb-3">
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2 mb-1">
+                      <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wide ${report.status === 'open' ? 'bg-red-100 text-red-700' : report.status === 'reviewed' ? 'bg-amber-100 text-amber-800' : 'bg-midnight/10 text-midnight/60'}`}>{report.status}</span>
+                      <span className="text-sm font-semibold text-midnight capitalize">{report.reason.replace(/_/g, ' ')}</span>
+                    </div>
+                    <p className="text-xs text-midnight/55">Reported by {report.reporter_name || 'Member'} · {report.created_at ? formatDate(report.created_at) : ''}</p>
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {['open', 'reviewed', 'dismissed'].filter(status => status !== report.status).map(status => (
+                      <button key={status} type="button" disabled={busyId === report.id} onClick={() => updateStatus(report, status)} className="px-2.5 py-1.5 border border-midnight/15 text-[11px] font-semibold text-midnight hover:border-gold capitalize disabled:opacity-50">{status}</button>
+                    ))}
+                  </div>
+                </div>
+                {report.details && <p className="text-sm text-midnight/75 mb-3 whitespace-pre-line">{report.details}</p>}
+                <div className="rounded-sm border border-midnight/10 bg-ivory/50 p-3 text-sm">
+                  <p className="text-xs text-midnight/50 mb-1.5">
+                    Conversation: <span className="font-semibold text-midnight/75">{report.conversation_subject || `#${report.conversation_id}`}</span>
+                    {report.message_sender_name ? ` · Sender: ${report.message_sender_name}` : ''}
+                  </p>
+                  {report.message_body ? (
+                    <p className="text-midnight/80 whitespace-pre-line break-words">{report.message_body}</p>
+                  ) : (
+                    <p className="text-xs text-midnight/50 italic">This message has been deleted and its content is no longer available.</p>
+                  )}
+                  {report.conversation_id ? (
+                    <Link to={`/portal/community?conversation=${report.conversation_id}`} className="inline-flex items-center gap-1.5 mt-3 px-3 py-1.5 border border-midnight/15 text-xs font-semibold text-midnight hover:border-gold">Open in Community Chat</Link>
+                  ) : null}
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+    </section>
+  );
+}
+
 export default function AdminMessagesPage() {
   const { hasRole } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -611,6 +698,7 @@ export default function AdminMessagesPage() {
     if (value === 'prayer' && canMessages) return 'prayer';
     if (value === 'team' && canTeam) return 'team';
     if (value === 'members' && canTeam) return 'members';
+    if (value === 'community-reports' && canMessages) return 'community-reports';
     return canMessages ? 'contact' : 'team';
   };
   const [tab, setTab] = useState<Tab>(() => resolveTab(requestedTab));
@@ -624,7 +712,7 @@ export default function AdminMessagesPage() {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    if (requestedTab && ['contact', 'prayer', 'team', 'members'].includes(requestedTab)) {
+    if (requestedTab && ['contact', 'prayer', 'team', 'members', 'community-reports'].includes(requestedTab)) {
       const next = resolveTab(requestedTab);
       if (next !== tab) setTab(next);
     }
@@ -684,6 +772,7 @@ export default function AdminMessagesPage() {
     { key: 'prayer', label: 'Prayer Requests', show: canMessages },
     { key: 'members', label: 'Member Messages', show: canTeam },
     { key: 'team', label: 'Team Messages', show: canTeam },
+    { key: 'community-reports', label: 'Community Reports', show: canMessages },
   ];
 
   return (
@@ -696,6 +785,8 @@ export default function AdminMessagesPage() {
       </div>
       {message && <div role="status" className="mb-4 p-4 bg-green-50 border border-green-200 text-green-800 text-sm rounded-sm">{message}</div>}
       {error && <div role="alert" className="mb-4 p-4 bg-red-50 border border-red-200 text-red-700 text-sm rounded-sm">{error}</div>}
+
+      {tab === 'community-reports' && canMessages && <CommunityReportsPanel />}
 
       {tab === 'contact' && canMessages && (
         <section>

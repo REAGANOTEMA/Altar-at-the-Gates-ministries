@@ -33,6 +33,8 @@ export type ResourceConfig = {
   deactivateLabel?: string;
   canCreate?: boolean;
   canDeactivate?: boolean;
+  canHardDelete?: boolean;
+  reorderEndpoint?: string;
   transformLoad?: (row: any) => Record<string, any>;
   transformSave?: (values: Record<string, any>) => Record<string, any>;
   onChanged?: () => void;
@@ -205,6 +207,39 @@ export default function ResourceManager({ config, headerExtra }: { config: Resou
 
   const canCreate = config.canCreate !== false;
   const canDeactivate = config.canDeactivate !== false;
+  const canHardDelete = !!config.canHardDelete;
+
+  const reorder = async (index: number, direction: -1 | 1) => {
+    const target = index + direction;
+    if (target < 0 || target >= rows.length) return;
+    const next = [...rows];
+    [next[index], next[target]] = [next[target], next[index]];
+    setRows(next);
+    setBusyId(-1); setError('');
+    try {
+      const result = await api.post<{ message?: string }>(config.reorderEndpoint || `${config.endpoint}/reorder`, { order: next.map(row => Number(row.id)) });
+      setNotice(result?.message || 'Order updated.');
+      await load();
+      config.onChanged?.();
+    } catch (caught: any) {
+      setError(caught.message || 'Unable to reorder these records.');
+      await load();
+    } finally { setBusyId(null); }
+  };
+
+  const hardDelete = async (row: any) => {
+    if (!canHardDelete) return;
+    if (!window.confirm(`Permanently delete "${row[config.labelField] || config.singular}"? This cannot be undone.`)) return;
+    setBusyId(Number(row.id)); setError(''); setNotice('');
+    try {
+      const result = await api.del<{ message?: string }>(`${config.endpoint}/${row.id}?hard=1`);
+      setNotice(result?.message || `${config.singular} deleted permanently.`);
+      await load();
+      config.onChanged?.();
+    } catch (caught: any) {
+      setError(caught.message || `Unable to delete this ${config.singular.toLowerCase()}.`);
+    } finally { setBusyId(null); }
+  };
 
   return (
     <div>
@@ -251,8 +286,17 @@ export default function ResourceManager({ config, headerExtra }: { config: Resou
                         </td>
                       ))}
                       <td className="px-4 py-3">
-                        <div className="flex items-center justify-end gap-2">
+                        <div className="flex flex-wrap items-center justify-end gap-2">
+                          {config.reorderEndpoint && (
+                            <span className="inline-flex items-center gap-1">
+                              <button type="button" onClick={() => reorder(filtered.indexOf(row), -1)} disabled={filtered.indexOf(row) === 0 || busyId === -1 || !!query.trim()} className="px-2 py-1.5 border border-midnight/15 text-xs font-semibold text-midnight hover:border-gold disabled:opacity-35" aria-label={`Move ${row[config.labelField] || 'record'} up`}>↑</button>
+                              <button type="button" onClick={() => reorder(filtered.indexOf(row), 1)} disabled={filtered.indexOf(row) === filtered.length - 1 || busyId === -1 || !!query.trim()} className="px-2 py-1.5 border border-midnight/15 text-xs font-semibold text-midnight hover:border-gold disabled:opacity-35" aria-label={`Move ${row[config.labelField] || 'record'} down`}>↓</button>
+                            </span>
+                          )}
                           <button type="button" onClick={() => openEdit(row)} className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-midnight/15 text-xs font-semibold text-midnight hover:border-gold"><Pencil size={13} /> Edit</button>
+                          {canHardDelete && (
+                            <button type="button" onClick={() => hardDelete(row)} disabled={busyId === Number(row.id)} className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-red-300 text-xs font-semibold text-red-700 hover:bg-red-50 disabled:opacity-50"><Archive size={13} /> Delete</button>
+                          )}
                           {canDeactivate && (confirmId === Number(row.id) ? (
                             <span className="inline-flex items-center gap-1">
                               <button type="button" onClick={() => deactivate(row)} disabled={busyId === Number(row.id)} className="px-2.5 py-1.5 bg-red-600 text-white text-xs font-semibold disabled:opacity-60">{busyId === Number(row.id) ? 'Working...' : 'Confirm'}</button>

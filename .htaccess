@@ -50,7 +50,7 @@ AcceptPathInfo On
   Header always set X-Content-Type-Options "nosniff"
   Header always set X-Frame-Options "SAMEORIGIN"
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
-  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+  Header always set Permissions-Policy "camera=(self), microphone=(self), geolocation=()"
 </IfModule>
 
 # Avoid exposing PHP errors to browsers; log them server-side (set in php.ini/cPanel when possible).

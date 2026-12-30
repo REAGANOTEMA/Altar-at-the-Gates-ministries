@@ -300,3 +300,38 @@ img { max-width: 100%; }
 @keyframes doveWing { 0%,100% { scale:1 1; } 50% { scale:1 .92; } }
 @media (max-width:767px) { .heavenly-dove { width:205px; right:-6%; top:13%; opacity:.11; } }
 @media (prefers-reduced-motion:reduce) { .heavenly-dove,.dove-left-wing,.dove-right-wing { animation:none !important; } }
+
+/* Cinematic hero slider: depth, readable overlays and motion-safe progress. */
+.hero-cinematic { isolation: isolate; outline: none; }
+.hero-cinematic:focus-visible { box-shadow: inset 0 0 0 2px rgba(201,163,78,.65); }
+.hero-video-bg { width: 100%; height: 100%; object-fit: cover; object-position: center; }
+.hero-overlay { background: linear-gradient(105deg, rgba(16,23,43,.88) 0%, rgba(16,23,43,.62) 42%, rgba(16,23,43,.30) 100%); }
+.hero-overlay--light { background: linear-gradient(105deg, rgba(16,23,43,.74) 0%, rgba(16,23,43,.42) 45%, rgba(16,23,43,.16) 100%); }
+.hero-overlay--strong { background: linear-gradient(105deg, rgba(16,23,43,.94) 0%, rgba(16,23,43,.76) 48%, rgba(16,23,43,.46) 100%); }
+.hero-title-3d {
+  text-shadow:
+    0 1px 0 rgba(255,255,255,.16),
+    0 2px 0 rgba(201,163,78,.22),
+    0 14px 34px rgba(0,0,0,.5),
+    0 32px 70px rgba(0,0,0,.38);
+  transform: translateZ(0);
+}
+.hero-eyebrow { text-wrap: balance; }
+.hero-progress-fill { width: 0; animation-name: heroProgress; animation-timing-function: linear; animation-fill-mode: forwards; }
+@keyframes heroProgress { from { width: 0%; } to { width: 100%; } }
+@media (max-width: 767px) {
+  .hero-cinematic { height: min(88svh, 780px); min-height: 540px; }
+  .hero-title-3d { text-shadow: 0 1px 0 rgba(255,255,255,.12), 0 10px 26px rgba(0,0,0,.5); }
+  .hero-eyebrow { letter-spacing: .2em; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-progress-fill { animation: none !important; width: 100%; }
+}
+
+/* Typography and safe-area polish shared by public pages and dashboards. */
+h1, h2, h3, h4 { text-wrap: balance; }
+p { text-wrap: pretty; }
+.safe-bottom { padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
+.safe-top { padding-top: env(safe-area-inset-top); }
+.chat-bubble { overflow-wrap: anywhere; word-break: break-word; }
+.sr-only-focusable:focus { position: static; width: auto; height: auto; margin: 0; overflow: visible; clip: auto; white-space: normal; }

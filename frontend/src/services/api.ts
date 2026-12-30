@@ -48,6 +48,23 @@ export async function apiFetch<T>(path: string, options: RequestInit = {}): Prom
   return data as T;
 }
 
+export async function apiBlob(path: string): Promise<{ blob: Blob; contentType: string }> {
+  const token = localStorage.getItem('altar_token');
+  const headers: Record<string, string> = { Accept: '*/*' };
+  if (token) headers.Authorization = `Bearer ${token}`;
+  const res = await fetch(apiUrl(path), { headers });
+  if (!res.ok) {
+    let data: any = null;
+    try { data = await res.json(); } catch { data = null; }
+    const err: any = new Error(data?.message || (res.status === 404 ? 'File not found.' : `Download failed (HTTP ${res.status}).`));
+    err.status = res.status;
+    throw err;
+  }
+  const contentType = res.headers.get('content-type') || 'application/octet-stream';
+  const blob = await res.blob();
+  return { blob, contentType };
+}
+
 export const api = {
   get: <T>(p: string) => apiFetch<T>(p),
   post: <T>(p: string, body?: any) => apiFetch<T>(p, { method: 'POST', body: body instanceof FormData ? body : JSON.stringify(body) }),

@@ -86,11 +86,22 @@ const heroSlidesConfig: ResourceConfig = {
   singular: 'Hero Slide',
   labelField: 'title',
   deactivateLabel: 'Deactivate',
+  reorderEndpoint: '/admin/hero-slides/reorder',
+  canHardDelete: true,
   fields: [
     { key: 'title', label: 'Slide Title', required: true },
     { key: 'media_type', label: 'Media Type', type: 'select', options: [{ value: 'image', label: 'Image' }, { value: 'video', label: 'Video' }] },
     { key: 'media_url', label: 'Media URL', placeholder: 'https://... or /imgs/...' },
-    { key: 'fallback_image_url', label: 'Fallback Image URL', placeholder: 'Shown while video loads' },
+    { key: 'fallback_image_url', label: 'Fallback / Poster Image URL', placeholder: 'Shown while video loads or if it fails' },
+    { key: 'focal_point', label: 'Image Focal Point', type: 'select', defaultValue: 'center', help: 'Keeps the important part of the image visible on phones.', options: [
+      { value: 'center', label: 'Center' }, { value: 'top', label: 'Top' }, { value: 'bottom', label: 'Bottom' },
+      { value: 'left', label: 'Left' }, { value: 'right', label: 'Right' },
+      { value: 'top-left', label: 'Top left' }, { value: 'top-right', label: 'Top right' },
+      { value: 'bottom-left', label: 'Bottom left' }, { value: 'bottom-right', label: 'Bottom right' },
+    ] },
+    { key: 'overlay_strength', label: 'Text Overlay Strength', type: 'select', defaultValue: 'balanced', options: [
+      { value: 'light', label: 'Light (brighter image)' }, { value: 'balanced', label: 'Balanced' }, { value: 'strong', label: 'Strong (best text contrast)' },
+    ] },
     { key: 'subtitle', label: 'Subtitle', type: 'textarea' },
     { key: 'cta_primary_label', label: 'Primary Button Label', placeholder: 'e.g. Plan a Visit' },
     { key: 'cta_primary_link', label: 'Primary Button Link', placeholder: 'e.g. /contact' },

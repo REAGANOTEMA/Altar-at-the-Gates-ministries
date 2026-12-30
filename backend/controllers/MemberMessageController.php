@@ -174,8 +174,8 @@ final class MemberMessageController {
         try {
             $unread = self::unreadCondition();
             $sql = "SELECT c.id,c.subject,c.type,c.status,c.created_by,c.created_at,c.updated_at,
-                (SELECT m.body FROM messages m WHERE m.conversation_id=c.id ORDER BY m.id DESC LIMIT 1) AS last_message,
-                (SELECT m.created_at FROM messages m WHERE m.conversation_id=c.id ORDER BY m.id DESC LIMIT 1) AS last_message_at,
+                (SELECT m.body FROM messages m WHERE m.conversation_id=c.id AND m.deleted_at IS NULL ORDER BY m.id DESC LIMIT 1) AS last_message,
+                (SELECT m.created_at FROM messages m WHERE m.conversation_id=c.id AND m.deleted_at IS NULL ORDER BY m.id DESC LIMIT 1) AS last_message_at,
                 (SELECT COUNT(*) FROM messages m WHERE m.conversation_id=c.id AND m.sender_user_id<>? AND $unread) AS unread_count
                 FROM conversations c
                 INNER JOIN conversation_participants cp ON cp.conversation_id=c.id AND cp.user_id=?
@@ -266,9 +266,12 @@ final class MemberMessageController {
         try {
             $conversation = self::requireParticipant($pdo, $conversationId, $uid);
             $participants = self::participants($pdo, $conversationId);
-            $messages = $pdo->prepare('SELECT m.id,m.conversation_id,m.sender_user_id,m.body,m.is_system,m.created_at,u.name AS sender_name
+            $hasRich = has_col($pdo, 'messages', 'deleted_at');
+            $richCols = $hasRich ? ',m.edited_at,m.deleted_at,m.forwarded_from_id,m.reply_to_id' : '';
+            $richWhere = $hasRich ? ' AND m.deleted_at IS NULL' : '';
+            $messages = $pdo->prepare("SELECT m.id,m.conversation_id,m.sender_user_id,m.body,m.is_system,m.created_at$richCols,u.name AS sender_name
                 FROM messages m LEFT JOIN users u ON u.id=m.sender_user_id
-                WHERE m.conversation_id=? ORDER BY m.id ASC LIMIT 500');
+                WHERE m.conversation_id=?$richWhere ORDER BY m.id ASC LIMIT 500");
             $messages->execute([$conversationId]);
             $rows = $messages->fetchAll();
             $lastMessageId = $rows ? (int)$rows[count($rows) - 1]['id'] : 0;
@@ -358,8 +361,8 @@ final class MemberMessageController {
             $unread = self::unreadCondition();
             $sql = "SELECT c.id,c.subject,c.type,c.status,c.created_by,c.created_at,c.updated_at,
                 u.name AS created_by_name, u.email AS created_by_email,
-                (SELECT m.body FROM messages m WHERE m.conversation_id=c.id ORDER BY m.id DESC LIMIT 1) AS last_message,
-                (SELECT m.created_at FROM messages m WHERE m.conversation_id=c.id ORDER BY m.id DESC LIMIT 1) AS last_message_at,
+                (SELECT m.body FROM messages m WHERE m.conversation_id=c.id AND m.deleted_at IS NULL ORDER BY m.id DESC LIMIT 1) AS last_message,
+                (SELECT m.created_at FROM messages m WHERE m.conversation_id=c.id AND m.deleted_at IS NULL ORDER BY m.id DESC LIMIT 1) AS last_message_at,
                 CASE WHEN cp.user_id IS NULL THEN 0 ELSE
                     (SELECT COUNT(*) FROM messages m WHERE m.conversation_id=c.id AND m.sender_user_id<>? AND $unread)
                 END AS unread_count
@@ -394,9 +397,12 @@ final class MemberMessageController {
         try {
             $conversation = self::loadForAdmin($pdo, $conversationId, $uid, $oversight);
             $participants = self::participants($pdo, $conversationId);
-            $messages = $pdo->prepare('SELECT m.id,m.conversation_id,m.sender_user_id,m.body,m.is_system,m.created_at,u.name AS sender_name
+            $hasRich = has_col($pdo, 'messages', 'deleted_at');
+            $richCols = $hasRich ? ',m.edited_at,m.deleted_at,m.forwarded_from_id,m.reply_to_id' : '';
+            $richWhere = $hasRich ? ' AND m.deleted_at IS NULL' : '';
+            $messages = $pdo->prepare("SELECT m.id,m.conversation_id,m.sender_user_id,m.body,m.is_system,m.created_at$richCols,u.name AS sender_name
                 FROM messages m LEFT JOIN users u ON u.id=m.sender_user_id
-                WHERE m.conversation_id=? ORDER BY m.id ASC LIMIT 500');
+                WHERE m.conversation_id=?$richWhere ORDER BY m.id ASC LIMIT 500");
             $messages->execute([$conversationId]);
             $rows = $messages->fetchAll();
             if ($conversation['is_participant']) {

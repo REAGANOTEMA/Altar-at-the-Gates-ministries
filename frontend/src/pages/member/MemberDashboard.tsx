@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { api } from '@/services/api';
 import { useAuth } from '@/contexts/AuthContext';
 import { formatDate } from '@/utilities/format';
-import { BookOpen, Calendar, Heart, MessageSquare, User, Users, Bell, Clock, CheckCircle2, XCircle, RefreshCw, MapPin, AlertCircle, Plus } from 'lucide-react';
+import { BookOpen, Calendar, Heart, MessageSquare, MessageCircle, Sparkles, Phone, User, Users, Bell, Clock, CheckCircle2, XCircle, RefreshCw, MapPin, AlertCircle, Plus } from 'lucide-react';
 
 const questions = [
   { q: 'According to Isaiah 19:19, where shall there be an altar to the LORD?', options: ['In the midst of the land of Egypt', 'On Mount Sinai only', 'In the wilderness'], answer: 0 },
@@ -107,6 +107,9 @@ export default function MemberDashboard() {
   const cards = [
     { to: wordLink, icon: BookOpen, label: 'Daily Word', desc: 'Read today\'s devotional and scripture.' },
     { to: '/portal/messages', icon: MessageSquare, label: `Messages & Leaders${unreadMessages > 0 ? ` (${unreadMessages})` : ''}`, desc: 'Contact your leaders and follow your conversations.' },
+    { to: '/portal/community', icon: MessageCircle, label: 'Community Chat', desc: 'Private chats with members and leaders, groups, replies and attachments.' },
+    { to: '/portal/verses', icon: Sparkles, label: '24h Verses', desc: 'Share scripture, react and comment. Posts expire after 24 hours.' },
+    { to: '/portal/calls', icon: Phone, label: 'Audio & Video Calls', desc: 'Make live, private, unrecorded calls to members and leaders.' },
     { to: '/events', icon: Calendar, label: 'Events', desc: 'View upcoming conferences and gatherings.' },
     { to: '/give', icon: Heart, label: 'My Giving', desc: 'Give securely and track your partnership.' },
     { to: '/portal/messages?compose=1&type=prayer', icon: Users, label: 'Prayer & Support', desc: 'Send a prayer request directly to your leaders.' },

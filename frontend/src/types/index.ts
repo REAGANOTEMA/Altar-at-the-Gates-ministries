@@ -26,6 +26,7 @@ export interface HeroSlide {
   cta_primary_label: string; cta_primary_link: string;
   cta_secondary_label: string; cta_secondary_link: string;
   media_type: 'image' | 'video'; media_url: string; fallback_image_url?: string;
+  focal_point?: string; overlay_strength?: string;
   duration_ms: number; sort_order: number; is_active: boolean;
 }
 

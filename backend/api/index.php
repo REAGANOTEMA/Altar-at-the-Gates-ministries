@@ -32,6 +32,9 @@ require_once __DIR__ . '/../controllers/OfficeController.php';
 require_once __DIR__ . '/../controllers/WebsiteAdminController.php';
 require_once __DIR__ . '/../controllers/TeamMessageController.php';
 require_once __DIR__ . '/../controllers/MemberMessageController.php';
+require_once __DIR__ . '/../controllers/CommunityMessageController.php';
+require_once __DIR__ . '/../controllers/TemporaryVerseController.php';
+require_once __DIR__ . '/../controllers/CallController.php';
 
 load_env(dirname(__DIR__, 2) . '/.env');
 
@@ -181,6 +184,29 @@ try {
     // Public content (website), must never require auth
     if (route('GET', '/settings/public', $path)) json_response(['settings' => public_settings($websitePdo)]);
     if (route('GET', '/hero-slides', $path)) { ContentController::heroSlides($websitePdo); exit; }
+
+    // Temporary 24-hour Bible verses ("stories"): public read, authenticated write.
+    if (route('GET', '/temporary-verses', $path)) { TemporaryVerseController::feed($systemPdo); exit; }
+    if (route('POST', '/temporary-verses', $path)) { TemporaryVerseController::create($systemPdo); exit; }
+    if ($params = route('GET', '/temporary-verses/{id}', $path)) { TemporaryVerseController::show($systemPdo, (int)$params['id']); exit; }
+    if ($params = route('DELETE', '/temporary-verses/{id}', $path)) { TemporaryVerseController::remove($systemPdo, (int)$params['id']); exit; }
+    if ($params = route('POST', '/temporary-verses/{id}/react', $path)) { TemporaryVerseController::react($systemPdo, (int)$params['id']); exit; }
+    if ($params = route('GET', '/temporary-verses/{id}/comments', $path)) { TemporaryVerseController::comments($systemPdo, (int)$params['id']); exit; }
+    if ($params = route('POST', '/temporary-verses/{id}/comments', $path)) { TemporaryVerseController::addComment($systemPdo, (int)$params['id']); exit; }
+    if ($params = route('DELETE', '/temporary-verses/{id}/comments/{commentId}', $path)) { TemporaryVerseController::deleteComment($systemPdo, (int)$params['id'], (int)$params['commentId']); exit; }
+    if ($params = route('POST', '/temporary-verses/{id}/view', $path)) { TemporaryVerseController::view($systemPdo, (int)$params['id']); exit; }
+    if ($params = route('POST', '/temporary-verses/{id}/report', $path)) { TemporaryVerseController::report($systemPdo, (int)$params['id']); exit; }
+
+    // Live call metadata + WebRTC signaling (no recording or media storage).
+    if (route('GET', '/calls/config', $path)) { CallController::config($systemPdo); exit; }
+    if (route('GET', '/calls/active', $path)) { CallController::active($systemPdo); exit; }
+    if (route('POST', '/calls/initiate', $path)) { CallController::initiate($systemPdo); exit; }
+    if ($params = route('GET', '/calls/{id}', $path)) { CallController::show($systemPdo, (int)$params['id']); exit; }
+    if ($params = route('POST', '/calls/{id}/accept', $path)) { CallController::accept($systemPdo, (int)$params['id']); exit; }
+    if ($params = route('POST', '/calls/{id}/reject', $path)) { CallController::reject($systemPdo, (int)$params['id']); exit; }
+    if ($params = route('POST', '/calls/{id}/end', $path)) { CallController::end($systemPdo, (int)$params['id']); exit; }
+    if ($params = route('POST', '/calls/{id}/signal', $path)) { CallController::signal($systemPdo, (int)$params['id']); exit; }
+    if ($params = route('GET', '/calls/{id}/signals', $path)) { CallController::signals($systemPdo, (int)$params['id']); exit; }
     if (route('GET', '/daily-words', $path)) { ContentController::dailyWords($websitePdo); exit; }
     if ($params = route('GET', '/daily-words/{id}', $path)) { ContentController::dailyWord($websitePdo, (int)$params['id']); exit; }
     if (route('GET', '/events', $path)) { ContentController::events($websitePdo); exit; }
@@ -244,6 +270,7 @@ try {
     // Website management (hero slides, gates, missions, leadership, testimonies, announcements, daily words, media)
     if (route('GET', '/admin/hero-slides', $path)) { WebsiteAdminController::listHeroSlides($websitePdo, $systemPdo); exit; }
     if (route('POST', '/admin/hero-slides', $path)) { WebsiteAdminController::createHeroSlide($websitePdo, $systemPdo); exit; }
+    if (route('POST', '/admin/hero-slides/reorder', $path)) { WebsiteAdminController::reorderHeroSlides($websitePdo, $systemPdo); exit; }
     if ($params = route('PUT', '/admin/hero-slides/{id}', $path)) { WebsiteAdminController::updateHeroSlide($websitePdo, $systemPdo, (int)$params['id']); exit; }
     if ($params = route('DELETE', '/admin/hero-slides/{id}', $path)) { WebsiteAdminController::deactivateHeroSlide($websitePdo, $systemPdo, (int)$params['id']); exit; }
     if (route('GET', '/admin/gates/national', $path)) { WebsiteAdminController::listGates($websitePdo, $systemPdo, 'national'); exit; }
@@ -292,6 +319,10 @@ try {
     if ($params = route('GET', '/admin/member-conversations/{id}', $path)) { MemberMessageController::adminGetConversation($systemPdo, (int)$params['id']); exit; }
     if ($params = route('PATCH', '/admin/member-conversations/{id}', $path)) { MemberMessageController::adminUpdateConversation($systemPdo, (int)$params['id']); exit; }
     if ($params = route('POST', '/admin/member-conversations/{id}/messages', $path)) { MemberMessageController::adminPostMessage($systemPdo, (int)$params['id']); exit; }
+    if (route('GET', '/admin/community/reports', $path)) { CommunityMessageController::adminReports($systemPdo); exit; }
+    if ($params = route('PATCH', '/admin/community/reports/{id}', $path)) { CommunityMessageController::adminUpdateReport($systemPdo, (int)$params['id']); exit; }
+    if (route('GET', '/admin/temporary-verses/reports', $path)) { TemporaryVerseController::adminReports($systemPdo); exit; }
+    if ($params = route('PATCH', '/admin/temporary-verses/reports/{id}', $path)) { TemporaryVerseController::adminUpdateReport($systemPdo, (int)$params['id']); exit; }
     if (route('GET', '/admin/donations', $path)) { DonationController::adminList($systemPdo); exit; }
     if ($params = route('PATCH', '/admin/donations/{id}', $path)) { DonationController::adminUpdate($systemPdo, (int)$params['id']); exit; }
     if (route('GET', '/admin/users', $path)) { AdminUserController::index($systemPdo); exit; }
@@ -317,6 +348,23 @@ try {
     if ($params = route('GET', '/member/conversations/{id}', $path)) { MemberMessageController::getConversation($systemPdo, (int)$params['id']); exit; }
     if ($params = route('PATCH', '/member/conversations/{id}', $path)) { MemberMessageController::updateConversation($systemPdo, (int)$params['id']); exit; }
     if ($params = route('POST', '/member/conversations/{id}/messages', $path)) { MemberMessageController::postMessage($systemPdo, (int)$params['id']); exit; }
+
+    // Community member-to-member messaging, attachments, blocks, reports.
+    if (route('GET', '/member/directory', $path)) { CommunityMessageController::directory($systemPdo); exit; }
+    if (route('GET', '/member/blocks', $path)) { CommunityMessageController::listBlocks($systemPdo); exit; }
+    if ($params = route('POST', '/member/blocks/{id}', $path)) { CommunityMessageController::block($systemPdo, (int)$params['id']); exit; }
+    if ($params = route('DELETE', '/member/blocks/{id}', $path)) { CommunityMessageController::unblock($systemPdo, (int)$params['id']); exit; }
+    if (route('GET', '/member/community/conversations', $path)) { CommunityMessageController::listConversations($systemPdo); exit; }
+    if (route('POST', '/member/community/conversations', $path)) { CommunityMessageController::createConversation($systemPdo); exit; }
+    if ($params = route('GET', '/member/community/conversations/{id}', $path)) { CommunityMessageController::getConversation($systemPdo, (int)$params['id']); exit; }
+    if ($params = route('PATCH', '/member/community/conversations/{id}', $path)) { CommunityMessageController::updateConversation($systemPdo, (int)$params['id']); exit; }
+    if ($params = route('POST', '/member/community/conversations/{id}/messages', $path)) { CommunityMessageController::postMessage($systemPdo, (int)$params['id']); exit; }
+    if ($params = route('POST', '/member/community/conversations/{id}/typing', $path)) { CommunityMessageController::typing($systemPdo, (int)$params['id']); exit; }
+    if ($params = route('PATCH', '/member/community/messages/{id}', $path)) { CommunityMessageController::updateMessage($systemPdo, (int)$params['id']); exit; }
+    if ($params = route('DELETE', '/member/community/messages/{id}', $path)) { CommunityMessageController::deleteMessage($systemPdo, (int)$params['id']); exit; }
+    if ($params = route('POST', '/member/community/messages/{id}/forward', $path)) { CommunityMessageController::forwardMessage($systemPdo, (int)$params['id']); exit; }
+    if ($params = route('POST', '/member/community/messages/{id}/report', $path)) { CommunityMessageController::reportMessage($systemPdo, (int)$params['id']); exit; }
+    if ($params = route('GET', '/member/community/attachments/{id}', $path)) { CommunityMessageController::downloadAttachment($systemPdo, (int)$params['id']); exit; }
 
     json_response(['message' => 'Not found', 'path' => $path], 404);
 } catch (Throwable $e) {

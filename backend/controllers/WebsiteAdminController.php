@@ -128,9 +128,15 @@ final class WebsiteAdminController {
     private static function heroSlideData(array $d): array {
         $title = self::text($d['title'] ?? '', 255);
         if ($title === '') json_response(['message' => 'Enter a slide title.'], 422);
-        $mediaType = in_array((string)($d['media_type'] ?? 'image'), ['image', 'video'], true) ? (string)$d['media_type'] : 'image';
+        $mediaRaw = (string)($d['media_type'] ?? 'image');
+        $mediaType = in_array($mediaRaw, ['image', 'video'], true) ? $mediaRaw : 'image';
         $mediaUrl = self::text($d['media_url'] ?? '', 500);
-        $duration = isset($d['duration_ms']) && $d['duration_ms'] !== '' ? max(1000, min(120000, (int)$d['duration_ms'])) : 6500;
+        if ($mediaUrl !== '' && !preg_match('#^(https?://|/)#i', $mediaUrl)) json_response(['message' => 'Media URL must start with http://, https:// or /.'], 422);
+        $duration = isset($d['duration_ms']) && $d['duration_ms'] !== '' ? max(3000, min(120000, (int)$d['duration_ms'])) : 6500;
+        $focalRaw = strtolower(trim((string)($d['focal_point'] ?? 'center')));
+        $focal = in_array($focalRaw, ['center', 'top', 'bottom', 'left', 'right', 'top-left', 'top-right', 'bottom-left', 'bottom-right'], true) ? $focalRaw : 'center';
+        $overlayRaw = strtolower(trim((string)($d['overlay_strength'] ?? 'balanced')));
+        $overlay = in_array($overlayRaw, ['light', 'balanced', 'strong'], true) ? $overlayRaw : 'balanced';
         return [
             'title' => $title,
             'subtitle' => self::text($d['subtitle'] ?? '', 2000),
@@ -141,10 +147,39 @@ final class WebsiteAdminController {
             'media_type' => $mediaType,
             'media_url' => $mediaUrl,
             'fallback_image_url' => self::text($d['fallback_image_url'] ?? '', 500),
+            'focal_point' => $focal,
+            'overlay_strength' => $overlay,
             'duration_ms' => $duration,
             'sort_order' => isset($d['sort_order']) && $d['sort_order'] !== '' ? (int)$d['sort_order'] : 0,
             'is_active' => array_key_exists('is_active', $d) ? self::boolValue($d['is_active']) : 1,
         ];
+    }
+
+    public static function reorderHeroSlides(?PDO $websitePdo, ?PDO $systemPdo): void {
+        $user = self::requireAdmin($systemPdo);
+        self::requireWebsite($websitePdo);
+        $d = get_json_body();
+        $order = is_array($d['order'] ?? null) ? $d['order'] : [];
+        $ids = [];
+        foreach ($order as $id) {
+            if (filter_var($id, FILTER_VALIDATE_INT) !== false && (int)$id > 0) $ids[] = (int)$id;
+        }
+        if (!$ids) json_response(['message' => 'Provide an ordered list of slide IDs.'], 422);
+        try {
+            $pdoOrder = has_col($websitePdo, 'hero_slides', 'focal_point');
+            $now = now_sql();
+            $pdo = $websitePdo;
+            $pdo->beginTransaction();
+            $stmt = $pdo->prepare('UPDATE hero_slides SET sort_order=?, updated_at=? WHERE id=?');
+            foreach (array_values($ids) as $index => $id) $stmt->execute([$index + 1, $now, $id]);
+            $pdo->commit();
+            self::audit($systemPdo, $user, 'hero_slides_reordered', 'hero_slide', null, ['order' => $ids]);
+            json_response(['ok' => true, 'message' => 'Hero slide order saved.', 'schema_ready' => $pdoOrder]);
+        } catch (Throwable $e) {
+            if ($websitePdo->inTransaction()) $websitePdo->rollBack();
+            app_log('hero_slides_reorder_failed', ['error' => get_class($e)]);
+            json_response(['message' => 'Unable to reorder hero slides.'], 503);
+        }
     }
 
     public static function createHeroSlide(?PDO $websitePdo, ?PDO $systemPdo): void {
@@ -152,6 +187,7 @@ final class WebsiteAdminController {
         self::requireWebsite($websitePdo);
         $data = self::heroSlideData(get_json_body());
         $now = now_sql();
+        if (!has_col($websitePdo, 'hero_slides', 'focal_point')) { unset($data['focal_point'], $data['overlay_strength']); }
         $data['created_at'] = $now;
         $data['updated_at'] = $now;
         try {
@@ -174,6 +210,7 @@ final class WebsiteAdminController {
             if (!$exists->fetchColumn()) json_response(['message' => 'Hero slide not found.'], 404);
         } catch (Throwable $e) { json_response(['message' => 'Unable to update the hero slide.'], 503); }
         $data = self::heroSlideData(get_json_body());
+        if (!has_col($websitePdo, 'hero_slides', 'focal_point')) { unset($data['focal_point'], $data['overlay_strength']); }
         $data['updated_at'] = now_sql();
         try {
             self::updateRow($websitePdo, 'hero_slides', $id, $data);
@@ -189,7 +226,18 @@ final class WebsiteAdminController {
         $user = self::requireAdmin($systemPdo);
         self::requireWebsite($websitePdo);
         if ($id < 1) json_response(['message' => 'Invalid hero slide.'], 422);
+        $permanent = isset($_GET['hard']) && (string)$_GET['hard'] === '1';
         try {
+            if ($permanent) {
+                $exists = $websitePdo->prepare('SELECT id,title FROM hero_slides WHERE id=? LIMIT 1');
+                $exists->execute([$id]);
+                $row = $exists->fetch();
+                if (!$row) { json_response(['message' => 'Hero slide not found.'], 404); return; }
+                $websitePdo->prepare('DELETE FROM hero_slides WHERE id=?')->execute([$id]);
+                self::audit($systemPdo, $user, 'hero_slide_deleted', 'hero_slide', $id, ['title' => $row['title']]);
+                json_response(['ok' => true, 'message' => 'Hero slide deleted permanently.']);
+                return;
+            }
             $stmt = $websitePdo->prepare('UPDATE hero_slides SET is_active=0, updated_at=? WHERE id=?');
             $stmt->execute([now_sql(), $id]);
             if ($stmt->rowCount() === 0) {
