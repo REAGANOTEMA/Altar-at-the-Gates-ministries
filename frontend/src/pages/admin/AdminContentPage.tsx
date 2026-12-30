@@ -6,7 +6,7 @@ import ResourceManager from './ResourceManager';
 import type { ResourceConfig, ResourceField } from './ResourceManager';
 import {
   AlertCircle, CheckCircle2, Compass, Copy, FileText, Flag, FolderOpen, Globe2, Image as ImageIcon, Map,
-  Megaphone, Quote, RefreshCcw, Save, Settings, Upload, Users,
+  Megaphone, Quote, RefreshCcw, Save, Settings, Trash2, Upload, Users,
 } from 'lucide-react';
 
 type TabKey = 'profile' | 'hero-slides' | 'national-gates' | 'international-gates' | 'missions' | 'leadership' | 'testimonies' | 'announcements' | 'media';
@@ -227,6 +227,8 @@ const profileFields: { key: string; label: string; type?: 'textarea' | 'text'; p
   { key: 'facebook_url', label: 'Facebook URL' },
   { key: 'instagram_url', label: 'Instagram URL' },
   { key: 'x_url', label: 'X (Twitter) URL' },
+  { key: 'giving_title', label: 'Giving Section Title', placeholder: 'e.g. Partner With the Ministry' },
+  { key: 'giving_instructions', label: 'Giving Instructions', type: 'textarea', placeholder: 'Explain how partners can give or request giving details.' },
 ];
 
 function ProfileSettings() {
@@ -369,6 +371,19 @@ function MediaLibrary({ onLibraryChanged }: { onLibraryChanged: () => void }) {
     } catch { setError('Copy failed. Select and copy the URL manually.'); }
   };
 
+  const removeItem = async (item: MediaItem) => {
+    if (!window.confirm(`Delete "${item.title}" from the media library? This cannot be undone.`)) return;
+    setError(''); setNotice('');
+    try {
+      const response = await api.del<{ message?: string }>(`/admin/media/${item.id}`);
+      setNotice(response?.message || 'Media item deleted.');
+      await load();
+      onLibraryChanged();
+    } catch (caught: any) {
+      setError(caught.message || 'Unable to delete this media item.');
+    }
+  };
+
   return (
     <div className="space-y-6">
       <form onSubmit={submit} className="bg-white border border-gold/10 shadow-card rounded-sm p-5 sm:p-6">
@@ -413,6 +428,7 @@ function MediaLibrary({ onLibraryChanged }: { onLibraryChanged: () => void }) {
                 <div className="mt-3 flex items-center gap-2">
                   <input readOnly value={item.file_url} aria-label="Media URL" className="flex-1 min-w-0 text-xs px-2 py-1.5 border border-midnight/10 bg-ivory/50 text-midnight/70" />
                   <button type="button" onClick={() => copyUrl(item)} className="p-2 border border-midnight/15 text-midnight hover:border-gold" aria-label="Copy media URL">{copiedId === item.id ? <CheckCircle2 size={14} className="text-green-700" /> : <Copy size={14} />}</button>
+                  <button type="button" onClick={() => removeItem(item)} className="p-2 border border-red-200 text-red-700 hover:bg-red-50" aria-label={`Delete ${item.title}`}><Trash2 size={14} /></button>
                 </div>
               </div>
             </article>

@@ -98,7 +98,7 @@ final class WebsiteAdminController {
 
     public static function listHeroSlides(?PDO $websitePdo, ?PDO $systemPdo): void {
         self::requireAdmin($systemPdo);
-        if (!$websitePdo) { json_response(['data' => []]); return; }
+        if (!$websitePdo) { json_response(['message' => 'Website content storage is unavailable.'], 503); return; }
         try {
             json_response(['data' => $websitePdo->query('SELECT * FROM hero_slides ORDER BY sort_order ASC, id ASC LIMIT 200')->fetchAll()]);
         } catch (Throwable $e) {
@@ -195,7 +195,7 @@ final class WebsiteAdminController {
 
     public static function listGates(?PDO $websitePdo, ?PDO $systemPdo, string $type): void {
         self::requireAdmin($systemPdo);
-        if (!$websitePdo) { json_response(['data' => []]); return; }
+        if (!$websitePdo) { json_response(['message' => 'Website content storage is unavailable.'], 503); return; }
         $table = self::gateTable($type);
         try {
             json_response(['data' => $websitePdo->query('SELECT * FROM `' . $table . '` ORDER BY sort_order ASC, id ASC LIMIT 200')->fetchAll()]);
@@ -297,7 +297,7 @@ final class WebsiteAdminController {
 
     public static function listMissions(?PDO $websitePdo, ?PDO $systemPdo): void {
         self::requireAdmin($systemPdo);
-        if (!$websitePdo) { json_response(['data' => []]); return; }
+        if (!$websitePdo) { json_response(['message' => 'Website content storage is unavailable.'], 503); return; }
         try {
             json_response(['data' => $websitePdo->query('SELECT * FROM missions ORDER BY id DESC LIMIT 200')->fetchAll()]);
         } catch (Throwable $e) {
@@ -391,7 +391,7 @@ final class WebsiteAdminController {
 
     public static function listLeadership(?PDO $websitePdo, ?PDO $systemPdo): void {
         self::requireAdmin($systemPdo);
-        if (!$websitePdo) { json_response(['data' => []]); return; }
+        if (!$websitePdo) { json_response(['message' => 'Website content storage is unavailable.'], 503); return; }
         try {
             json_response(['data' => $websitePdo->query('SELECT * FROM leadership_members ORDER BY sort_order ASC, id ASC LIMIT 300')->fetchAll()]);
         } catch (Throwable $e) {
@@ -478,7 +478,7 @@ final class WebsiteAdminController {
 
     public static function listTestimonies(?PDO $websitePdo, ?PDO $systemPdo): void {
         self::requireAdmin($systemPdo);
-        if (!$websitePdo) { json_response(['data' => []]); return; }
+        if (!$websitePdo) { json_response(['message' => 'Website content storage is unavailable.'], 503); return; }
         try {
             json_response(['data' => $websitePdo->query('SELECT * FROM testimonies ORDER BY id DESC LIMIT 200')->fetchAll()]);
         } catch (Throwable $e) {
@@ -564,7 +564,7 @@ final class WebsiteAdminController {
 
     public static function listAnnouncements(?PDO $websitePdo, ?PDO $systemPdo): void {
         self::requireAdmin($systemPdo);
-        if (!$websitePdo) { json_response(['data' => []]); return; }
+        if (!$websitePdo) { json_response(['message' => 'Website content storage is unavailable.'], 503); return; }
         try {
             json_response(['data' => $websitePdo->query('SELECT * FROM announcements ORDER BY id DESC LIMIT 200')->fetchAll()]);
         } catch (Throwable $e) {
@@ -651,17 +651,17 @@ final class WebsiteAdminController {
     }
 
     public static function publicAnnouncements(?PDO $websitePdo): void {
-        if (!$websitePdo) { json_response(['data' => []]); return; }
+        if (!$websitePdo) { json_response(['message' => 'Website content storage is unavailable.'], 503); return; }
         try {
             json_response(['data' => $websitePdo->query('SELECT id,title,body,category,link,is_important,published_at FROM announcements WHERE is_published=1 ORDER BY is_important DESC, published_at DESC, id DESC LIMIT 20')->fetchAll()]);
-        } catch (Throwable $e) { json_response(['data' => []]); }
+        } catch (Throwable $e) { app_log('public_announcements_read_failed', ['error' => get_class($e)]); json_response(['message' => 'Unable to load announcements.'], 503); }
     }
 
     // ------------------------------------------------------------------ Daily words
 
     public static function listDailyWords(?PDO $websitePdo, ?PDO $systemPdo): void {
         self::requireAdmin($systemPdo);
-        if (!$websitePdo) { json_response(['data' => []]); return; }
+        if (!$websitePdo) { json_response(['message' => 'Website content storage is unavailable.'], 503); return; }
         try {
             json_response(['data' => $websitePdo->query('SELECT * FROM daily_words ORDER BY id DESC LIMIT 300')->fetchAll()]);
         } catch (Throwable $e) {
@@ -748,12 +748,41 @@ final class WebsiteAdminController {
 
     public static function listMedia(?PDO $websitePdo, ?PDO $systemPdo): void {
         self::requireAdmin($systemPdo);
-        if (!$websitePdo) { json_response(['data' => []]); return; }
+        if (!$websitePdo) { json_response(['message' => 'Website content storage is unavailable.'], 503); return; }
         try {
             json_response(['data' => $websitePdo->query('SELECT * FROM media_library ORDER BY id DESC LIMIT 300')->fetchAll()]);
         } catch (Throwable $e) {
             app_log('admin_media_read_failed', ['error' => get_class($e)]);
             json_response(['message' => 'Unable to load the media library.'], 503);
+        }
+    }
+
+    public static function deleteMedia(?PDO $websitePdo, ?PDO $systemPdo, int $id): void {
+        $user = self::requireAdmin($systemPdo);
+        self::requireWebsite($websitePdo);
+        if ($id < 1) { json_response(['message' => 'Invalid media item.'], 422); return; }
+        try {
+            $stmt = $websitePdo->prepare('SELECT id,title,file_path,file_url FROM media_library WHERE id=? LIMIT 1');
+            $stmt->execute([$id]);
+            $row = $stmt->fetch();
+            if (!$row) { json_response(['message' => 'Media item not found.'], 404); return; }
+            $websitePdo->prepare('DELETE FROM media_library WHERE id=?')->execute([$id]);
+            $filePath = str_replace('\\', '/', (string)($row['file_path'] ?? ''));
+            $prefix = 'backend/storage/uploads/';
+            if ($filePath !== '' && strpos($filePath, $prefix) === 0 && strpos($filePath, '..') === false) {
+                $uploadsRoot = realpath(__DIR__ . '/../storage/uploads');
+                $absolute = realpath(__DIR__ . '/../../' . $filePath);
+                if ($uploadsRoot && $absolute) {
+                    $rootNormalized = rtrim(str_replace('\\', '/', $uploadsRoot), '/') . '/';
+                    $absNormalized = str_replace('\\', '/', $absolute);
+                    if (strpos($absNormalized, $rootNormalized) === 0 && is_file($absolute)) @unlink($absolute);
+                }
+            }
+            self::audit($systemPdo, $user, 'media_deleted', 'media_library', $id, ['title' => $row['title']]);
+            json_response(['ok' => true, 'message' => 'Media item deleted from the library.']);
+        } catch (Throwable $e) {
+            app_log('media_delete_failed', ['error' => get_class($e)]);
+            json_response(['message' => 'Unable to delete this media item.'], 503);
         }
     }
 

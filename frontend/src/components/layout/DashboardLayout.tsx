@@ -18,7 +18,7 @@ const adminNav: { to: string; label: string; icon: any; end?: boolean; roles?: s
   { to: '/admin/events', label: 'Events', icon: Calendar, roles: ALL_ADMIN_ROLES },
   { to: '/admin/daily-words', label: 'Daily Words', icon: BookOpen, roles: ALL_ADMIN_ROLES },
   { to: '/admin/donations', label: 'Donations', icon: Heart, roles: ['super_admin','founder','executive_director','board_member','board_chair','committee_chair','assistant_chair','ministry_admin','finance_officer','accountant'] },
-  { to: '/admin/messages', label: 'Messages', icon: MessageSquare, roles: ['super_admin','founder','executive_director','ministry_admin','board_chair','committee_chair','assistant_chair','communications_officer','prayer_coordinator'] },
+  { to: '/admin/messages', label: 'Messages', icon: MessageSquare, roles: ALL_ADMIN_ROLES },
   { to: '/admin/users', label: 'Users & Roles', icon: Users, roles: ['super_admin','founder','executive_director','ministry_admin'] },
   { to: '/admin/settings', label: 'Settings', icon: Settings, roles: ['super_admin','founder','executive_director','ministry_admin','board_chair','committee_chair','finance_officer'] },
   { to: '/admin/chatbot', label: 'Chatbot', icon: Bot, roles: ['super_admin','founder','executive_director','ministry_admin','communications_officer','media_manager','content_editor'] },

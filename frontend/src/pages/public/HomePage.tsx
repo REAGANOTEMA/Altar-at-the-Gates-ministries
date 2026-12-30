@@ -1,13 +1,15 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, MapPin, Calendar, Clock, Flame, Shield, BookOpen, Heart, Users, Globe, ChevronRight, Quote, Mail, Youtube, Play } from 'lucide-react';
+import { ArrowRight, MapPin, Calendar, Clock, Flame, Shield, BookOpen, Heart, Users, Globe, ChevronRight, Quote, Mail, Youtube, Play, Megaphone } from 'lucide-react';
 import HeroSlider from '@/components/cinematic/HeroSlider';
 import { Reveal, SectionHeading } from '@/components/common/Reveal';
 import MediaPlaceholder from '@/components/common/MediaPlaceholder';
 import CountUp from '@/components/common/CountUp';
 import { useApi } from '@/hooks/useApi';
 import { api } from '@/services/api';
-import type { HeroSlide } from '@/types';
+import { formatDate } from '@/utilities/format';
+import { normalizeGate, normalizeMission, type RawGate, type RawMission } from '@/utilities/content';
+import type { HeroSlide, Testimony, DailyWord, EventItem } from '@/types';
 
 const img = (name: string) => `${import.meta.env.BASE_URL}imgs/${name}`;
 
@@ -18,22 +20,6 @@ const mandates = [
   { icon: Users, title: 'Train Intercessors', text: 'Raise prayer warriors for transformation.' },
 ];
 
-const gates = [
-  { name: 'Eastern Gate', place: 'Source of the River Nile', slug: 'eastern-gate-source-of-the-nile', text: 'The birthplace of the ministry and headquarters altar. A strategic entry point for East Africa.', image: img('source-of-the-River-Nile.jpg') },
-  { name: 'Southern Gate', place: 'Equator Zero Point', slug: 'southern-gate-equator-zero-point', text: 'A strategic spiritual gate representing balance and global connectivity.', image: img('Uganda_Equator_at_Kikorongo_equator_line_in_Kasese_District_02.jpg') },
-  { name: 'Western Gate', place: 'Rwenzori Mountains', slug: 'western-gate-rwenzori-mountains', text: 'The Mountains of the Moon, an ancient high place and territorial stronghold requiring intercession.', image: img('rwenzori-high-mountain.jpg') },
-  { name: 'Northern Gate', place: 'Agoro Hills', slug: 'northern-gate-agoro-hills', text: 'A border gate with South Sudan and a critical entry point for regional intercession.', image: img('agoro-mountain.jpg') },
-];
-
-const missions = [
-  { title: 'Mt. Elgon Mission', place: 'Wagagai Peak', slug: 'mt-elgon-mission', image: img('Mountain-Elgon.jpg') },
-  { title: 'Migingo Island / Lake Victoria', place: 'Lake Victoria', slug: 'migingo-island', image: img('Migingo-Island.webp') },
-  { title: 'Kaiso-Hoima Oil Region', place: 'Western Uganda', slug: 'kaiso-hoima-oil-region', image: img('Kaiso-Hoima Oil Region.jpg') },
-  { title: 'Agoro Hills', place: 'Lamwo District', slug: 'agoro-rock-hills-lamwo', image: img('agoro-mountain.jpg') },
-  { title: 'Mt. Rwenzori', place: 'Mountains of the Moon', slug: 'mt-rwenzori', image: img('rwenzori-high-mountain.jpg') },
-  { title: 'Equator Zero Point', place: 'Kayabwe, Uganda', slug: 'equator-zero-point', image: img('Uganda_Equator_at_Kikorongo_equator_line_in_Kasese_District_02.jpg') },
-];
-
 const movements = [
   { title: 'Wailing Faithful Women Army', text: 'Women intercessors standing in the gap for families, churches, and nations through fervent prayer.', image: img('woman-intercessors.jpeg') },
   { title: "Youth DSM-A on Eagle's Wings", text: 'Raising a generation of young intercessors to soar in prayer, purpose, and spiritual authority.', image: img('two-members-holding-banner-arise-uganda-arise-africa-this-is-the-time.jpeg') },
@@ -41,16 +27,36 @@ const movements = [
   { title: 'Regional Prayer Networks', text: 'Connected prayer communities carrying the altar mandate across regions and nations.', image: img('prayer-room.jpeg') },
 ];
 
+type Announcement = { id: number; title: string; body: string; category?: string; link?: string; is_important?: number | boolean; published_at?: string };
+
 export default function HomePage() {
   const { data: slides } = useApi<HeroSlide[]>('/hero-slides', []);
+  const { data: gatesRaw } = useApi<RawGate[]>('/gates/national', []);
+  const { data: missionsRaw } = useApi<RawMission[]>('/missions', []);
+  const { data: intlRaw } = useApi<RawGate[]>('/gates/international', []);
+  const { data: testimoniesData } = useApi<Testimony[]>('/testimonies', []);
+  const { data: wordsData } = useApi<DailyWord[]>('/daily-words', []);
+  const { data: eventsData } = useApi<EventItem[]>('/events', []);
+  const { data: announcementsData } = useApi<Announcement[]>('/announcements', []);
+  const gates = (gatesRaw || []).map(g => normalizeGate(g, 'national'));
+  const missions = (missionsRaw || []).map(normalizeMission);
+  const intlGates = (intlRaw || []).map(g => normalizeGate(g, 'international'));
+  const testimonies = (testimoniesData || []).slice(0, 3);
+  const latestWord = (wordsData || [])[0];
+  const announcements = (announcementsData || []).slice(0, 3);
+  const today = new Date().toISOString().slice(0, 10);
+  const events = (eventsData || []).filter(e => e.is_published !== false);
+  const upcomingEvent = events.find(e => (e.end_date || e.start_date || '') >= today) || events[0];
+  const countries = Array.from(new Set(intlGates.map(g => g.country).filter(Boolean))).slice(0, 5);
   const [email, setEmail] = useState('');
   const [subMsg, setSubMsg] = useState('');
   const [subLoading, setSubLoading] = useState(false);
 
   const subscribe = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!email.trim()) { setSubMsg('Enter your email address.'); return; }
     setSubLoading(true); setSubMsg('');
-    try { const r = await api.post<any>('/newsletter', { email }); setSubMsg(r?.message || 'Thank you for subscribing.'); setEmail(''); }
+    try { const r = await api.post<any>('/newsletter', { email: email.trim() }); setSubMsg(r?.message || 'Thank you for subscribing.'); setEmail(''); }
     catch (err:any) { setSubMsg(err.message || 'Subscription failed. Please try again.'); }
     finally { setSubLoading(false); }
   };
@@ -119,21 +125,48 @@ export default function HomePage() {
               <Reveal key={g.slug} delay={i * 0.08}>
                 <Link to={`/gates/national/${g.slug}`} className="card-premium card-3d group block h-full overflow-hidden">
                   <div className="relative overflow-hidden">
-                    <MediaPlaceholder src={g.image} label={`${g.name}, ${g.place}`} aspect="aspect-[4/3]" className="group-hover:scale-[1.03] transition-transform duration-700" />
+                    <MediaPlaceholder src={g.image_url} label={`${g.name}, ${g.location}`} aspect="aspect-[4/3]" className="group-hover:scale-[1.03] transition-transform duration-700" />
                     <div className="absolute inset-0 bg-gradient-to-t from-midnight/70 via-transparent to-transparent" />
                     <div className="absolute bottom-4 left-4"><span className="font-accent text-gold text-[10px] tracking-[0.25em] uppercase bg-midnight/50 backdrop-blur-sm px-3 py-1.5 border border-gold/20">{g.name}</span></div>
                   </div>
                   <div className="p-6">
-                    <h3 className="font-display text-xl text-midnight mb-2 group-hover:text-burgundy transition">{g.place}</h3>
-                    <p className="text-midnight/65 text-sm leading-relaxed mb-4">{g.text}</p>
+                    <h3 className="font-display text-xl text-midnight mb-2 group-hover:text-burgundy transition">{g.location}</h3>
+                    <p className="text-midnight/65 text-sm leading-relaxed mb-4 line-clamp-3">{g.spiritual_significance || g.description}</p>
                     <span className="inline-flex items-center gap-2 text-gold-dark font-semibold text-sm">Explore Gate <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" /></span>
                   </div>
                 </Link>
               </Reveal>
             ))}
           </div>
+          {gates.length === 0 && (
+            <div className="text-center py-12 bg-white border border-gold/10 rounded-sm"><p className="text-midnight/60">National gate details will appear here shortly.</p></div>
+          )}
         </div>
       </section>
+
+      {announcements.length > 0 && (
+        <section className="py-12 bg-ivory border-y border-gold/10">
+          <div className="container-shell">
+            <div className="flex items-center gap-3 mb-6"><Megaphone className="text-gold" size={22} /><h2 className="font-display text-2xl text-midnight">Ministry Announcements</h2></div>
+            <div className="grid md:grid-cols-3 gap-5">
+              {announcements.map(a => (
+                <div key={a.id} className={`p-6 rounded-sm border ${a.is_important ? 'bg-midnight text-ivory border-gold/30' : 'bg-white border-gold/10 shadow-card'}`}>
+                  <div className="flex flex-wrap items-center gap-2 mb-2">
+                    {a.category && <span className={`text-[10px] font-accent tracking-[0.2em] uppercase ${a.is_important ? 'text-gold' : 'text-gold-dark'}`}>{a.category}</span>}
+                    {a.is_important ? <span className="text-[10px] px-2 py-0.5 bg-gold/20 text-gold uppercase tracking-wider font-bold">Important</span> : null}
+                  </div>
+                  <h3 className={`font-display text-xl mb-2 ${a.is_important ? 'text-ivory' : 'text-midnight'}`}>{a.title}</h3>
+                  <p className={`text-sm leading-relaxed whitespace-pre-line line-clamp-4 ${a.is_important ? 'text-ivory/70' : 'text-midnight/65'}`}>{a.body}</p>
+                  <div className="flex items-center justify-between gap-3 mt-4 text-xs">
+                    <span className={a.is_important ? 'text-ivory/50' : 'text-midnight/45'}>{a.published_at ? formatDate(a.published_at) : ''}</span>
+                    {a.link && (/^https?:\/\//i.test(a.link) ? <a href={a.link} target="_blank" rel="noreferrer" className={`font-semibold inline-flex items-center gap-1 ${a.is_important ? 'text-gold' : 'text-gold-dark'}`}>Learn more <ArrowRight size={12} /></a> : <Link to={a.link} className={`font-semibold inline-flex items-center gap-1 ${a.is_important ? 'text-gold' : 'text-gold-dark'}`}>Learn more <ArrowRight size={12} /></Link>)}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       <section className="py-20 sm:py-28 bg-pearl">
         <div className="container-shell">
@@ -143,13 +176,23 @@ export default function HomePage() {
                 <p className="section-kicker mb-3">Daily Word</p>
                 <h2 className="font-display text-3xl sm:text-4xl text-midnight mb-4">A Word for Today</h2>
                 <div className="gold-rule mb-6" />
-                <p className="text-midnight/50 text-sm mb-4 font-medium">Isaiah 19:19</p>
-                <p className="font-display text-2xl text-midnight/90 leading-relaxed italic mb-5">"In that day shall there be an altar to the LORD in the midst of the land of Egypt, and a pillar at the border thereof to the LORD."</p>
-                <p className="text-midnight/70 leading-relaxed mb-6">God is restoring altars at the gates of nations. As you stand in prayer today, remember that every territory surrendered to God becomes a place where His presence dwells and His purposes prevail.</p>
-                <div className="flex flex-wrap items-center gap-4">
-                  <Link to="/daily-word" className="btn-gold">Read Today's Word <ArrowRight size={16} /></Link>
-                  <span className="text-midnight/45 text-sm">Published by ministry directors</span>
-                </div>
+                {latestWord ? (
+                  <>
+                    <p className="text-gold-dark text-sm mb-3 font-semibold">{latestWord.scripture_reference}</p>
+                    <h3 className="font-display text-2xl text-midnight mb-3">{latestWord.title}</h3>
+                    <p className="font-display text-xl text-midnight/90 leading-relaxed italic mb-5">"{latestWord.scripture_text}"</p>
+                    <p className="text-midnight/70 leading-relaxed mb-6 line-clamp-4">{latestWord.content}</p>
+                    <div className="flex flex-wrap items-center gap-4">
+                      <Link to={`/daily-word/${latestWord.id}`} className="btn-gold">Read Today's Word <ArrowRight size={16} /></Link>
+                      <span className="text-midnight/45 text-sm">By {latestWord.author || 'Altar at the Gates Ministries'}</span>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <p className="text-midnight/65 leading-relaxed mb-6">Today's devotional will appear here once published by the ministry team.</p>
+                    <Link to="/daily-word" className="btn-gold">Visit Daily Word <ArrowRight size={16} /></Link>
+                  </>
+                )}
               </div>
             </Reveal>
             <Reveal delay={0.1}>
@@ -159,12 +202,19 @@ export default function HomePage() {
                   <p className="section-kicker mb-3">Upcoming Event</p>
                   <h2 className="font-display text-3xl sm:text-4xl text-ivory mb-4">Gather at the Altar</h2>
                   <div className="gold-rule mb-6" />
-                  <div className="space-y-5 mb-8">
-                    <div className="flex gap-4 items-start"><div className="w-14 h-14 bg-gold/10 border border-gold/30 flex items-center justify-center text-gold flex-shrink-0"><Calendar size={22} /></div><div><p className="font-display text-xl">Prophetic Prayer Conference</p><p className="text-ivory/60 text-sm mt-1">Annual gathering, May (date to be announced)</p></div></div>
-                    <div className="flex gap-4 items-start"><div className="w-14 h-14 bg-gold/10 border border-gold/30 flex items-center justify-center text-gold flex-shrink-0"><MapPin size={22} /></div><div><p className="font-display text-xl">Source of the River Nile</p><p className="text-ivory/60 text-sm mt-1">Jinja, Uganda, Headquarters Altar</p></div></div>
-                    <div className="flex gap-4 items-start"><div className="w-14 h-14 bg-gold/10 border border-gold/30 flex items-center justify-center text-gold flex-shrink-0"><Clock size={22} /></div><div><p className="font-display text-xl">Prayer • Worship • Intercession</p><p className="text-ivory/60 text-sm mt-1">Watch for official schedule from ministry directors</p></div></div>
+                  {upcomingEvent ? (
+                    <div className="space-y-5 mb-8">
+                      <div className="flex gap-4 items-start"><div className="w-14 h-14 bg-gold/10 border border-gold/30 flex items-center justify-center text-gold flex-shrink-0"><Calendar size={22} /></div><div><p className="font-display text-xl">{upcomingEvent.title}</p><p className="text-ivory/60 text-sm mt-1">{formatDate(upcomingEvent.start_date)}{upcomingEvent.end_date ? ` – ${formatDate(upcomingEvent.end_date)}` : ''}</p></div></div>
+                      <div className="flex gap-4 items-start"><div className="w-14 h-14 bg-gold/10 border border-gold/30 flex items-center justify-center text-gold flex-shrink-0"><MapPin size={22} /></div><div><p className="font-display text-xl">{upcomingEvent.location || 'Venue to be announced'}</p><p className="text-ivory/60 text-sm mt-1">Hosted by Altar at the Gates Ministries</p></div></div>
+                      <div className="flex gap-4 items-start"><div className="w-14 h-14 bg-gold/10 border border-gold/30 flex items-center justify-center text-gold flex-shrink-0"><Clock size={22} /></div><div><p className="font-display text-xl">{upcomingEvent.start_time ? `Starts ${upcomingEvent.start_time}` : 'Prayer • Worship • Intercession'}</p><p className="text-ivory/60 text-sm mt-1 line-clamp-2">{upcomingEvent.description || 'See event details for the full schedule.'}</p></div></div>
+                    </div>
+                  ) : (
+                    <p className="text-ivory/60 leading-relaxed mb-8">Upcoming conferences and gatherings will be announced here once published by the ministry team.</p>
+                  )}
+                  <div className="flex flex-wrap gap-3">
+                    {upcomingEvent && <Link to={`/events/${upcomingEvent.slug}`} className="btn-gold">Event Details <ArrowRight size={16} /></Link>}
+                    <Link to="/events" className="btn-outline-light">View All Events <ArrowRight size={16} /></Link>
                   </div>
-                  <Link to="/events" className="btn-gold">View All Events <ArrowRight size={16} /></Link>
                 </div>
               </div>
             </Reveal>
@@ -182,7 +232,7 @@ export default function HomePage() {
               <div className="gold-rule mb-7" />
               <p className="text-ivory/75 text-lg leading-relaxed mb-8">The altar mandate is global. Altar at the Gates Ministries is establishing altar centers across East and Central Africa, raising intercessors and restoring godly altars at strategic territorial gates.</p>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-8">
-                {['South Sudan', 'Tanzania', 'Kenya', 'Ethiopia', 'DR Congo', 'More Nations'].map((c) => (<div key={c} className="flex items-center gap-2 text-sm text-ivory/85"><span className="w-1.5 h-1.5 bg-gold rounded-full" />{c}</div>))}
+                {[...(countries.length ? countries : ['South Sudan', 'Tanzania', 'Kenya', 'Ethiopia', 'DR Congo']), 'More Nations'].map((c) => (<div key={c} className="flex items-center gap-2 text-sm text-ivory/85"><span className="w-1.5 h-1.5 bg-gold rounded-full" />{c}</div>))}
               </div>
               <Link to="/gates/international" className="btn-gold">Explore International Gates <ArrowRight size={16} /></Link>
             </Reveal>
@@ -193,12 +243,12 @@ export default function HomePage() {
                 <div className="relative">
                   <p className="font-accent text-gold text-xs tracking-[0.25em] uppercase mb-6">International Gates</p>
                   <div className="space-y-4">
-                    {[['South Sudan, Nile Gate', 'Pr. Jok'],['Tanzania, Dar es Salaam Gate', 'Prophetess Pamela'],['Kenya, Malindi Gate', 'Pr. Dan Nganga'],['Ethiopia, Asosa Gate', 'Pr. Sozi'],['DR Congo, Congo Gate', 'Pastor Bahat']].map(([gate, leader]) => (
-                      <div key={gate} className="flex items-start justify-between gap-4 py-3 border-b border-ivory/10 last:border-0">
-                        <div><p className="text-ivory font-medium">{gate}</p><p className="text-ivory/50 text-sm">{leader}</p></div>
+                    {intlGates.length > 0 ? intlGates.map(g => (
+                      <Link key={g.slug} to={`/gates/international/${g.slug}`} className="flex items-start justify-between gap-4 py-3 border-b border-ivory/10 last:border-0 group">
+                        <div><p className="text-ivory font-medium group-hover:text-gold transition">{g.name}</p><p className="text-ivory/50 text-sm">{g.leader_name || g.location}</p></div>
                         <ChevronRight size={16} className="text-gold mt-1 flex-shrink-0" />
-                      </div>
-                    ))}
+                      </Link>
+                    )) : <p className="text-ivory/55 text-sm">International gate details will appear here shortly.</p>}
                   </div>
                 </div>
               </div>
@@ -211,18 +261,21 @@ export default function HomePage() {
         <div className="container-shell">
           <Reveal><SectionHeading kicker="Latest Missions" title="Territorial Assignments Across the Land" text="From mountains to islands, border gates to oil regions, carrying the altar mandate to strategic territories." /></Reveal>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {missions.map((m, i) => (
+            {missions.slice(0, 6).map((m, i) => (
               <Reveal key={m.slug} delay={i * 0.05}>
                 <Link to={`/ministry/missions/${m.slug}`} className="card-premium card-3d group block overflow-hidden">
-                  <MediaPlaceholder src={m.image} label={`${m.title}, official mission photo`} aspect="aspect-[4/3]" className="group-hover:scale-[1.03] transition-transform duration-700" />
+                  <MediaPlaceholder src={m.cover_image_url} label={`${m.title}, official mission photo`} aspect="aspect-[4/3]" className="group-hover:scale-[1.03] transition-transform duration-700" />
                   <div className="p-6">
-                    <p className="text-gold-dark text-xs font-semibold tracking-wider uppercase mb-2">{m.place}</p>
+                    <p className="text-gold-dark text-xs font-semibold tracking-wider uppercase mb-2">{m.location || m.gate}</p>
                     <h3 className="font-display text-xl text-midnight group-hover:text-burgundy transition">{m.title}</h3>
                   </div>
                 </Link>
               </Reveal>
             ))}
           </div>
+          {missions.length === 0 && (
+            <div className="text-center py-12 bg-white border border-gold/10 rounded-sm"><p className="text-midnight/60">Mission assignments will appear here once published by the ministry team.</p></div>
+          )}
           <Reveal className="text-center mt-10"><Link to="/ministry/missions" className="btn-outline-gold">View All Missions <ArrowRight size={16} /></Link></Reveal>
         </div>
       </section>
@@ -253,7 +306,7 @@ export default function HomePage() {
         <div className="absolute inset-0 pattern-lines opacity-20" />
         <div className="container-shell relative">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-8 text-center">
-            {[{ end: 30, suffix: '+', label: 'National Missions' }, { end: 20, suffix: '+', label: 'Conferences' }, { end: 5, suffix: '', label: 'International Gates' }, { end: 4, suffix: '', label: 'Major National Gates' }].map((s) => (
+            {[{ end: missions.length, suffix: '', label: 'Published Missions' }, { end: events.length, suffix: '', label: 'Published Events' }, { end: intlGates.length, suffix: '', label: 'International Gates' }, { end: gates.length, suffix: '', label: 'Major National Gates' }].map((s) => (
               <Reveal key={s.label}><div className="p-4"><div className="font-display text-5xl sm:text-6xl text-gold mb-2"><CountUp end={s.end} suffix={s.suffix} /></div><div className="text-ivory/65 font-accent tracking-[0.15em] text-xs uppercase">{s.label}</div></div></Reveal>
             ))}
           </div>
@@ -291,19 +344,27 @@ export default function HomePage() {
       <section className="py-20 sm:py-28 bg-pearl">
         <div className="container-shell">
           <Reveal><SectionHeading kicker="Testimonies" title="God at Work Through the Altar" text="Stories of transformation, answered prayer, and divine encounters from missions and prayer gatherings." /></Reveal>
-          <div className="grid md:grid-cols-3 gap-6">
-            {[{ name: 'Ministry Partner', loc: 'Uganda', text: 'Through the prayer missions at the gates, we witnessed restoration in families and a renewed hunger for intercession in our community.' },{ name: 'Conference Attendee', loc: 'Jinja', text: 'The teaching on altars and gates opened my eyes. I returned home committed to establishing a prayer altar in my family.' },{ name: 'Intercessor', loc: 'East Africa', text: 'Being part of this movement has deepened my prayer life and given me understanding of territorial intercession.' }].map((t, i) => (
-              <Reveal key={i} delay={i * 0.08}>
-                <div className="card-premium p-8 h-full">
-                  <Quote className="text-gold/40 mb-4" size={28} />
-                  <p className="text-midnight/75 leading-relaxed mb-6 italic">"{t.text}"</p>
-                  <div className="gold-rule mb-4" />
-                  <p className="font-semibold text-midnight">{t.name}</p>
-                  <p className="text-midnight/50 text-sm">{t.loc}</p>
-                </div>
-              </Reveal>
-            ))}
-          </div>
+          {testimonies.length > 0 ? (
+            <div className="grid md:grid-cols-3 gap-6">
+              {testimonies.map((t, i) => (
+                <Reveal key={t.id} delay={i * 0.08}>
+                  <div className="card-premium p-8 h-full">
+                    <Quote className="text-gold/40 mb-4" size={28} />
+                    <p className="text-midnight/75 leading-relaxed mb-6 italic whitespace-pre-line">"{t.content}"</p>
+                    <div className="gold-rule mb-4" />
+                    <p className="font-semibold text-midnight">{t.name}</p>
+                    <p className="text-midnight/50 text-sm">{t.location || 'Altar at the Gates Ministries'}</p>
+                  </div>
+                </Reveal>
+              ))}
+            </div>
+          ) : (
+            <div className="text-center py-12 bg-white border border-gold/10 rounded-sm">
+              <Quote className="mx-auto text-gold/40 mb-4" size={36} />
+              <p className="font-display text-2xl text-midnight mb-2">Testimonies Coming Soon</p>
+              <p className="text-midnight/60">Approved testimonies from the ministry community will appear here.</p>
+            </div>
+          )}
           <Reveal className="text-center mt-10"><Link to="/ministry/testimonies" className="btn-outline-gold">Read More Testimonies <ArrowRight size={16} /></Link></Reveal>
         </div>
       </section>

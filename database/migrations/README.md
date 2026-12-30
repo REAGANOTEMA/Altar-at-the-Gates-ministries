@@ -4,7 +4,7 @@ Apply these migrations only to the named database. Back up the database before d
 Use the exact database names created on the hosting account (for example `altaratthegate_systems` and `altaratthegate_websites`, or any hosting-prefixed equivalents configured in `.env.production`).
 
 1. Open phpMyAdmin and select the **system** database (`altaratthegate_systems`).
-2. Import `2026_12_29_production_reconcile_system.sql` and `2026_12_30_office_dashboards_system.sql`.
+2. Import `2026_12_29_production_reconcile_system.sql`, `2026_12_30_office_dashboards_system.sql`, and `2026_12_30_engagement_workflow_system.sql`.
 3. Select the **website** database (`altaratthegate_websites`).
 4. Import `2026_12_29_production_reconcile_website.sql` and `2026_12_30_office_dashboards_website.sql`.
 

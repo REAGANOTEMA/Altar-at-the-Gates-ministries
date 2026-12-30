@@ -30,6 +30,7 @@ require_once __DIR__ . '/../controllers/ChatbotController.php';
 require_once __DIR__ . '/../controllers/AdminUserController.php';
 require_once __DIR__ . '/../controllers/OfficeController.php';
 require_once __DIR__ . '/../controllers/WebsiteAdminController.php';
+require_once __DIR__ . '/../controllers/TeamMessageController.php';
 
 load_env(dirname(__DIR__, 2) . '/.env');
 
@@ -191,7 +192,9 @@ try {
     if ($params = route('GET', '/gates/international/{slug}', $path)) { ContentController::internationalGate($websitePdo, $params['slug']); exit; }
     if (route('GET', '/leadership', $path)) { ContentController::leadership($websitePdo); exit; }
     if (route('GET', '/testimonies', $path)) { ContentController::testimonies($websitePdo); exit; }
+    if (route('POST', '/testimonies', $path)) { ContentController::submitTestimony($websitePdo, $systemPdo); exit; }
     if (route('GET', '/announcements', $path)) { WebsiteAdminController::publicAnnouncements($websitePdo); exit; }
+    if (route('GET', '/search', $path)) { ContentController::search($websitePdo); exit; }
 
     // Forms (system)
     if (route('POST', '/contact', $path)) { ContentController::contact($systemPdo); exit; }
@@ -214,6 +217,7 @@ try {
     if ($params = route('POST', '/daily-words/{id}/read', $path)) { ContentController::markDailyWordRead($websitePdo, $systemPdo, (int)$params['id']); exit; }
     if ($params = route('GET', '/events/{id}/comments', $path)) { ContentController::eventComments($websitePdo, (int)$params['id']); exit; }
     if ($params = route('POST', '/events/{id}/comments', $path)) { ContentController::addEventComment($websitePdo, $systemPdo, (int)$params['id']); exit; }
+    if ($params = route('POST', '/events/{slug}/registrations', $path)) { ContentController::registerForEvent($websitePdo, $systemPdo, $params['slug']); exit; }
 
     // Admin (mixed)
     if (route('GET', '/admin/chatbot', $path)) { ChatbotController::adminDashboard($systemPdo); exit; }
@@ -269,12 +273,20 @@ try {
     if ($params = route('PUT', '/admin/daily-words/{id}', $path)) { WebsiteAdminController::updateDailyWord($websitePdo, $systemPdo, (int)$params['id']); exit; }
     if ($params = route('DELETE', '/admin/daily-words/{id}', $path)) { WebsiteAdminController::archiveDailyWord($websitePdo, $systemPdo, (int)$params['id']); exit; }
     if (route('GET', '/admin/settings', $path)) { WebsiteAdminController::getSettings($websitePdo, $systemPdo); exit; }
+    if (route('GET', '/admin/system-info', $path)) { ContentController::systemInfo($systemPdo, $websitePdo); exit; }
     if (route('GET', '/admin/media', $path)) { WebsiteAdminController::listMedia($websitePdo, $systemPdo); exit; }
     if (route('POST', '/admin/media', $path)) { WebsiteAdminController::saveMedia($websitePdo, $systemPdo); exit; }
+    if ($params = route('DELETE', '/admin/media/{id}', $path)) { WebsiteAdminController::deleteMedia($websitePdo, $systemPdo, (int)$params['id']); exit; }
     if (route('GET', '/admin/messages', $path)) { ContentController::adminMessages($systemPdo); exit; }
     if (route('GET', '/admin/prayer-requests', $path)) { ContentController::adminPrayerRequests($systemPdo); exit; }
     if ($params = route('PATCH', '/admin/messages/{id}', $path)) { ContentController::adminUpdateMessage($systemPdo, (int)$params['id']); exit; }
     if ($params = route('PATCH', '/admin/prayer-requests/{id}', $path)) { ContentController::adminUpdatePrayerRequest($systemPdo, (int)$params['id']); exit; }
+    if (route('GET', '/admin/team-contacts', $path)) { TeamMessageController::contacts($systemPdo); exit; }
+    if (route('GET', '/admin/team-conversations', $path)) { TeamMessageController::listConversations($systemPdo); exit; }
+    if (route('POST', '/admin/team-conversations', $path)) { TeamMessageController::createConversation($systemPdo); exit; }
+    if ($params = route('GET', '/admin/team-conversations/{id}', $path)) { TeamMessageController::getConversation($systemPdo, (int)$params['id']); exit; }
+    if ($params = route('PATCH', '/admin/team-conversations/{id}', $path)) { TeamMessageController::updateConversation($systemPdo, (int)$params['id']); exit; }
+    if ($params = route('POST', '/admin/team-conversations/{id}/messages', $path)) { TeamMessageController::postMessage($systemPdo, (int)$params['id']); exit; }
     if (route('GET', '/admin/donations', $path)) { DonationController::adminList($systemPdo); exit; }
     if ($params = route('PATCH', '/admin/donations/{id}', $path)) { DonationController::adminUpdate($systemPdo, (int)$params['id']); exit; }
     if (route('GET', '/admin/users', $path)) { AdminUserController::index($systemPdo); exit; }
@@ -284,6 +296,8 @@ try {
     if (route('GET', '/admin/events', $path)) { ContentController::adminEvents($websitePdo, $systemPdo); exit; }
     if (route('POST', '/admin/daily-words', $path)) { ContentController::adminCreateDailyWord($websitePdo, $systemPdo); exit; }
     if (route('POST', '/admin/events', $path)) { ContentController::adminCreateEvent($websitePdo, $systemPdo); exit; }
+    if ($params = route('GET', '/admin/events/{id}/registrations', $path)) { ContentController::adminEventRegistrations($websitePdo, $systemPdo, (int)$params['id']); exit; }
+    if ($params = route('PATCH', '/admin/event-registrations/{id}', $path)) { ContentController::adminUpdateEventRegistration($websitePdo, $systemPdo, (int)$params['id']); exit; }
     if ($params = route('PUT', '/admin/events/{id}', $path)) { ContentController::adminUpdateEvent($websitePdo, $systemPdo, (int)$params['id']); exit; }
     if ($params = route('DELETE', '/admin/events/{id}', $path)) { ContentController::adminDeactivateEvent($websitePdo, $systemPdo, (int)$params['id']); exit; }
     if (route('POST', '/admin/settings', $path)) { ContentController::adminSaveSettings($websitePdo, $systemPdo); exit; }

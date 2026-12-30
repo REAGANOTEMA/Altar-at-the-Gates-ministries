@@ -128,7 +128,7 @@ class DonationController {
             $sql = "SELECT id,donor_name,email,phone,{$columns}amount,currency,purpose,status,merchant_reference,order_tracking_id,created_at,updated_at FROM donations ORDER BY id DESC LIMIT 300";
             json_response(['data'=>$pdo->query($sql)->fetchAll()]);
         }
-        catch(Throwable $e){ json_response(['data'=>[]]); }
+        catch(Throwable $e){ app_log('admin_donations_read_failed', ['error' => get_class($e)]); json_response(['message' => 'Unable to load donations.'], 503); }
     }
 
     public static function adminUpdate(?PDO $pdo, int $donationId): void {

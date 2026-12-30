@@ -30,6 +30,9 @@ foreach ($d in $dirs) {
 # Keep server logs and runtime-only files out of the package.
 Get-ChildItem (Join-Path $staging 'backend\logs') -Filter '*.log' -ErrorAction SilentlyContinue | Remove-Item -Force
 Get-ChildItem (Join-Path $staging 'backend\logs') -Filter 'php_fatal.log' -ErrorAction SilentlyContinue | Remove-Item -Force
+# Remove private env files, diagnostics secrets, runtime uploads, and dev-only helpers if present.
+Get-ChildItem (Join-Path $staging 'backend') -Recurse -File -Include '.env', '.env.*', '*.secrets.php', '*.log', 'build_route_shells.php' -ErrorAction SilentlyContinue | Where-Object { $_.Name -ne '.htaccess' } | Remove-Item -Force -ErrorAction SilentlyContinue
+Get-ChildItem (Join-Path $staging 'backend\storage\uploads') -File -ErrorAction SilentlyContinue | Where-Object { $_.Name -ne '.htaccess' -and $_.Name -ne '.gitkeep' } | Remove-Item -Force -ErrorAction SilentlyContinue
 
 if ($IncludeEnv) {
     Copy-Item (Join-Path $root '.env.production') (Join-Path $staging '.env.production')

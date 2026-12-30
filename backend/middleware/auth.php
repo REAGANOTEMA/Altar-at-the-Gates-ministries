@@ -44,6 +44,16 @@ function auth_user(?PDO $pdo): ?array {
         $perms->execute([$user['id']]);
         $user['permissions'] = array_values(array_unique(array_map(function($r){ return $r['name']; }, $perms->fetchAll())));
     } catch (Throwable $e) { $user['permissions'] = []; }
+    try {
+        $profile = $pdo->prepare("SELECT bio,ministry_role,location FROM member_profiles WHERE user_id=? LIMIT 1");
+        $profile->execute([(int)$user['id']]);
+        $prof = $profile->fetch();
+        $user['bio'] = $prof['bio'] ?? '';
+        $user['ministry_role'] = $prof['ministry_role'] ?? '';
+        $user['location'] = $prof['location'] ?? '';
+    } catch (Throwable $e) {
+        $user['bio'] = ''; $user['ministry_role'] = ''; $user['location'] = '';
+    }
     return $user;
 }
 
