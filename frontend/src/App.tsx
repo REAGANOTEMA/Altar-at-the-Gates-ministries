@@ -30,7 +30,9 @@ import { useAuth } from '@/contexts/AuthContext';
 import MemberDashboard from '@/pages/member/MemberDashboard';
 import MemberProfilePage from '@/pages/member/MemberProfilePage';
 import AdminDashboard from '@/pages/admin/AdminDashboard';
+import OfficeDashboard from '@/pages/admin/OfficeDashboard';
 import AdminContentPage from '@/pages/admin/AdminContentPage';
+import AdminDepartmentsPage from '@/pages/admin/AdminDepartmentsPage';
 import AdminEventsPage from '@/pages/admin/AdminEventsPage';
 import AdminDailyWordsPage from '@/pages/admin/AdminDailyWordsPage';
 import AdminDonationsPage from '@/pages/admin/AdminDonationsPage';
@@ -46,6 +48,14 @@ function Protected({ children, roles }: { children: JSX.Element; roles?: string[
   if (!user) return <Navigate to="/login" replace />;
   if (roles && !user.roles.some(r => roles.includes(r) || r === 'super_admin')) return <Navigate to="/" replace />;
   return children;
+}
+
+const OFFICE_ROLES = ['founder', 'board_chair', 'committee_chair', 'finance_officer'];
+
+function AdminHome() {
+  const { user } = useAuth();
+  const hasOffice = !!user?.roles?.some(role => OFFICE_ROLES.includes(role));
+  return hasOffice ? <OfficeDashboard /> : <AdminDashboard />;
 }
 
 export default function App() {
@@ -87,9 +97,11 @@ export default function App() {
       </Route>
 
       <Route path="/admin" element={<Protected roles={['super_admin','founder','executive_director','board_member','board_chair','committee_chair','assistant_chair','ministry_admin','national_gate_coordinator','international_gate_coordinator','events_manager','missions_manager','daily_word_editor','communications_officer','prayer_coordinator','finance_officer','accountant','media_manager','content_editor']}><DashboardLayout scope="admin" /></Protected>}>
-        <Route index element={<AdminDashboard />} />
+        <Route index element={<AdminHome />} />
         <Route path="security" element={<AccountSecurityPage />} />
+        <Route path="website" element={<AdminContentPage />} />
         <Route path="content" element={<AdminContentPage />} />
+        <Route path="departments" element={<AdminDepartmentsPage />} />
         <Route path="events" element={<AdminEventsPage />} />
         <Route path="daily-words" element={<AdminDailyWordsPage />} />
         <Route path="donations" element={<AdminDonationsPage />} />

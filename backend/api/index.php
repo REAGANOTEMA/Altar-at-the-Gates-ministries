@@ -28,6 +28,8 @@ require_once __DIR__ . '/../controllers/DonationController.php';
 require_once __DIR__ . '/../services/OpenAIResponsesClient.php';
 require_once __DIR__ . '/../controllers/ChatbotController.php';
 require_once __DIR__ . '/../controllers/AdminUserController.php';
+require_once __DIR__ . '/../controllers/OfficeController.php';
+require_once __DIR__ . '/../controllers/WebsiteAdminController.php';
 
 load_env(dirname(__DIR__, 2) . '/.env');
 
@@ -189,6 +191,7 @@ try {
     if ($params = route('GET', '/gates/international/{slug}', $path)) { ContentController::internationalGate($websitePdo, $params['slug']); exit; }
     if (route('GET', '/leadership', $path)) { ContentController::leadership($websitePdo); exit; }
     if (route('GET', '/testimonies', $path)) { ContentController::testimonies($websitePdo); exit; }
+    if (route('GET', '/announcements', $path)) { WebsiteAdminController::publicAnnouncements($websitePdo); exit; }
 
     // Forms (system)
     if (route('POST', '/contact', $path)) { ContentController::contact($systemPdo); exit; }
@@ -225,6 +228,49 @@ try {
     if ($params = route('PUT', '/admin/chatbot/knowledge/{id}', $path)) { ChatbotController::adminSaveKnowledge($systemPdo, (int)$params['id']); exit; }
     if ($params = route('DELETE', '/admin/chatbot/knowledge/{id}', $path)) { ChatbotController::adminDeactivateKnowledge($systemPdo, (int)$params['id']); exit; }
     if (route('GET', '/admin/overview', $path)) { ContentController::adminOverview($systemPdo, $websitePdo); exit; }
+
+    // Office dashboards, departments and activity feed
+    if (route('GET', '/admin/office', $path)) { OfficeController::officeOverview($systemPdo, $websitePdo); exit; }
+    if (route('GET', '/admin/departments', $path)) { OfficeController::departments($systemPdo, $websitePdo); exit; }
+    if (route('POST', '/admin/departments', $path)) { OfficeController::createDepartment($systemPdo); exit; }
+    if ($params = route('PUT', '/admin/departments/{id}', $path)) { OfficeController::updateDepartment($systemPdo, (int)$params['id']); exit; }
+    if (route('GET', '/admin/activity', $path)) { OfficeController::activity($systemPdo); exit; }
+
+    // Website management (hero slides, gates, missions, leadership, testimonies, announcements, daily words, media)
+    if (route('GET', '/admin/hero-slides', $path)) { WebsiteAdminController::listHeroSlides($websitePdo, $systemPdo); exit; }
+    if (route('POST', '/admin/hero-slides', $path)) { WebsiteAdminController::createHeroSlide($websitePdo, $systemPdo); exit; }
+    if ($params = route('PUT', '/admin/hero-slides/{id}', $path)) { WebsiteAdminController::updateHeroSlide($websitePdo, $systemPdo, (int)$params['id']); exit; }
+    if ($params = route('DELETE', '/admin/hero-slides/{id}', $path)) { WebsiteAdminController::deactivateHeroSlide($websitePdo, $systemPdo, (int)$params['id']); exit; }
+    if (route('GET', '/admin/gates/national', $path)) { WebsiteAdminController::listGates($websitePdo, $systemPdo, 'national'); exit; }
+    if (route('POST', '/admin/gates/national', $path)) { WebsiteAdminController::createGate($websitePdo, $systemPdo, 'national'); exit; }
+    if ($params = route('PUT', '/admin/gates/national/{id}', $path)) { WebsiteAdminController::updateGate($websitePdo, $systemPdo, 'national', (int)$params['id']); exit; }
+    if ($params = route('DELETE', '/admin/gates/national/{id}', $path)) { WebsiteAdminController::deactivateGate($websitePdo, $systemPdo, 'national', (int)$params['id']); exit; }
+    if (route('GET', '/admin/gates/international', $path)) { WebsiteAdminController::listGates($websitePdo, $systemPdo, 'international'); exit; }
+    if (route('POST', '/admin/gates/international', $path)) { WebsiteAdminController::createGate($websitePdo, $systemPdo, 'international'); exit; }
+    if ($params = route('PUT', '/admin/gates/international/{id}', $path)) { WebsiteAdminController::updateGate($websitePdo, $systemPdo, 'international', (int)$params['id']); exit; }
+    if ($params = route('DELETE', '/admin/gates/international/{id}', $path)) { WebsiteAdminController::deactivateGate($websitePdo, $systemPdo, 'international', (int)$params['id']); exit; }
+    if (route('GET', '/admin/missions', $path)) { WebsiteAdminController::listMissions($websitePdo, $systemPdo); exit; }
+    if (route('POST', '/admin/missions', $path)) { WebsiteAdminController::createMission($websitePdo, $systemPdo); exit; }
+    if ($params = route('PUT', '/admin/missions/{id}', $path)) { WebsiteAdminController::updateMission($websitePdo, $systemPdo, (int)$params['id']); exit; }
+    if ($params = route('DELETE', '/admin/missions/{id}', $path)) { WebsiteAdminController::deactivateMission($websitePdo, $systemPdo, (int)$params['id']); exit; }
+    if (route('GET', '/admin/leadership', $path)) { WebsiteAdminController::listLeadership($websitePdo, $systemPdo); exit; }
+    if (route('POST', '/admin/leadership', $path)) { WebsiteAdminController::createLeader($websitePdo, $systemPdo); exit; }
+    if ($params = route('PUT', '/admin/leadership/{id}', $path)) { WebsiteAdminController::updateLeader($websitePdo, $systemPdo, (int)$params['id']); exit; }
+    if ($params = route('DELETE', '/admin/leadership/{id}', $path)) { WebsiteAdminController::deactivateLeader($websitePdo, $systemPdo, (int)$params['id']); exit; }
+    if (route('GET', '/admin/testimonies', $path)) { WebsiteAdminController::listTestimonies($websitePdo, $systemPdo); exit; }
+    if (route('POST', '/admin/testimonies', $path)) { WebsiteAdminController::createTestimony($websitePdo, $systemPdo); exit; }
+    if ($params = route('PUT', '/admin/testimonies/{id}', $path)) { WebsiteAdminController::updateTestimony($websitePdo, $systemPdo, (int)$params['id']); exit; }
+    if ($params = route('DELETE', '/admin/testimonies/{id}', $path)) { WebsiteAdminController::rejectTestimony($websitePdo, $systemPdo, (int)$params['id']); exit; }
+    if (route('GET', '/admin/announcements', $path)) { WebsiteAdminController::listAnnouncements($websitePdo, $systemPdo); exit; }
+    if (route('POST', '/admin/announcements', $path)) { WebsiteAdminController::createAnnouncement($websitePdo, $systemPdo); exit; }
+    if ($params = route('PUT', '/admin/announcements/{id}', $path)) { WebsiteAdminController::updateAnnouncement($websitePdo, $systemPdo, (int)$params['id']); exit; }
+    if ($params = route('DELETE', '/admin/announcements/{id}', $path)) { WebsiteAdminController::deactivateAnnouncement($websitePdo, $systemPdo, (int)$params['id']); exit; }
+    if (route('GET', '/admin/daily-words', $path)) { WebsiteAdminController::listDailyWords($websitePdo, $systemPdo); exit; }
+    if ($params = route('PUT', '/admin/daily-words/{id}', $path)) { WebsiteAdminController::updateDailyWord($websitePdo, $systemPdo, (int)$params['id']); exit; }
+    if ($params = route('DELETE', '/admin/daily-words/{id}', $path)) { WebsiteAdminController::archiveDailyWord($websitePdo, $systemPdo, (int)$params['id']); exit; }
+    if (route('GET', '/admin/settings', $path)) { WebsiteAdminController::getSettings($websitePdo, $systemPdo); exit; }
+    if (route('GET', '/admin/media', $path)) { WebsiteAdminController::listMedia($websitePdo, $systemPdo); exit; }
+    if (route('POST', '/admin/media', $path)) { WebsiteAdminController::saveMedia($websitePdo, $systemPdo); exit; }
     if (route('GET', '/admin/messages', $path)) { ContentController::adminMessages($systemPdo); exit; }
     if (route('GET', '/admin/prayer-requests', $path)) { ContentController::adminPrayerRequests($systemPdo); exit; }
     if ($params = route('PATCH', '/admin/messages/{id}', $path)) { ContentController::adminUpdateMessage($systemPdo, (int)$params['id']); exit; }

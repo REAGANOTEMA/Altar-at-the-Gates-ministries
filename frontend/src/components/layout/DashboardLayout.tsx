@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { NavLink, Outlet, Link, useNavigate, useLocation } from 'react-router-dom';
-import { LayoutDashboard, FileText, Calendar, BookOpen, Heart, MessageSquare, Users, Settings, Menu, X, LogOut, Globe, Bell, Bot, ShieldCheck } from 'lucide-react';
+import { LayoutDashboard, FileText, Calendar, BookOpen, Heart, MessageSquare, Users, Settings, Menu, X, LogOut, Globe, Bell, Bot, ShieldCheck, Building2 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { api } from '@/services/api';
 
@@ -8,16 +8,20 @@ const logo = `${import.meta.env.BASE_URL}imgs/logo-altar-real.jpeg`;
 
 type NotificationItem = { id: number; title: string; body?: string | null; link?: string | null; created_at?: string | null; is_read?: number | boolean };
 
-const adminNav = [
+const ALL_ADMIN_ROLES = ['super_admin','founder','executive_director','board_member','board_chair','committee_chair','assistant_chair','ministry_admin','national_gate_coordinator','international_gate_coordinator','events_manager','missions_manager','daily_word_editor','communications_officer','prayer_coordinator','finance_officer','accountant','media_manager','content_editor'];
+const OFFICE_ROLES = ['founder', 'board_chair', 'committee_chair', 'finance_officer'];
+
+const adminNav: { to: string; label: string; icon: any; end?: boolean; roles?: string[] }[] = [
   { to: '/admin', label: 'Overview', icon: LayoutDashboard, end: true },
-  { to: '/admin/content', label: 'Content & Media', icon: FileText },
-  { to: '/admin/events', label: 'Events', icon: Calendar },
-  { to: '/admin/daily-words', label: 'Daily Words', icon: BookOpen },
-  { to: '/admin/donations', label: 'Donations', icon: Heart },
-  { to: '/admin/messages', label: 'Messages', icon: MessageSquare },
-  { to: '/admin/users', label: 'Users & Roles', icon: Users },
-  { to: '/admin/settings', label: 'Settings', icon: Settings },
-  { to: '/admin/chatbot', label: 'Chatbot', icon: Bot },
+  { to: '/admin/website', label: 'Website Manager', icon: FileText, roles: ALL_ADMIN_ROLES },
+  { to: '/admin/departments', label: 'Departments', icon: Building2, roles: ALL_ADMIN_ROLES },
+  { to: '/admin/events', label: 'Events', icon: Calendar, roles: ALL_ADMIN_ROLES },
+  { to: '/admin/daily-words', label: 'Daily Words', icon: BookOpen, roles: ALL_ADMIN_ROLES },
+  { to: '/admin/donations', label: 'Donations', icon: Heart, roles: ['super_admin','founder','executive_director','board_member','board_chair','committee_chair','assistant_chair','ministry_admin','finance_officer','accountant'] },
+  { to: '/admin/messages', label: 'Messages', icon: MessageSquare, roles: ['super_admin','founder','executive_director','ministry_admin','board_chair','committee_chair','assistant_chair','communications_officer','prayer_coordinator'] },
+  { to: '/admin/users', label: 'Users & Roles', icon: Users, roles: ['super_admin','founder','executive_director','ministry_admin'] },
+  { to: '/admin/settings', label: 'Settings', icon: Settings, roles: ['super_admin','founder','executive_director','ministry_admin','board_chair','committee_chair','finance_officer'] },
+  { to: '/admin/chatbot', label: 'Chatbot', icon: Bot, roles: ['super_admin','founder','executive_director','ministry_admin','communications_officer','media_manager','content_editor'] },
 ];
 
 const memberNav = [
@@ -97,22 +101,11 @@ export default function DashboardLayout({ scope }: { scope: 'admin' | 'member' }
   const markAllNotificationsRead = async () => {
     try { await api.post('/notifications/read', {}); await refreshNotifications(); } catch { /* keep the panel open */ }
   };
-  const unrestrictedAdmin = !!user?.roles?.some(role => ['super_admin','founder','executive_director','ministry_admin'].includes(role));
-  const departmentNav = scope === 'admin' ? adminNav.filter(item => {
-    if (unrestrictedAdmin) return true;
-    if (item.to === '/admin') return true;
-    // All ministry office roles can update site content/media/events/words (site management)
-    if (item.to === '/admin/content') return true;
-    if (item.to === '/admin/events') return true;
-    if (item.to === '/admin/daily-words') return true;
-    // Role-specific sensitive areas
-    if (item.to === '/admin/donations') return !!user?.roles?.some(r => ['finance_officer','accountant','board_chair','committee_chair'].includes(r));
-    if (item.to === '/admin/messages') return !!user?.roles?.some(r => ['communications_officer','prayer_coordinator','board_chair','committee_chair','assistant_chair'].includes(r));
-    if (item.to === '/admin/settings') return !!user?.roles?.some(r => ['board_chair'].includes(r));
-    if (item.to === '/admin/users') return false;
-    if (item.to === '/admin/chatbot') return !!user?.roles?.some(r => ['communications_officer','media_manager','content_editor'].includes(r));
-    return false;
-  }) : adminNav;
+  const hasOffice = !!user?.roles?.some(role => OFFICE_ROLES.includes(role));
+  const canAccess = (roles?: string[]) => !roles || !!user?.roles?.some(role => roles.includes(role) || role === 'super_admin');
+  const departmentNav = scope === 'admin'
+    ? adminNav.filter(item => canAccess(item.roles)).map(item => item.to === '/admin' && hasOffice ? { ...item, label: 'My Office' } : item)
+    : adminNav;
   const items = scope === 'admin' ? [...departmentNav, { to: '/admin/security', label: 'Account Security', icon: ShieldCheck }] : memberNav;
   const title = scope === 'admin' ? 'Ministry Administration' : 'Member Portal';
   const prominentRoles = (user?.roles || [])

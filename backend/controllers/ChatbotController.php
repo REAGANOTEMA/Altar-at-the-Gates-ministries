@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 class ChatbotController {
-    private const ADMIN_ROLES = ['super_admin', 'founder', 'executive_director', 'ministry_admin'];
+    private const ADMIN_ROLES = ['super_admin', 'founder', 'executive_director', 'ministry_admin', 'communications_officer', 'media_manager', 'content_editor'];
     private const SUGGESTED_QUESTIONS = [
         'How can I contact the ministry?',
         'What are the national gates?',

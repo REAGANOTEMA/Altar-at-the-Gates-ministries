@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: localhost:3306
--- Generation Time: Dec 28, 2026 at 11:25 PM
+-- Generation Time: Dec 30, 2026 at 02:24 AM
 -- Server version: 10.5.29-MariaDB
 -- PHP Version: 8.4.29
 
@@ -34,6 +34,15 @@ CREATE TABLE `ai_conversations` (
   `created_at` datetime DEFAULT NULL,
   `updated_at` datetime DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `ai_conversations`
+--
+
+INSERT INTO `ai_conversations` (`id`, `user_id`, `session_key`, `created_at`, `updated_at`) VALUES
+(1, NULL, 'dea3e8708784edb25bff54c754862a8c673b3ab4d37f0abaff45eafaacd11a38', '2026-12-30 03:34:32', '2026-12-30 03:34:32'),
+(2, NULL, 'b3c931fc123e6881c7c37e8372c91a025534d3915afdcdac98b2960c3a050aac', '2026-12-30 03:34:51', '2026-12-30 03:34:51'),
+(3, NULL, '05dfa4565cfc646caeb8c21c3e56f7b341d30cc5d839253cfae53ab1f295ac41', '2026-12-30 04:51:08', '2026-12-30 04:51:53');
 
 -- --------------------------------------------------------
 
@@ -83,6 +92,26 @@ CREATE TABLE `ai_messages` (
 -- --------------------------------------------------------
 
 --
+-- Table structure for table `announcements`
+--
+
+CREATE TABLE `announcements` (
+  `id` int(10) UNSIGNED NOT NULL,
+  `title` varchar(255) NOT NULL,
+  `body` longtext NOT NULL,
+  `category` varchar(80) DEFAULT 'announcement',
+  `link` varchar(500) DEFAULT NULL,
+  `is_published` tinyint(1) NOT NULL DEFAULT 1,
+  `is_important` tinyint(1) NOT NULL DEFAULT 0,
+  `published_at` datetime DEFAULT NULL,
+  `created_by` int(10) UNSIGNED DEFAULT NULL,
+  `created_at` datetime DEFAULT NULL,
+  `updated_at` datetime DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
 -- Table structure for table `audit_logs`
 --
 
@@ -96,6 +125,30 @@ CREATE TABLE `audit_logs` (
   `ip_address` varchar(64) DEFAULT NULL,
   `created_at` datetime DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `audit_logs`
+--
+
+INSERT INTO `audit_logs` (`id`, `user_id`, `action`, `entity`, `entity_id`, `meta_json`, `ip_address`, `created_at`) VALUES
+(1, 1, 'login', 'user', '1', '[]', '102.86.11.8', '2026-12-30 06:42:36'),
+(2, 1, 'office_password_set', 'user', '2', '{\"email\":\"founder@altaratthegatesministries.org\",\"role\":\"founder\"}', '102.86.11.8', '2026-12-30 06:43:57'),
+(3, 1, 'office_password_set', 'user', '4', '{\"email\":\"board.chair@altaratthegatesministries.org\",\"role\":\"board_chair\"}', '102.86.11.8', '2026-12-30 06:43:57'),
+(4, 1, 'office_password_set', 'user', '5', '{\"email\":\"committee.chair@altaratthegatesministries.org\",\"role\":\"committee_chair\"}', '102.86.11.8', '2026-12-30 06:43:57'),
+(5, 1, 'office_password_set', 'user', '11', '{\"email\":\"finance@altaratthegatesministries.org\",\"role\":\"finance_officer\"}', '102.86.11.8', '2026-12-30 06:43:57'),
+(6, 2, 'login', 'user', '2', '[]', '102.86.11.8', '2026-12-30 06:44:37'),
+(7, 4, 'login', 'user', '4', '[]', '102.86.11.8', '2026-12-30 06:44:45'),
+(8, 5, 'login', 'user', '5', '[]', '102.86.11.8', '2026-12-30 06:44:52'),
+(9, 11, 'login', 'user', '11', '[]', '102.86.11.8', '2026-12-30 06:44:58'),
+(10, 2, 'login', 'user', '2', '[]', '102.86.11.8', '2026-12-30 06:45:15'),
+(11, 2, 'login', 'user', '2', '[]', '102.86.11.8', '2026-12-30 06:46:11'),
+(12, 2, 'login', 'user', '2', '[]', '102.86.11.8', '2026-12-30 06:46:59'),
+(13, 11, 'login', 'user', '11', '[]', '102.86.11.8', '2026-12-30 06:47:44'),
+(14, 4, 'login', 'user', '4', '[]', '102.86.11.8', '2026-12-30 06:48:04'),
+(15, 5, 'login', 'user', '5', '[]', '102.86.11.8', '2026-12-30 06:48:17'),
+(16, 1, 'login', 'user', '1', '[]', '102.86.11.8', '2026-12-30 07:05:44'),
+(17, 2, 'login', 'user', '2', '[]', '102.86.11.8', '2026-12-30 07:15:04'),
+(18, 4, 'login', 'user', '4', '[]', '102.86.11.8', '2026-12-30 07:15:05');
 
 -- --------------------------------------------------------
 
@@ -382,6 +435,51 @@ CREATE TABLE `login_attempts` (
   `ip_address` varchar(64) DEFAULT NULL,
   `attempted_at` datetime NOT NULL,
   `successful` tinyint(1) NOT NULL DEFAULT 0
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `login_attempts`
+--
+
+INSERT INTO `login_attempts` (`id`, `identifier`, `ip_address`, `attempted_at`, `successful`) VALUES
+(1, 'nobody@example.invalid', '102.86.11.8', '2026-12-30 05:56:31', 0),
+(2, 'nobody@example.invalid', '102.86.11.8', '2026-12-30 06:08:29', 0),
+(3, 'nobody@example.com', '102.86.11.8', '2026-12-30 06:42:00', 0),
+(4, 'admin@altaratthegatesministries.org', '102.86.11.8', '2026-12-30 06:42:36', 1),
+(5, 'founder@altaratthegatesministries.org', '102.86.11.8', '2026-12-30 06:44:37', 1),
+(6, 'board.chair@altaratthegatesministries.org', '102.86.11.8', '2026-12-30 06:44:45', 1),
+(7, 'committee.chair@altaratthegatesministries.org', '102.86.11.8', '2026-12-30 06:44:52', 1),
+(8, 'finance@altaratthegatesministries.org', '102.86.11.8', '2026-12-30 06:44:58', 1),
+(9, 'founder@altaratthegatesministries.org', '102.86.11.8', '2026-12-30 06:45:15', 1),
+(10, 'founder@altaratthegatesministries.org', '102.86.11.8', '2026-12-30 06:46:11', 1),
+(11, 'founder@altaratthegatesministries.org', '102.86.11.8', '2026-12-30 06:46:59', 1),
+(12, 'finance@altaratthegatesministries.org', '102.86.11.8', '2026-12-30 06:47:44', 1),
+(13, 'board.chair@altaratthegatesministries.org', '102.86.11.8', '2026-12-30 06:48:04', 1),
+(14, 'committee.chair@altaratthegatesministries.org', '102.86.11.8', '2026-12-30 06:48:17', 1),
+(15, 'admin@altaratthegatesministries.org', '102.86.11.8', '2026-12-30 07:05:44', 1),
+(16, 'founder@altaratthegatesministries.org', '102.86.11.8', '2026-12-30 07:15:04', 1),
+(17, 'board.chair@altaratthegatesministries.org', '102.86.11.8', '2026-12-30 07:15:05', 1);
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `media_library`
+--
+
+CREATE TABLE `media_library` (
+  `id` int(10) UNSIGNED NOT NULL,
+  `title` varchar(255) NOT NULL,
+  `file_name` varchar(255) NOT NULL,
+  `file_path` varchar(500) NOT NULL,
+  `file_url` varchar(500) NOT NULL,
+  `mime_type` varchar(120) DEFAULT NULL,
+  `file_size` bigint(20) UNSIGNED DEFAULT NULL,
+  `media_type` enum('image','video','document','audio','other') NOT NULL DEFAULT 'image',
+  `alt_text` varchar(255) DEFAULT NULL,
+  `category` varchar(120) DEFAULT NULL,
+  `uploaded_by` int(10) UNSIGNED DEFAULT NULL,
+  `created_at` datetime DEFAULT NULL,
+  `updated_at` datetime DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
@@ -767,17 +865,17 @@ CREATE TABLE `users` (
 --
 
 INSERT INTO `users` (`id`, `name`, `email`, `phone`, `country`, `password_hash`, `avatar_url`, `status`, `email_verified_at`, `last_login_at`, `created_at`, `updated_at`) VALUES
-(1, 'Ministry Super Admin', 'admin@altaratthegatesministries.org', '+256787427243', 'Uganda', '$2y$10$Mmj57t9GGDUAgCaGNDQyTOAISagQdRPVmR9TB13sRxjE6UKY4wlEq', NULL, 'active', '2026-12-23 22:05:38', NULL, '2026-12-23 22:05:38', '2026-12-23 22:05:38'),
-(2, 'Founder / Vision Bearer', 'founder@altaratthegatesministries.org', '+256787427243', 'Uganda', '$2y$10$ptHCBcFk9eP/vHMuiHvk0uv9H3C56UZ9xm399qNFavh1WLh36oxwG', NULL, 'active', NULL, NULL, '2026-12-25 08:47:27', '2026-12-25 08:47:27'),
+(1, 'Ministry Super Admin', 'admin@altaratthegatesministries.org', '+256787427243', 'Uganda', '$2y$10$Mmj57t9GGDUAgCaGNDQyTOAISagQdRPVmR9TB13sRxjE6UKY4wlEq', NULL, 'active', '2026-12-23 22:05:38', '2026-12-30 07:05:44', '2026-12-23 22:05:38', '2026-12-23 22:05:38'),
+(2, 'Founder / Vision Bearer', 'founder@altaratthegatesministries.org', '+256787427243', 'Uganda', '$2y$10$M8xybwhW21XfnFXVmAKbfedwpnmXyUUhP9xDwHqzAGqs0EJ5zpLrC', NULL, 'active', NULL, '2026-12-30 07:15:04', '2026-12-25 08:47:27', '2026-12-30 06:43:57'),
 (3, 'Executive Director Office', 'executive.director@altaratthegatesministries.org', '+256787427243', 'Uganda', '$2y$10$ptHCBcFk9eP/vHMuiHvk0uv9H3C56UZ9xm399qNFavh1WLh36oxwG', NULL, 'active', NULL, NULL, '2026-12-25 08:47:27', '2026-12-25 08:47:27'),
-(4, 'Board Chairman Office', 'board.chair@altaratthegatesministries.org', '+256787427243', 'Uganda', '$2y$10$ptHCBcFk9eP/vHMuiHvk0uv9H3C56UZ9xm399qNFavh1WLh36oxwG', NULL, 'active', NULL, NULL, '2026-12-25 08:47:27', '2026-12-25 08:47:27'),
-(5, 'Executive Committee Chair', 'committee.chair@altaratthegatesministries.org', '+256787427243', 'Uganda', '$2y$10$ptHCBcFk9eP/vHMuiHvk0uv9H3C56UZ9xm399qNFavh1WLh36oxwG', NULL, 'active', NULL, NULL, '2026-12-25 08:47:27', '2026-12-25 08:47:27'),
+(4, 'Board Chairman Office', 'board.chair@altaratthegatesministries.org', '+256787427243', 'Uganda', '$2y$10$TewixOBlyhNrGRKrEttkEuoBLT8BogMwMt2y0/WOyUkzQ7Z7nXBX.', NULL, 'active', NULL, '2026-12-30 07:15:05', '2026-12-25 08:47:27', '2026-12-30 06:43:57'),
+(5, 'Executive Committee Chair', 'committee.chair@altaratthegatesministries.org', '+256787427243', 'Uganda', '$2y$10$2mROPZ42mDrF4JSirdWY3eBKI8Z3Sf4v4IRz3RtR9v30iegimqRU2', NULL, 'active', NULL, '2026-12-30 06:48:17', '2026-12-25 08:47:27', '2026-12-30 06:43:57'),
 (6, 'Ministry Administrator', 'ministry.admin@altaratthegatesministries.org', '+256787427243', 'Uganda', '$2y$10$ptHCBcFk9eP/vHMuiHvk0uv9H3C56UZ9xm399qNFavh1WLh36oxwG', NULL, 'active', NULL, NULL, '2026-12-25 08:47:27', '2026-12-25 08:47:27'),
 (7, 'Events Manager', 'events@altaratthegatesministries.org', '+256787427243', 'Uganda', '$2y$10$ptHCBcFk9eP/vHMuiHvk0uv9H3C56UZ9xm399qNFavh1WLh36oxwG', NULL, 'active', NULL, NULL, '2026-12-25 08:47:27', '2026-12-25 08:47:27'),
 (8, 'Daily Word Editor', 'dailyword@altaratthegatesministries.org', '+256787427243', 'Uganda', '$2y$10$ptHCBcFk9eP/vHMuiHvk0uv9H3C56UZ9xm399qNFavh1WLh36oxwG', NULL, 'active', NULL, NULL, '2026-12-25 08:47:27', '2026-12-25 08:47:27'),
 (9, 'Communications Officer', 'communications@altaratthegatesministries.org', '+256787427243', 'Uganda', '$2y$10$ptHCBcFk9eP/vHMuiHvk0uv9H3C56UZ9xm399qNFavh1WLh36oxwG', NULL, 'active', NULL, NULL, '2026-12-25 08:47:27', '2026-12-25 08:47:27'),
 (10, 'Prayer Coordinator', 'prayer@altaratthegatesministries.org', '+256787427243', 'Uganda', '$2y$10$ptHCBcFk9eP/vHMuiHvk0uv9H3C56UZ9xm399qNFavh1WLh36oxwG', NULL, 'active', NULL, NULL, '2026-12-25 08:47:27', '2026-12-25 08:47:27'),
-(11, 'Finance Officer', 'finance@altaratthegatesministries.org', '+256787427243', 'Uganda', '$2y$10$ptHCBcFk9eP/vHMuiHvk0uv9H3C56UZ9xm399qNFavh1WLh36oxwG', NULL, 'active', NULL, NULL, '2026-12-25 08:47:27', '2026-12-25 08:47:27'),
+(11, 'Finance Officer', 'finance@altaratthegatesministries.org', '+256787427243', 'Uganda', '$2y$10$4o9gJAm3BUKhavSyJz0ek.Fc384TLEaTiotmaRFzcP9zHXerhwyAq', NULL, 'active', NULL, '2026-12-30 06:47:44', '2026-12-25 08:47:27', '2026-12-30 06:43:57'),
 (12, 'Missions Manager', 'missions@altaratthegatesministries.org', '+256787427243', 'Uganda', '$2y$10$ptHCBcFk9eP/vHMuiHvk0uv9H3C56UZ9xm399qNFavh1WLh36oxwG', NULL, 'active', NULL, NULL, '2026-12-25 08:47:27', '2026-12-25 08:47:27'),
 (13, 'Media Manager', 'media@altaratthegatesministries.org', '+256787427243', 'Uganda', '$2y$10$ptHCBcFk9eP/vHMuiHvk0uv9H3C56UZ9xm399qNFavh1WLh36oxwG', NULL, 'active', NULL, NULL, '2026-12-25 08:47:27', '2026-12-25 08:47:27');
 
@@ -798,7 +896,11 @@ CREATE TABLE `user_password_policy` (
 --
 
 INSERT INTO `user_password_policy` (`user_id`, `must_change_password`, `updated_at`) VALUES
-(1, 1, '2026-12-24 11:35:18');
+(1, 1, '2026-12-24 11:35:18'),
+(2, 0, '2026-12-30 06:43:57'),
+(4, 0, '2026-12-30 06:43:57'),
+(5, 0, '2026-12-30 06:43:57'),
+(11, 0, '2026-12-30 06:43:57');
 
 -- --------------------------------------------------------
 
@@ -854,6 +956,13 @@ ALTER TABLE `ai_knowledge_base` ADD FULLTEXT KEY `ft_ai_qa` (`question`,`answer`
 ALTER TABLE `ai_messages`
   ADD PRIMARY KEY (`id`),
   ADD KEY `idx_ai_msg_conv` (`conversation_id`,`created_at`);
+
+--
+-- Indexes for table `announcements`
+--
+ALTER TABLE `announcements`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `idx_ann_published` (`is_published`,`published_at`);
 
 --
 -- Indexes for table `audit_logs`
@@ -959,6 +1068,13 @@ ALTER TABLE `login_attempts`
   ADD PRIMARY KEY (`id`),
   ADD KEY `idx_login_identifier_time` (`identifier`,`attempted_at`),
   ADD KEY `idx_login_ip_time` (`ip_address`,`attempted_at`);
+
+--
+-- Indexes for table `media_library`
+--
+ALTER TABLE `media_library`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `idx_media_type_cat` (`media_type`,`category`);
 
 --
 -- Indexes for table `member_profiles`
@@ -1097,7 +1213,7 @@ ALTER TABLE `user_roles`
 -- AUTO_INCREMENT for table `ai_conversations`
 --
 ALTER TABLE `ai_conversations`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
 
 --
 -- AUTO_INCREMENT for table `ai_knowledge_base`
@@ -1112,16 +1228,22 @@ ALTER TABLE `ai_messages`
   MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
 
 --
+-- AUTO_INCREMENT for table `announcements`
+--
+ALTER TABLE `announcements`
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
 -- AUTO_INCREMENT for table `audit_logs`
 --
 ALTER TABLE `audit_logs`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=19;
 
 --
 -- AUTO_INCREMENT for table `chairs`
 --
 ALTER TABLE `chairs`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=14;
 
 --
 -- AUTO_INCREMENT for table `chatbot_enquiries`
@@ -1151,7 +1273,7 @@ ALTER TABLE `conversations`
 -- AUTO_INCREMENT for table `departments`
 --
 ALTER TABLE `departments`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=22;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=42;
 
 --
 -- AUTO_INCREMENT for table `donations`
@@ -1175,7 +1297,13 @@ ALTER TABLE `events`
 -- AUTO_INCREMENT for table `login_attempts`
 --
 ALTER TABLE `login_attempts`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=18;
+
+--
+-- AUTO_INCREMENT for table `media_library`
+--
+ALTER TABLE `media_library`
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT;
 
 --
 -- AUTO_INCREMENT for table `member_profiles`
@@ -1259,7 +1387,7 @@ ALTER TABLE `push_subscriptions`
 -- AUTO_INCREMENT for table `roles`
 --
 ALTER TABLE `roles`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=159;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=199;
 
 --
 -- AUTO_INCREMENT for table `users`

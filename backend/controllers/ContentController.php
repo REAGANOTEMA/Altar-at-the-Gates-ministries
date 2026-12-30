@@ -510,11 +510,24 @@ class ContentController {
         $user = require_auth($systemPdo ?: $pdo); require_role($user, ['super_admin','founder','executive_director','board_member','board_chair','committee_chair','assistant_chair','ministry_admin','national_gate_coordinator','international_gate_coordinator','events_manager','missions_manager','daily_word_editor','communications_officer','prayer_coordinator','finance_officer','accountant','media_manager','content_editor']);
         $d = get_json_body(); require_fields($d, ['title','scripture_reference','content']);
         if (!$pdo) { json_response(['message'=>'Database not configured'],500); return; }
-        $stmt = $pdo->prepare("INSERT INTO daily_words (title,scripture_reference,scripture_text,content,author,prayer_points,status,is_featured,published_at,created_by,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)");
+        $title = sanitize_string($d['title']);
+        $reference = sanitize_string($d['scripture_reference']);
+        $content = trim((string)$d['content']);
+        if ($title === '' || app_mb_strlen($title) > 255 || $reference === '' || app_mb_strlen($reference) > 255 || $content === '') {
+            json_response(['message'=>'Enter a title, scripture reference and devotional content.'],422);
+        }
+        $status = sanitize_string($d['status'] ?? 'published');
+        if (!in_array($status, ['draft','review','published','archived'], true)) $status = 'published';
         $now = now_sql();
-        $stmt->execute([sanitize_string($d['title']), sanitize_string($d['scripture_reference']), trim((string)($d['scripture_text'] ?? '')), trim((string)$d['content']), sanitize_string($d['author'] ?? $user['name']), trim((string)($d['prayer_points'] ?? '')), sanitize_string($d['status'] ?? 'published'), !empty($d['is_featured'])?1:0, $d['published_at'] ?? $now, $user['id'], $now, $now]);
+        $publishedAt = !empty($d['published_at']) ? date('Y-m-d H:i:s', strtotime((string)$d['published_at']) ?: time()) : $now;
+        $stmt = $pdo->prepare("INSERT INTO daily_words (title,scripture_reference,scripture_text,content,author,featured_image_url,audio_url,video_url,prayer_points,status,is_featured,published_at,created_by,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)");
+        $stmt->execute([
+            $title, $reference, trim((string)($d['scripture_text'] ?? '')), $content, sanitize_string($d['author'] ?? $user['name']),
+            trim((string)($d['featured_image_url'] ?? '')) ?: null, trim((string)($d['audio_url'] ?? '')) ?: null, trim((string)($d['video_url'] ?? '')) ?: null,
+            trim((string)($d['prayer_points'] ?? '')), $status, !empty($d['is_featured'])?1:0, $publishedAt, $user['id'], $now, $now,
+        ]);
         $id = (int)$pdo->lastInsertId();
-        if ($systemPdo) { self::notifyRoles($systemPdo, ['member','super_admin','ministry_admin','communications_officer'], 'daily_word', 'Daily Word published', sanitize_string($d['title']), '/daily-word'); audit_log($systemPdo, (int)$user['id'], 'daily_word_created', 'daily_word', $id); }
+        if ($systemPdo) { if ($status === 'published') { self::notifyRoles($systemPdo, ['member','super_admin','ministry_admin','communications_officer'], 'daily_word', 'Daily Word published', $title, '/daily-word'); } audit_log($systemPdo, (int)$user['id'], 'daily_word_created', 'daily_word', $id, ['status'=>$status]); }
         json_response(['ok'=>true,'id'=>$id]);
     }
     public static function adminCreateEvent(?PDO $pdo, ?PDO $systemPdo = null): void {
@@ -631,15 +644,29 @@ class ContentController {
         return filter_var($value,FILTER_VALIDATE_BOOLEAN)?1:0;
     }
     public static function adminSaveSettings(?PDO $websitePdo, ?PDO $systemPdo = null): void {
-        $user = require_auth($systemPdo ?: $websitePdo); require_role($user, ['super_admin','founder','executive_director','ministry_admin','board_chair']);
+        $user = require_auth($systemPdo ?: $websitePdo); require_role($user, ['super_admin','founder','executive_director','ministry_admin','board_chair','committee_chair','finance_officer']);
         $d = get_json_body(); $settings = $d['settings'] ?? $d;
         if (!is_array($settings)) { json_response(['message'=>'Invalid settings payload'],422); return; }
         if (!$websitePdo) { json_response(['ok'=>true,'message'=>'Saved (no DB configured).']); return; }
+        $allowed = ['ministry_name','tagline','email','phone_primary','phone_secondary','address','headquarters','youtube_url','facebook_url','instagram_url','x_url','verse_ref','verse_text','giving_title','giving_instructions'];
+        $urlKeys = ['youtube_url','facebook_url','instagram_url','x_url'];
+        $clean = [];
+        foreach ($settings as $k => $v) {
+            if (!is_string($k) || !in_array($k, $allowed, true)) continue;
+            if (!is_scalar($v) && $v !== null) continue;
+            $value = trim((string)$v);
+            $limit = in_array($k, ['tagline','verse_text','giving_instructions'], true) ? 2000 : 500;
+            if (app_mb_strlen($value) > $limit) { json_response(['message'=>'One of the settings values is too long.'],422); return; }
+            if ($k === 'email' && $value !== '' && !filter_var($value, FILTER_VALIDATE_EMAIL)) { json_response(['message'=>'Enter a valid contact email address.'],422); return; }
+            if (in_array($k, $urlKeys, true) && $value !== '' && !preg_match('#^https?://#i', $value)) { json_response(['message'=>'Social links must start with http:// or https://.'],422); return; }
+            $clean[$k] = $value;
+        }
+        if (!$clean) { json_response(['message'=>'No recognised settings were provided.'],422); return; }
         $stmt = $websitePdo->prepare("INSERT INTO ministry_settings (setting_key, setting_value, updated_at, created_at) VALUES (?,?,?,?) ON DUPLICATE KEY UPDATE setting_value=VALUES(setting_value), updated_at=VALUES(updated_at)");
         $now = now_sql();
-        foreach ($settings as $k=>$v) { if (is_string($k) && $k !== '') $stmt->execute([$k, is_scalar($v) ? (string)$v : json_encode($v), $now, $now]); }
-        if ($systemPdo) audit_log($systemPdo, (int)$user['id'], 'settings_updated', 'ministry_settings', null, ['keys'=>array_keys($settings)]);
-        json_response(['ok'=>true]);
+        foreach ($clean as $k => $v) $stmt->execute([$k, $v, $now, $now]);
+        if ($systemPdo) audit_log($systemPdo, (int)$user['id'], 'settings_updated', 'ministry_settings', null, ['keys'=>array_keys($clean)]);
+        json_response(['ok'=>true,'settings'=>public_settings($websitePdo)]);
     }
 
     public static function notifications(?PDO $pdo): void {
