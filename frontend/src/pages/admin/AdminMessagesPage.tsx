@@ -15,7 +15,7 @@ const TEAM_ROLES = [
   'daily_word_editor', 'communications_officer', 'prayer_coordinator',
   'finance_officer', 'accountant', 'media_manager', 'content_editor',
 ];
-type Tab = 'contact' | 'prayer' | 'team';
+type Tab = 'contact' | 'prayer' | 'team' | 'members';
 
 type Inquiry = {
   id: number; name?: string | null; email?: string | null; phone?: string | null; subject?: string | null;
@@ -24,20 +24,28 @@ type Inquiry = {
 };
 
 type ContactRow = { id: number; name: string; email: string; status?: string; role_label?: string | null };
-type Participant = { user_id: number; name: string; last_read_at?: string | null };
+type Participant = { user_id: number; name: string; email?: string | null; last_read_at?: string | null; role_label?: string | null };
 type Conversation = {
   id: number; subject: string; type: string; status: string; created_by: number; created_at?: string;
   updated_at?: string; last_message?: string | null; last_message_at?: string | null; unread_count: number; participants: Participant[];
 };
+type MemberConversation = Conversation & { created_by_name?: string | null; created_by_email?: string | null };
 type TeamMessage = { id: number; sender_user_id: number; body: string; is_system?: number | boolean; created_at?: string; sender_name?: string | null };
 type ConversationDetail = {
-  conversation: { id: number; subject: string; type: string; status: string; created_by: number; created_at?: string };
-  participants: Participant[]; messages: TeamMessage[]; me: { id: number };
+  conversation: { id: number; subject: string; type: string; status: string; created_by: number; created_at?: string; created_by_name?: string | null; created_by_email?: string | null };
+  participants: Participant[]; messages: TeamMessage[]; me: { id: number }; can_oversee?: boolean;
 };
 
 const STATUS_LABELS: Record<string, string> = {
   new: 'New', in_progress: 'In progress', praying: 'Praying', responded: 'Responded', closed: 'Closed',
 };
+
+function formatTimestamp(iso?: string | null): string {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  return d.toLocaleString('en-UG', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+}
 
 function InquiryCard({ kind, item, statuses, onUpdate }: {
   kind: 'messages' | 'prayer-requests'; item: Inquiry; statuses: [string, string][];
@@ -375,6 +383,221 @@ function TeamMessagesPanel({ conversationId, onSelectConversation }: { conversat
   );
 }
 
+function MemberMessagesPanel({ conversationId, onSelectConversation }: { conversationId: number | null; onSelectConversation: (id: number | null) => void }) {
+  const [conversations, setConversations] = useState<MemberConversation[]>([]);
+  const [unreadTotal, setUnreadTotal] = useState(0);
+  const [canOversee, setCanOversee] = useState(false);
+  const [listLoading, setListLoading] = useState(true);
+  const [listError, setListError] = useState('');
+  const [listNotice, setListNotice] = useState('');
+  const [query, setQuery] = useState('');
+
+  const [detail, setDetail] = useState<ConversationDetail | null>(null);
+  const [detailLoading, setDetailLoading] = useState(false);
+  const [detailError, setDetailError] = useState('');
+  const [detailNotice, setDetailNotice] = useState('');
+  const [replyBody, setReplyBody] = useState('');
+  const [sending, setSending] = useState(false);
+  const [sendError, setSendError] = useState('');
+  const [statusBusy, setStatusBusy] = useState(false);
+
+  const loadConversations = async (showSpinner = true) => {
+    if (showSpinner) setListLoading(true);
+    setListError('');
+    try {
+      const result = await api.get<{ data: MemberConversation[]; unread_total?: number; can_oversee?: boolean }>('/admin/member-conversations');
+      setConversations(result.data || []);
+      setUnreadTotal(Number(result.unread_total || 0));
+      setCanOversee(!!result.can_oversee);
+    } catch (caught: any) { setListError(caught.message || 'Unable to load member messages.'); }
+    finally { if (showSpinner) setListLoading(false); }
+  };
+  const loadDetail = async (id: number, showSpinner = true) => {
+    if (showSpinner) setDetailLoading(true);
+    setDetailError('');
+    try {
+      const result = await api.get<ConversationDetail>(`/admin/member-conversations/${id}`);
+      setDetail(result);
+      setSendError('');
+      await loadConversations(false);
+    } catch (caught: any) {
+      if (showSpinner) setDetail(null);
+      setDetailError(caught.message || 'Unable to load this member conversation.');
+    } finally { if (showSpinner) setDetailLoading(false); }
+  };
+
+  useEffect(() => { loadConversations(); }, []);
+  useEffect(() => {
+    setReplyBody('');
+    setSendError('');
+    setDetailNotice('');
+    if (conversationId) loadDetail(conversationId);
+    else { setDetail(null); setDetailError(''); setDetailLoading(false); }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [conversationId]);
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      loadConversations(false);
+      if (conversationId) loadDetail(conversationId, false);
+    }, 15000);
+    return () => window.clearInterval(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [conversationId]);
+
+  const filteredConversations = useMemo(() => {
+    const needle = query.trim().toLowerCase();
+    if (!needle) return conversations;
+    return conversations.filter(c => [
+      c.subject, c.created_by_name || '', c.created_by_email || '', c.last_message || '',
+      ...(c.participants || []).map(p => `${p.name} ${p.role_label || ''}`),
+    ].join(' ').toLowerCase().includes(needle));
+  }, [conversations, query]);
+
+  const sendReply = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!conversationId) return;
+    setSendError(''); setDetailNotice('');
+    if (!replyBody.trim()) { setSendError('Enter a message before sending.'); return; }
+    if (replyBody.length > 5000) { setSendError('Message is too long (maximum 5000 characters).'); return; }
+    setSending(true);
+    try {
+      const result = await api.post<{ ok: boolean; message?: string }>(`/admin/member-conversations/${conversationId}/messages`, { body: replyBody.trim() });
+      setReplyBody('');
+      setDetailNotice(result.message || 'Reply sent.');
+      await loadDetail(conversationId, false);
+    } catch (caught: any) { setSendError(caught.message || 'Unable to send your reply.'); }
+    finally { setSending(false); }
+  };
+
+  const changeStatus = async (status: 'open' | 'closed') => {
+    if (!conversationId) return;
+    setStatusBusy(true); setDetailError(''); setDetailNotice('');
+    try {
+      const result = await api.patch<{ ok: boolean; message?: string }>(`/admin/member-conversations/${conversationId}`, { status });
+      setDetailNotice(result.message || 'Conversation updated.');
+      await loadDetail(conversationId, false);
+    } catch (caught: any) { setDetailError(caught.message || 'Unable to update this conversation.'); }
+    finally { setStatusBusy(false); }
+  };
+
+  const activeConversation = detail?.conversation;
+  const isClosed = activeConversation?.status === 'closed';
+  const myId = detail?.me?.id;
+  const creator = (detail?.participants || []).find(p => p.user_id === activeConversation?.created_by);
+  const fromName = activeConversation?.created_by_name || creator?.name || 'Member';
+  const fromEmail = activeConversation?.created_by_email || creator?.email || '';
+  const participantLabel = (p: Participant) => `${p.name}${p.role_label ? ` (${p.role_label})` : ''}`;
+
+  return (
+    <div className="space-y-4">
+      {listNotice && <div role="status" className="p-3 bg-green-50 border border-green-200 text-green-800 text-sm rounded-sm">{listNotice}</div>}
+      <div className="grid xl:grid-cols-[340px_1fr] gap-6 items-start">
+        <div className="bg-white border border-gold/10 shadow-card rounded-sm">
+          <div className="p-4 border-b border-midnight/10 flex items-center justify-between gap-3">
+            <div>
+              <h3 className="font-display text-xl text-midnight">Member Conversations</h3>
+              <p className="text-xs text-midnight/50">{conversations.length} conversation{conversations.length === 1 ? '' : 's'}{unreadTotal > 0 ? ` · ${unreadTotal} unread` : ''}</p>
+            </div>
+            <button type="button" onClick={() => loadConversations()} disabled={listLoading} className="p-2 border border-midnight/15 text-midnight hover:border-gold disabled:opacity-50" aria-label="Refresh member conversations"><RefreshCw size={15} className={listLoading ? 'animate-spin' : ''} /></button>
+          </div>
+          <p className="px-4 py-2 text-[11px] text-midnight/50 border-b border-midnight/5 bg-ivory/50">
+            {canOversee ? 'Oversight view: all member conversations are visible. Reply to join a conversation.' : 'Conversations you were selected for appear here.'}
+          </p>
+          <div className="p-3 border-b border-midnight/5">
+            <input value={query} onChange={event => setQuery(event.target.value)} className="input-premium" placeholder="Search member, subject, or leader…" aria-label="Search member conversations" />
+          </div>
+          {listError && <div role="alert" className="m-3 p-3 bg-red-50 border border-red-200 text-red-700 text-xs rounded-sm flex items-center justify-between gap-2"><span>{listError}</span><button type="button" onClick={() => loadConversations()} className="px-2 py-1 border border-red-300 font-semibold">Retry</button></div>}
+          {listLoading && !conversations.length ? <div role="status" className="p-4 space-y-2">{[0, 1, 2].map(i => <div key={i} className="h-16 bg-midnight/5 animate-pulse rounded-sm" />)}</div>
+            : conversations.length ? (filteredConversations.length ? (
+              <ul className="divide-y divide-midnight/5 max-h-[600px] overflow-y-auto">
+                {filteredConversations.map(c => (
+                  <li key={c.id}>
+                    <button type="button" onClick={() => onSelectConversation(c.id)} className={`w-full text-left p-3.5 hover:bg-ivory transition-colors ${conversationId === c.id ? 'bg-ivory border-l-2 border-gold' : ''}`}>
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <p className="font-semibold text-sm text-midnight truncate">{c.subject}</p>
+                          <p className="text-[11px] text-midnight/55 truncate mt-0.5">From: {c.created_by_name || c.created_by_email || 'Member'}</p>
+                          <p className="text-[11px] text-midnight/45 truncate mt-0.5">To: {(c.participants || []).filter(p => p.user_id !== c.created_by).map(p => p.name).join(', ') || 'Ministry leaders'}</p>
+                        </div>
+                        <div className="flex flex-col items-end gap-1 shrink-0">
+                          {c.unread_count > 0 && <span className="px-1.5 py-0.5 bg-burgundy text-white text-[10px] font-bold rounded-full">{c.unread_count}</span>}
+                          <span className={`text-[10px] px-1.5 py-0.5 rounded-sm capitalize ${c.status === 'closed' ? 'bg-midnight/10 text-midnight/55' : 'bg-green-50 text-green-700'}`}>{c.status}</span>
+                        </div>
+                      </div>
+                      {c.last_message && <p className="text-xs text-midnight/55 truncate mt-1.5">{c.last_message}</p>}
+                      <p className="text-[10px] text-midnight/40 mt-1">{formatDate(c.last_message_at || c.updated_at || c.created_at || '')} · <span className="capitalize">{c.type}</span></p>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : <div className="p-8 text-center text-sm text-midnight/55">No member conversations match your search.</div>)
+            : <div className="p-8 text-center text-sm text-midnight/55">{canOversee ? 'No member conversations yet. Messages members send from the Member Portal appear here.' : 'No member conversations are assigned to you yet. Members select leaders from their Messages page.'}</div>}
+        </div>
+
+        <div className="bg-white border border-gold/10 shadow-card rounded-sm min-h-[420px] flex flex-col">
+          {!conversationId ? (
+            <div className="flex-1 flex flex-col items-center justify-center p-10 text-center">
+              <div className="w-14 h-14 bg-midnight text-gold rounded-sm flex items-center justify-center mb-4"><Users size={26} /></div>
+              <h3 className="font-display text-xl text-midnight">Select a member conversation</h3>
+              <p className="text-sm text-midnight/55 mt-1 max-w-sm">Choose a conversation from the list to read the member&apos;s message and reply directly. Members are notified when you reply.</p>
+            </div>
+          ) : detailLoading && !detail ? (
+            <div role="status" className="p-6 space-y-3">{[0, 1, 2, 3].map(i => <div key={i} className="h-12 bg-midnight/5 animate-pulse rounded-sm" />)}</div>
+          ) : detailError && !detail ? (
+            <div role="alert" className="m-6 p-4 bg-red-50 border border-red-200 text-red-700 text-sm rounded-sm flex items-center justify-between gap-3"><span>{detailError}</span><button type="button" onClick={() => conversationId && loadDetail(conversationId)} className="px-3 py-1.5 border border-red-300 text-xs font-semibold">Retry</button></div>
+          ) : detail && activeConversation ? (
+            <>
+              <div className="p-4 sm:p-5 border-b border-midnight/10 flex flex-wrap items-start justify-between gap-3">
+                <div className="flex items-start gap-3 min-w-0">
+                  <button type="button" onClick={() => onSelectConversation(null)} className="p-2 border border-midnight/15 text-midnight hover:border-gold xl:hidden" aria-label="Back to conversations"><ChevronLeft size={16} /></button>
+                  <div className="min-w-0">
+                    <h3 className="font-display text-xl text-midnight break-words">{activeConversation.subject}</h3>
+                    <p className="text-xs text-midnight/55 mt-1">From: {fromName}{fromEmail ? ` (${fromEmail})` : ''}</p>
+                    <p className="text-xs text-midnight/50 mt-0.5 break-words">Participants: {(detail.participants || []).map(participantLabel).join(', ')}</p>
+                    <p className="text-[11px] text-midnight/45 mt-0.5 capitalize">{activeConversation.type} · started {activeConversation.created_at ? formatDate(activeConversation.created_at) : 'recently'}</p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className={`text-[11px] px-2 py-1 rounded-sm capitalize ${isClosed ? 'bg-midnight/10 text-midnight/60' : 'bg-green-50 text-green-700'}`}>{activeConversation.status}</span>
+                  <button type="button" disabled={statusBusy} onClick={() => changeStatus(isClosed ? 'open' : 'closed')} className="px-3 py-2 border border-midnight/15 text-xs font-semibold text-midnight hover:border-gold disabled:opacity-50">{statusBusy ? 'Updating…' : isClosed ? 'Reopen Conversation' : 'Close Conversation'}</button>
+                </div>
+              </div>
+              {detailError && <div role="alert" className="m-4 p-3 bg-red-50 border border-red-200 text-red-700 text-xs rounded-sm">{detailError}</div>}
+              {detailNotice && <div role="status" className="mx-4 mt-4 p-3 bg-green-50 border border-green-200 text-green-800 text-xs rounded-sm flex items-center gap-2"><CheckCircle2 size={14} />{detailNotice}</div>}
+              <div className="flex-1 p-4 sm:p-5 space-y-3 overflow-y-auto max-h-[460px] bg-ivory/40">
+                {(detail.messages || []).length ? detail.messages.map(m => {
+                  const mine = myId !== undefined && m.sender_user_id === myId;
+                  const sender = (detail.participants || []).find(p => p.user_id === m.sender_user_id);
+                  return (
+                    <div key={m.id} className={`flex ${mine ? 'justify-end' : 'justify-start'}`}>
+                      <div className={`max-w-[85%] rounded-sm px-3.5 py-2.5 text-sm ${mine ? 'bg-midnight text-ivory' : 'bg-white border border-midnight/10 text-midnight'}`}>
+                        <p className={`text-[11px] mb-1 font-semibold ${mine ? 'text-gold' : 'text-gold-dark'}`}>{mine ? 'You' : `${m.sender_name || 'Member'}${sender?.role_label ? ` · ${sender.role_label}` : ''}`}</p>
+                        <p className="whitespace-pre-line leading-relaxed break-words">{m.body}</p>
+                        <p className={`text-[10px] mt-1.5 ${mine ? 'text-ivory/55' : 'text-midnight/40'}`}>{formatTimestamp(m.created_at)}</p>
+                      </div>
+                    </div>
+                  );
+                }) : <p className="text-center text-sm text-midnight/50 py-8">No messages in this conversation yet.</p>}
+              </div>
+              <form onSubmit={sendReply} className="p-4 border-t border-midnight/10 space-y-2">
+                {isClosed && <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 p-2.5 rounded-sm flex items-center gap-2"><Lock size={13} />This conversation is closed. Reopen it to reply.</p>}
+                {sendError && <div role="alert" className="p-2.5 bg-red-50 border border-red-200 text-red-700 text-xs rounded-sm flex items-center gap-2"><AlertCircle size={14} />{sendError}</div>}
+                <div className="flex items-end gap-2">
+                  <textarea value={replyBody} onChange={event => setReplyBody(event.target.value)} disabled={isClosed || sending} maxLength={5000} placeholder={isClosed ? 'Conversation closed' : `Reply to ${fromName}…`} className="input-premium min-h-[70px] flex-1 disabled:bg-midnight/5" aria-label="Reply to member" />
+                  <button type="submit" disabled={isClosed || sending || !replyBody.trim()} className="btn-gold !py-3 !px-4 disabled:opacity-50" aria-label="Send reply">{sending ? 'Sending…' : <Send size={16} />}</button>
+                </div>
+                <p className="text-[11px] text-midnight/40 text-right">{replyBody.trim().length}/5000</p>
+              </form>
+            </>
+          ) : (
+            <div className="flex-1 flex items-center justify-center p-8 text-sm text-midnight/55">Choose a member conversation.</div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function AdminMessagesPage() {
   const { hasRole } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -387,6 +610,7 @@ export default function AdminMessagesPage() {
   const resolveTab = (value: string | null): Tab => {
     if (value === 'prayer' && canMessages) return 'prayer';
     if (value === 'team' && canTeam) return 'team';
+    if (value === 'members' && canTeam) return 'members';
     return canMessages ? 'contact' : 'team';
   };
   const [tab, setTab] = useState<Tab>(() => resolveTab(requestedTab));
@@ -400,7 +624,7 @@ export default function AdminMessagesPage() {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    if (requestedTab && ['contact', 'prayer', 'team'].includes(requestedTab)) {
+    if (requestedTab && ['contact', 'prayer', 'team', 'members'].includes(requestedTab)) {
       const next = resolveTab(requestedTab);
       if (next !== tab) setTab(next);
     }
@@ -433,7 +657,7 @@ export default function AdminMessagesPage() {
     setTab(next); setMessage(''); setError('');
     const params: Record<string, string> = {};
     if (next !== 'contact') params.tab = next;
-    if (next === 'team' && conversationId) params.conversation = String(conversationId);
+    if ((next === 'team' || next === 'members') && conversationId) params.conversation = String(conversationId);
     setSearchParams(params, { replace: true });
   };
 
@@ -458,12 +682,13 @@ export default function AdminMessagesPage() {
   const tabs: { key: Tab; label: string; show: boolean }[] = [
     { key: 'contact', label: 'Contact Messages', show: canMessages },
     { key: 'prayer', label: 'Prayer Requests', show: canMessages },
+    { key: 'members', label: 'Member Messages', show: canTeam },
     { key: 'team', label: 'Team Messages', show: canTeam },
   ];
 
   return (
     <div>
-      <div className="mb-8"><p className="section-kicker mb-2">Communications</p><h2 className="font-display text-3xl text-midnight">Messages & Prayer Requests</h2><p className="text-midnight/65 mt-2">Review contact inquiries, prayer requests, and team conversations.</p></div>
+      <div className="mb-8"><p className="section-kicker mb-2">Communications</p><h2 className="font-display text-3xl text-midnight">Messages &amp; Prayer Requests</h2><p className="text-midnight/65 mt-2">Review contact inquiries, prayer requests, messages from members, and team conversations.</p></div>
       <div className="flex flex-wrap gap-2 border-b border-midnight/10 mb-5" role="tablist" aria-label="Message sections">
         {tabs.filter(t => t.show).map(t => (
           <button key={t.key} type="button" role="tab" aria-selected={tab === t.key} onClick={() => selectTab(t.key)} className={`px-4 py-2.5 text-sm font-semibold border-b-2 -mb-px ${tab === t.key ? 'border-gold text-midnight' : 'border-transparent text-midnight/55 hover:text-midnight'}`}>{t.label}</button>
@@ -495,6 +720,20 @@ export default function AdminMessagesPage() {
           {prayerLoading && !prayerRows.length ? <div role="status" className="grid xl:grid-cols-2 gap-4">{[0,1].map(i => <div key={i} className="h-52 bg-white border border-midnight/10 animate-pulse rounded-sm" />)}</div>
             : prayerRows.length ? <div className="grid xl:grid-cols-2 gap-6">{prayerRows.map(p => <InquiryCard key={p.id} kind="prayer-requests" item={p} statuses={prayerStatuses} onUpdate={updateInquiry} />)}</div>
             : <div className="bg-white border border-gold/10 p-8 text-center text-midnight/55 rounded-sm">No prayer requests yet.</div>}
+        </section>
+      )}
+
+      {tab === 'members' && canTeam && (
+        <section>
+          <MemberMessagesPanel
+            conversationId={conversationId}
+            onSelectConversation={id => {
+              const params: Record<string, string> = { tab: 'members' };
+              if (id) params.conversation = String(id);
+              setSearchParams(params, { replace: true });
+              if (!params.conversation) loadCurrent();
+            }}
+          />
         </section>
       )}
 

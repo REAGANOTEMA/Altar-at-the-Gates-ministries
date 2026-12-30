@@ -26,6 +26,24 @@ final class WebsiteAdminController {
         if ($systemPdo) audit_log($systemPdo, (int)$user['id'], $action, $entity, $id !== null ? (string)$id : null, $meta);
     }
 
+    private static function notifyRoles(?PDO $systemPdo, array $roles, string $type, string $title, string $body, ?string $link = null): void {
+        if (!$systemPdo) return;
+        $now = now_sql();
+        try {
+            $stmt = $systemPdo->prepare("INSERT INTO notifications (role_name,type,title,body,link,is_read,created_at) VALUES (?,?,?,?,?,0,?)");
+            foreach ($roles as $role) {
+                $stmt->execute([$role, app_mb_substr($type, 0, 80), app_mb_substr($title, 0, 250), app_mb_substr($body, 0, 500), $link !== null ? app_mb_substr($link, 0, 500) : null, $now]);
+            }
+        } catch (Throwable $e) { app_log('admin_notify_roles_failed', ['error' => get_class($e)]); }
+    }
+
+    private static function optionalUrl($value, string $label): string {
+        $url = trim((string)($value ?? ''));
+        if (app_mb_strlen($url) > 500) json_response(['message' => $label . ' is too long (max 500 characters).'], 422);
+        if ($url !== '' && !preg_match('#^(https?://|/)#i', $url)) json_response(['message' => $label . ' must start with http://, https:// or /.'], 422);
+        return $url;
+    }
+
     private static function boolValue($value): int {
         return filter_var($value, FILTER_VALIDATE_BOOLEAN) ? 1 : 0;
     }
@@ -687,23 +705,39 @@ final class WebsiteAdminController {
         $title = $pick('title', $current['title']);
         $reference = $pick('scripture_reference', $current['scripture_reference']);
         $content = $pick('content', $current['content']);
+        $scriptureText = $pick('scripture_text', $current['scripture_text'] ?? '');
+        $author = $pick('author', $current['author'] ?? '');
+        $prayerPoints = $pick('prayer_points', $current['prayer_points'] ?? '');
         if ($title === '' || app_mb_strlen($title) > 255) json_response(['message' => 'Enter a daily word title (max 255 characters).'], 422);
-        if ($reference === '' || app_mb_strlen($reference) > 255) json_response(['message' => 'Enter the scripture reference.'], 422);
-        if ($content === '' || app_mb_strlen($content) > 100000) json_response(['message' => 'Enter the devotional content.'], 422);
+        if ($reference === '' || app_mb_strlen($reference) > 255) json_response(['message' => 'Enter the scripture reference (max 255 characters).'], 422);
+        if ($content === '' || app_mb_strlen($content) > 100000) json_response(['message' => 'Enter the devotional content (max 100000 characters).'], 422);
+        if (app_mb_strlen($scriptureText) > 20000) json_response(['message' => 'Scripture text is too long (max 20000 characters).'], 422);
+        if (app_mb_strlen($prayerPoints) > 20000) json_response(['message' => 'Prayer points are too long (max 20000 characters).'], 422);
+        if (app_mb_strlen($author) > 180) json_response(['message' => 'Author name is too long (max 180 characters).'], 422);
         $status = $pick('status', $current['status']);
         if (!in_array($status, ['draft', 'review', 'published', 'archived'], true)) json_response(['message' => 'Invalid daily word status.'], 422);
-        $publishedAt = array_key_exists('published_at', $d) ? self::normalizeDateTime((string)$d['published_at']) : null;
-        if ($publishedAt === null) $publishedAt = (string)($current['published_at'] ?: now_sql());
+        $publishedAt = (string)($current['published_at'] ?: now_sql());
+        if (array_key_exists('published_at', $d)) {
+            $rawPublished = trim((string)$d['published_at']);
+            if ($rawPublished !== '') {
+                $ts = strtotime($rawPublished);
+                if ($ts === false) json_response(['message' => 'Enter a valid publish date and time.'], 422);
+                $publishedAt = date('Y-m-d H:i:s', $ts);
+            }
+        }
+        $imageUrl = self::optionalUrl(array_key_exists('featured_image_url', $d) ? $d['featured_image_url'] : ($current['featured_image_url'] ?? ''), 'Featured image URL');
+        $audioUrl = self::optionalUrl(array_key_exists('audio_url', $d) ? $d['audio_url'] : ($current['audio_url'] ?? ''), 'Audio URL');
+        $videoUrl = self::optionalUrl(array_key_exists('video_url', $d) ? $d['video_url'] : ($current['video_url'] ?? ''), 'Video URL');
         $data = [
             'title' => $title,
             'scripture_reference' => $reference,
-            'scripture_text' => $pick('scripture_text', $current['scripture_text'] ?? ''),
+            'scripture_text' => $scriptureText,
             'content' => $content,
-            'author' => $pick('author', $current['author'] ?? ''),
-            'featured_image_url' => self::text(array_key_exists('featured_image_url', $d) ? $d['featured_image_url'] : ($current['featured_image_url'] ?? ''), 500),
-            'audio_url' => self::text(array_key_exists('audio_url', $d) ? $d['audio_url'] : ($current['audio_url'] ?? ''), 500),
-            'video_url' => self::text(array_key_exists('video_url', $d) ? $d['video_url'] : ($current['video_url'] ?? ''), 500),
-            'prayer_points' => $pick('prayer_points', $current['prayer_points'] ?? ''),
+            'author' => $author,
+            'featured_image_url' => $imageUrl !== '' ? $imageUrl : null,
+            'audio_url' => $audioUrl !== '' ? $audioUrl : null,
+            'video_url' => $videoUrl !== '' ? $videoUrl : null,
+            'prayer_points' => $prayerPoints,
             'status' => $status,
             'is_featured' => array_key_exists('is_featured', $d) ? self::boolValue($d['is_featured']) : (int)$current['is_featured'],
             'published_at' => $publishedAt,
@@ -712,6 +746,9 @@ final class WebsiteAdminController {
         try {
             self::updateRow($websitePdo, 'daily_words', $id, $data);
             self::audit($systemPdo, $user, 'daily_word_updated', 'daily_word', $id, ['status' => $status]);
+            if ($status === 'published' && (string)$current['status'] !== 'published' && strtotime($publishedAt) <= time()) {
+                self::notifyRoles($systemPdo, ['member','super_admin','ministry_admin','communications_officer','daily_word_editor','content_editor'], 'daily_word', 'Daily Word published', $title . ' (' . $reference . ')', '/daily-word/' . $id);
+            }
             json_response(['ok' => true, 'id' => $id, 'message' => 'Daily word updated.']);
         } catch (Throwable $e) {
             app_log('daily_word_update_failed', ['error' => get_class($e)]);

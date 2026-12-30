@@ -10,8 +10,8 @@ class ContentController {
         try { json_response(['data' => $pdo->query("SELECT * FROM hero_slides WHERE is_active=1 ORDER BY sort_order ASC, id ASC")->fetchAll()]); }
         catch (Throwable $e) { app_log('hero_slides_read_failed', ['error' => get_class($e)]); json_response(['message' => 'Unable to load hero slides.'], 503); }
     }
-    public static function dailyWords(?PDO $pdo): void { self::simpleList($pdo, "SELECT * FROM daily_words WHERE status='published' ORDER BY published_at DESC, id DESC LIMIT 50"); }
-    public static function dailyWord(?PDO $pdo, int $id): void { self::byId($pdo, 'daily_words', $id, "status='published'"); }
+    public static function dailyWords(?PDO $pdo): void { self::simpleList($pdo, "SELECT * FROM daily_words WHERE status='published' AND (published_at IS NULL OR published_at <= NOW()) ORDER BY published_at DESC, id DESC LIMIT 50"); }
+    public static function dailyWord(?PDO $pdo, int $id): void { self::byId($pdo, 'daily_words', $id, "status='published' AND (published_at IS NULL OR published_at <= NOW())"); }
 
     public static function events(?PDO $pdo): void { self::simpleList($pdo, "SELECT * FROM events WHERE is_published=1 ORDER BY COALESCE(start_date,'9999-12-31') ASC, id DESC LIMIT 100"); }
     public static function event(?PDO $pdo, string $slugOrId): void { self::bySlugOrId($pdo, 'events', $slugOrId, 'is_published=1'); }
@@ -185,7 +185,7 @@ class ContentController {
                 app_log('chatbot_event_context_unavailable', ['error'=>$e->getMessage()]);
             }
             try {
-                $rows = $websitePdo->query("SELECT title,scripture_reference,content FROM daily_words WHERE status='published' ORDER BY published_at DESC,id DESC LIMIT 5")->fetchAll();
+                $rows = $websitePdo->query("SELECT title,scripture_reference,content FROM daily_words WHERE status='published' AND (published_at IS NULL OR published_at <= NOW()) ORDER BY published_at DESC,id DESC LIMIT 5")->fetchAll();
                 foreach ($rows as $row) {
                     $sections[] = 'Published Daily Word: ' . (string)$row['title'] . '; scripture: '
                         . (string)($row['scripture_reference'] ?? 'not listed') . '; summary: '
@@ -315,7 +315,7 @@ class ContentController {
         }
         if ($containsAny(['daily','devotional','scripture','word','verse'])) {
             if ($websitePdo) {
-                try { $row = $websitePdo->query("SELECT title,scripture_reference FROM daily_words WHERE status='published' ORDER BY published_at DESC, id DESC LIMIT 1")->fetch(); if ($row) return "The latest Daily Word is \"{$row['title']}\" ({$row['scripture_reference']}). You can read the full devotional, scripture, and prayer points on the Daily Word page."; } catch(Throwable $e){}
+                try { $row = $websitePdo->query("SELECT title,scripture_reference FROM daily_words WHERE status='published' AND (published_at IS NULL OR published_at <= NOW()) ORDER BY published_at DESC, id DESC LIMIT 1")->fetch(); if ($row) return "The latest Daily Word is \"{$row['title']}\" ({$row['scripture_reference']}). You can read the full devotional, scripture, and prayer points on the Daily Word page."; } catch(Throwable $e){}
             }
             return "You can read the latest published devotional on the Daily Word page, including scripture, teaching, and prayer points.";
         }
@@ -353,7 +353,7 @@ class ContentController {
         if (app_mb_strlen($name) < 2 || app_mb_strlen($name) > 120) { json_response(['message' => 'Enter your name (2 to 120 characters).'], 422); return; }
         if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) { json_response(['message' => 'Enter a valid email address or leave it blank.'], 422); return; }
         try {
-            $check = $websitePdo->prepare("SELECT id FROM daily_words WHERE id=? AND status='published' LIMIT 1");
+            $check = $websitePdo->prepare("SELECT id FROM daily_words WHERE id=? AND status='published' AND (published_at IS NULL OR published_at <= NOW()) LIMIT 1");
             $check->execute([$id]);
             if (!$check->fetchColumn()) { json_response(['message' => 'Daily word not found.'], 404); return; }
             $uid = $user['id'] ?? null;
@@ -381,7 +381,7 @@ class ContentController {
         $uid = $user['id'] ?? null;
         $now = now_sql();
         try {
-            $check = $websitePdo->prepare("SELECT id FROM daily_words WHERE id=? AND status='published' LIMIT 1");
+            $check = $websitePdo->prepare("SELECT id FROM daily_words WHERE id=? AND status='published' AND (published_at IS NULL OR published_at <= NOW()) LIMIT 1");
             $check->execute([$id]);
             if (!$check->fetchColumn()) { json_response(['message' => 'Daily word not found.'], 404); return; }
             if ($uid) {
@@ -425,7 +425,7 @@ class ContentController {
         try { $user = current_user($systemPdo); } catch (Throwable $e) {}
         $uid = $user['id'] ?? null;
         try {
-            $check = $websitePdo->prepare("SELECT id FROM daily_words WHERE id=? AND status='published' LIMIT 1");
+            $check = $websitePdo->prepare("SELECT id FROM daily_words WHERE id=? AND status='published' AND (published_at IS NULL OR published_at <= NOW()) LIMIT 1");
             $check->execute([$id]);
             if (!$check->fetchColumn()) { json_response(['message' => 'Daily word not found.'], 404); return; }
             $websitePdo->prepare('INSERT IGNORE INTO daily_word_reads (daily_word_id,user_id,session_key,read_at) VALUES (?,?,?,?)')
@@ -617,7 +617,7 @@ class ContentController {
                 [$like, $like, $like],
                 static fn(array $r): array => ['type' => 'event', 'label' => 'Event', 'title' => (string)$r['title'], 'subtitle' => trim(((string)($r['start_date'] ?? '')) . ' · ' . ((string)($r['location'] ?? '')), ' ·'), 'excerpt' => $excerpt((string)($r['description'] ?? '')), 'url' => '/events/' . rawurlencode((string)$r['slug'])]);
             $run('daily_word', 'Daily Word',
-                "SELECT id,title,scripture_reference,published_at,content FROM daily_words WHERE status='published' AND (title LIKE ? OR scripture_reference LIKE ? OR content LIKE ?) ORDER BY published_at DESC LIMIT 6",
+                "SELECT id,title,scripture_reference,published_at,content FROM daily_words WHERE status='published' AND (published_at IS NULL OR published_at <= NOW()) AND (title LIKE ? OR scripture_reference LIKE ? OR content LIKE ?) ORDER BY published_at DESC LIMIT 6",
                 [$like, $like, $like],
                 static fn(array $r): array => ['type' => 'daily_word', 'label' => 'Daily Word', 'title' => (string)$r['title'], 'subtitle' => trim((string)($r['scripture_reference'] ?? '') . ' · ' . substr((string)($r['published_at'] ?? ''), 0, 10), ' ·'), 'excerpt' => $excerpt((string)$r['content']), 'url' => '/daily-word/' . (int)$r['id']]);
             $run('mission', 'Mission',
@@ -833,27 +833,63 @@ class ContentController {
     }
 
     public static function adminCreateDailyWord(?PDO $pdo, ?PDO $systemPdo = null): void {
-        $user = require_auth($systemPdo ?: $pdo); require_role($user, ['super_admin','founder','executive_director','board_member','board_chair','committee_chair','assistant_chair','ministry_admin','national_gate_coordinator','international_gate_coordinator','events_manager','missions_manager','daily_word_editor','communications_officer','prayer_coordinator','finance_officer','accountant','media_manager','content_editor']);
-        $d = get_json_body(); require_fields($d, ['title','scripture_reference','content']);
-        if (!$pdo) { json_response(['message'=>'Database not configured'],500); return; }
-        $title = sanitize_string($d['title']);
-        $reference = sanitize_string($d['scripture_reference']);
+        $user = require_auth($systemPdo ?: $pdo);
+        require_role($user, ['super_admin','founder','executive_director','board_member','board_chair','committee_chair','assistant_chair','ministry_admin','national_gate_coordinator','international_gate_coordinator','events_manager','missions_manager','daily_word_editor','communications_officer','prayer_coordinator','finance_officer','accountant','media_manager','content_editor']);
+        $d = get_json_body();
+        require_fields($d, ['title','scripture_reference','content']);
+        if (!$pdo) { json_response(['message' => 'Daily Word storage is unavailable.'], 503); return; }
+        $title = trim(sanitize_string($d['title']));
+        $reference = trim(sanitize_string($d['scripture_reference']));
         $content = trim((string)$d['content']);
-        if ($title === '' || app_mb_strlen($title) > 255 || $reference === '' || app_mb_strlen($reference) > 255 || $content === '') {
-            json_response(['message'=>'Enter a title, scripture reference and devotional content.'],422);
+        $scriptureText = trim((string)($d['scripture_text'] ?? ''));
+        $author = trim(sanitize_string($d['author'] ?? ($user['name'] ?? '')));
+        if ($author === '') $author = (string)($user['name'] ?? 'Ministry');
+        $image = trim((string)($d['featured_image_url'] ?? ''));
+        $audio = trim((string)($d['audio_url'] ?? ''));
+        $video = trim((string)($d['video_url'] ?? ''));
+        $prayerPoints = trim((string)($d['prayer_points'] ?? ''));
+
+        if (app_mb_strlen($title) < 1 || app_mb_strlen($title) > 255) { json_response(['message' => 'Enter a daily word title (max 255 characters).'], 422); return; }
+        if (app_mb_strlen($reference) < 1 || app_mb_strlen($reference) > 255) { json_response(['message' => 'Enter the scripture reference (max 255 characters).'], 422); return; }
+        if (app_mb_strlen($content) < 1 || app_mb_strlen($content) > 100000) { json_response(['message' => 'Enter the devotional content (max 100000 characters).'], 422); return; }
+        if (app_mb_strlen($scriptureText) > 20000) { json_response(['message' => 'Scripture text is too long (max 20000 characters).'], 422); return; }
+        if (app_mb_strlen($prayerPoints) > 20000) { json_response(['message' => 'Prayer points are too long (max 20000 characters).'], 422); return; }
+        if (app_mb_strlen($author) > 180) { json_response(['message' => 'Author name is too long (max 180 characters).'], 422); return; }
+        foreach ([['Featured image URL', $image], ['Audio URL', $audio], ['Video URL', $video]] as [$label, $url]) {
+            if (app_mb_strlen($url) > 500) { json_response(['message' => $label . ' is too long (max 500 characters).'], 422); return; }
+            if ($url !== '' && !preg_match('#^(https?://|/)#i', $url)) { json_response(['message' => $label . ' must start with http://, https:// or /.'], 422); return; }
         }
         $status = sanitize_string($d['status'] ?? 'published');
-        if (!in_array($status, ['draft','review','published','archived'], true)) $status = 'published';
+        if (!in_array($status, ['draft','review','published','archived'], true)) { json_response(['message' => 'Select a valid daily word status.'], 422); return; }
         $now = now_sql();
-        $publishedAt = !empty($d['published_at']) ? date('Y-m-d H:i:s', strtotime((string)$d['published_at']) ?: time()) : $now;
-        $stmt = $pdo->prepare("INSERT INTO daily_words (title,scripture_reference,scripture_text,content,author,featured_image_url,audio_url,video_url,prayer_points,status,is_featured,published_at,created_by,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)");
-        $stmt->execute([
-            $title, $reference, trim((string)($d['scripture_text'] ?? '')), $content, sanitize_string($d['author'] ?? $user['name']),
-            trim((string)($d['featured_image_url'] ?? '')) ?: null, trim((string)($d['audio_url'] ?? '')) ?: null, trim((string)($d['video_url'] ?? '')) ?: null,
-            trim((string)($d['prayer_points'] ?? '')), $status, !empty($d['is_featured'])?1:0, $publishedAt, $user['id'], $now, $now,
-        ]);
-        $id = (int)$pdo->lastInsertId();
-        if ($systemPdo) { if ($status === 'published') { self::notifyRoles($systemPdo, ['member','super_admin','ministry_admin','communications_officer'], 'daily_word', 'Daily Word published', $title, '/daily-word'); } audit_log($systemPdo, (int)$user['id'], 'daily_word_created', 'daily_word', $id, ['status'=>$status]); }
+        $rawPublished = trim((string)($d['published_at'] ?? ''));
+        if ($rawPublished !== '') {
+            $ts = strtotime($rawPublished);
+            if ($ts === false) { json_response(['message' => 'Enter a valid publish date and time.'], 422); return; }
+            $publishedAt = date('Y-m-d H:i:s', $ts);
+        } else {
+            $publishedAt = $now;
+        }
+        $isFeatured = filter_var($d['is_featured'] ?? false, FILTER_VALIDATE_BOOLEAN) ? 1 : 0;
+        try {
+            $stmt = $pdo->prepare("INSERT INTO daily_words (title,scripture_reference,scripture_text,content,author,featured_image_url,audio_url,video_url,prayer_points,status,is_featured,published_at,created_by,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)");
+            $stmt->execute([
+                $title, $reference, $scriptureText, $content, $author,
+                $image !== '' ? $image : null, $audio !== '' ? $audio : null, $video !== '' ? $video : null,
+                $prayerPoints, $status, $isFeatured, $publishedAt, (int)$user['id'], $now, $now,
+            ]);
+            $id = (int)$pdo->lastInsertId();
+        } catch (Throwable $e) {
+            app_log('daily_word_create_failed', ['error' => get_class($e)]);
+            json_response(['message' => 'Unable to save the daily word right now. Please try again.'], 503);
+            return;
+        }
+        if ($systemPdo) {
+            if ($status === 'published' && strtotime($publishedAt) <= time()) {
+                self::notifyRoles($systemPdo, ['member','super_admin','ministry_admin','communications_officer','daily_word_editor','content_editor'], 'daily_word', 'Daily Word published', $title . ' (' . $reference . ')', '/daily-word/' . $id);
+            }
+            audit_log($systemPdo, (int)$user['id'], 'daily_word_created', 'daily_word', (string)$id, ['status' => $status]);
+        }
         json_response(['ok' => true, 'id' => $id, 'message' => 'Daily word created.'], 201);
     }
     public static function adminCreateEvent(?PDO $pdo, ?PDO $systemPdo = null): void {
@@ -1139,12 +1175,13 @@ class ContentController {
         if (!$systemPdo) { json_response(['message' => 'Member dashboard is temporarily unavailable.'], 503); return; }
         $upcoming = []; $latestWord = null; $notifications = []; $giving = [];
         $givingSummary = ['count' => 0, 'confirmed_count' => 0, 'total_confirmed' => 0.0, 'currency' => 'UGX'];
+        $unreadMessages = 0; $leaderCount = 0; $recentConversations = []; $prayerRequests = [];
         if ($websitePdo) {
             try {
                 $upcoming = $websitePdo->query("SELECT id,title,slug,start_date,end_date,location,start_time,registration_enabled FROM events WHERE is_published=1 AND (start_date IS NULL OR start_date >= CURDATE()) ORDER BY COALESCE(start_date,'9999-12-31') ASC LIMIT 5")->fetchAll();
             } catch (Throwable $e) { app_log('member_events_failed', ['error' => get_class($e)]); }
             try {
-                $latestWord = $websitePdo->query("SELECT id,title,scripture_reference,scripture_text,content,published_at,author,featured_image_url FROM daily_words WHERE status='published' ORDER BY published_at DESC, id DESC LIMIT 1")->fetch() ?: null;
+                $latestWord = $websitePdo->query("SELECT id,title,scripture_reference,scripture_text,content,published_at,author,featured_image_url FROM daily_words WHERE status='published' AND (published_at IS NULL OR published_at <= NOW()) ORDER BY published_at DESC, id DESC LIMIT 1")->fetch() ?: null;
             } catch (Throwable $e) { app_log('member_word_failed', ['error' => get_class($e)]); }
         }
         try {
@@ -1174,6 +1211,54 @@ class ContentController {
                 ];
             }
         } catch (Throwable $e) { app_log('member_giving_failed', ['error' => get_class($e)]); }
+        try {
+            $email = strtolower((string)($user['email'] ?? ''));
+            if ($email !== '' && has_col($systemPdo, 'prayer_requests', 'email')) {
+                $st = $systemPdo->prepare('SELECT id,category,request_text,status,created_at,updated_at FROM prayer_requests WHERE LOWER(email)=? ORDER BY id DESC LIMIT 5');
+                $st->execute([$email]);
+                $prayerRequests = $st->fetchAll();
+            }
+        } catch (Throwable $e) { app_log('member_prayer_requests_failed', ['error' => get_class($e)]); }
+        try {
+            if (class_exists('MemberMessageController')) {
+                $leaderRoles = MemberMessageController::LEADER_ROLES;
+                if ($leaderRoles) {
+                    $placeholders = implode(',', array_fill(0, count($leaderRoles), '?'));
+                    $st = $systemPdo->prepare("SELECT COUNT(DISTINCT u.id) FROM users u
+                        INNER JOIN user_roles ur ON ur.user_id=u.id
+                        INNER JOIN roles r ON r.id=ur.role_id
+                        WHERE u.status='active' AND u.id<>? AND r.name IN ($placeholders)");
+                    $st->execute(array_merge([(int)$user['id']], $leaderRoles));
+                    $leaderCount = (int)$st->fetchColumn();
+                }
+            }
+        } catch (Throwable $e) { app_log('member_leader_count_failed', ['error' => get_class($e)]); }
+        try {
+            if (has_col($systemPdo, 'conversations', 'channel')) {
+                $uid = (int)$user['id'];
+                $unreadCondition = has_col($systemPdo, 'conversation_participants', 'last_read_message_id') && class_exists('MemberMessageController')
+                    ? MemberMessageController::unreadCondition()
+                    : '(cp.last_read_at IS NULL OR m.created_at>cp.last_read_at)';
+                $countStmt = $systemPdo->prepare("SELECT COUNT(*) FROM messages m
+                    INNER JOIN conversation_participants cp ON cp.conversation_id=m.conversation_id AND cp.user_id=?
+                    INNER JOIN conversations c ON c.id=m.conversation_id AND c.channel='member'
+                    WHERE m.sender_user_id<>? AND $unreadCondition");
+                $countStmt->execute([$uid, $uid]);
+                $unreadMessages = (int)$countStmt->fetchColumn();
+                $recentStmt = $systemPdo->prepare("SELECT c.id,c.subject,c.type,c.status,c.updated_at,
+                    (SELECT m.body FROM messages m WHERE m.conversation_id=c.id ORDER BY m.id DESC LIMIT 1) AS last_message,
+                    (SELECT m.created_at FROM messages m WHERE m.conversation_id=c.id ORDER BY m.id DESC LIMIT 1) AS last_message_at,
+                    (SELECT COUNT(*) FROM messages m WHERE m.conversation_id=c.id AND m.sender_user_id<>? AND $unreadCondition) AS unread_count
+                    FROM conversations c
+                    INNER JOIN conversation_participants cp ON cp.conversation_id=c.id AND cp.user_id=?
+                    WHERE c.channel='member'
+                    ORDER BY COALESCE((SELECT MAX(m2.created_at) FROM messages m2 WHERE m2.conversation_id=c.id), c.updated_at, c.created_at) DESC, c.id DESC LIMIT 3");
+                $recentStmt->execute([$uid, $uid]);
+                $recentConversations = $recentStmt->fetchAll();
+                foreach ($recentConversations as &$recent) $recent['unread_count'] = (int)$recent['unread_count'];
+                unset($recent);
+            }
+        } catch (Throwable $e) { app_log('member_messages_overview_failed', ['error' => get_class($e)]); }
         json_response([
             'user' => $user,
             'upcoming_events' => $upcoming,
@@ -1181,6 +1266,10 @@ class ContentController {
             'notifications' => $notifications,
             'giving_history' => $giving,
             'giving_summary' => $givingSummary,
+            'unread_messages' => $unreadMessages,
+            'leader_count' => $leaderCount,
+            'recent_conversations' => $recentConversations,
+            'prayer_requests' => $prayerRequests,
         ]);
     }
 

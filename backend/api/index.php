@@ -31,6 +31,7 @@ require_once __DIR__ . '/../controllers/AdminUserController.php';
 require_once __DIR__ . '/../controllers/OfficeController.php';
 require_once __DIR__ . '/../controllers/WebsiteAdminController.php';
 require_once __DIR__ . '/../controllers/TeamMessageController.php';
+require_once __DIR__ . '/../controllers/MemberMessageController.php';
 
 load_env(dirname(__DIR__, 2) . '/.env');
 
@@ -287,6 +288,10 @@ try {
     if ($params = route('GET', '/admin/team-conversations/{id}', $path)) { TeamMessageController::getConversation($systemPdo, (int)$params['id']); exit; }
     if ($params = route('PATCH', '/admin/team-conversations/{id}', $path)) { TeamMessageController::updateConversation($systemPdo, (int)$params['id']); exit; }
     if ($params = route('POST', '/admin/team-conversations/{id}/messages', $path)) { TeamMessageController::postMessage($systemPdo, (int)$params['id']); exit; }
+    if (route('GET', '/admin/member-conversations', $path)) { MemberMessageController::adminListConversations($systemPdo); exit; }
+    if ($params = route('GET', '/admin/member-conversations/{id}', $path)) { MemberMessageController::adminGetConversation($systemPdo, (int)$params['id']); exit; }
+    if ($params = route('PATCH', '/admin/member-conversations/{id}', $path)) { MemberMessageController::adminUpdateConversation($systemPdo, (int)$params['id']); exit; }
+    if ($params = route('POST', '/admin/member-conversations/{id}/messages', $path)) { MemberMessageController::adminPostMessage($systemPdo, (int)$params['id']); exit; }
     if (route('GET', '/admin/donations', $path)) { DonationController::adminList($systemPdo); exit; }
     if ($params = route('PATCH', '/admin/donations/{id}', $path)) { DonationController::adminUpdate($systemPdo, (int)$params['id']); exit; }
     if (route('GET', '/admin/users', $path)) { AdminUserController::index($systemPdo); exit; }
@@ -306,6 +311,12 @@ try {
 
     // Member
     if (route('GET', '/member/overview', $path)) { ContentController::memberOverview($systemPdo, $websitePdo); exit; }
+    if (route('GET', '/member/leaders', $path)) { MemberMessageController::leaders($systemPdo); exit; }
+    if (route('GET', '/member/conversations', $path)) { MemberMessageController::listConversations($systemPdo); exit; }
+    if (route('POST', '/member/conversations', $path)) { MemberMessageController::createConversation($systemPdo); exit; }
+    if ($params = route('GET', '/member/conversations/{id}', $path)) { MemberMessageController::getConversation($systemPdo, (int)$params['id']); exit; }
+    if ($params = route('PATCH', '/member/conversations/{id}', $path)) { MemberMessageController::updateConversation($systemPdo, (int)$params['id']); exit; }
+    if ($params = route('POST', '/member/conversations/{id}/messages', $path)) { MemberMessageController::postMessage($systemPdo, (int)$params['id']); exit; }
 
     json_response(['message' => 'Not found', 'path' => $path], 404);
 } catch (Throwable $e) {

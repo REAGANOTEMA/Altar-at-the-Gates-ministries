@@ -26,6 +26,7 @@ const adminNav: { to: string; label: string; icon: any; end?: boolean; roles?: s
 
 const memberNav = [
   { to: '/portal', label: 'My Dashboard', icon: LayoutDashboard, end: true },
+  { to: '/portal/messages', label: 'Messages & Leaders', icon: MessageSquare },
   { to: '/portal/profile', label: 'My Profile', icon: Users },
   { to: '/daily-word', label: 'Daily Word', icon: BookOpen },
   { to: '/events', label: 'Events', icon: Calendar },

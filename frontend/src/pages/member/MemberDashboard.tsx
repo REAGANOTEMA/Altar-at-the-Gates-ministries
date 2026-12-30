@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { api } from '@/services/api';
 import { useAuth } from '@/contexts/AuthContext';
 import { formatDate } from '@/utilities/format';
-import { BookOpen, Calendar, Heart, MessageSquare, User, Bell, Clock, CheckCircle2, XCircle, RefreshCw, MapPin, AlertCircle } from 'lucide-react';
+import { BookOpen, Calendar, Heart, MessageSquare, User, Users, Bell, Clock, CheckCircle2, XCircle, RefreshCw, MapPin, AlertCircle, Plus } from 'lucide-react';
 
 const questions = [
   { q: 'According to Isaiah 19:19, where shall there be an altar to the LORD?', options: ['In the midst of the land of Egypt', 'On Mount Sinai only', 'In the wilderness'], answer: 0 },
@@ -22,11 +22,16 @@ type Overview = {
   notifications: { id: number; type?: string | null; title: string; body?: string | null; link?: string | null; created_at?: string | null; is_read?: number | boolean }[];
   giving_history: { id: number; amount?: number | string | null; currency?: string | null; purpose?: string | null; status?: string | null; merchant_reference?: string | null; created_at?: string | null }[];
   giving_summary: { count: number; confirmed_count: number; total_confirmed: number; currency: string };
+  unread_messages: number;
+  leader_count: number;
+  recent_conversations: { id: number; subject: string; type?: string | null; status?: string | null; updated_at?: string | null; last_message?: string | null; last_message_at?: string | null; unread_count?: number }[];
+  prayer_requests: { id: number; category?: string | null; request_text: string; status?: string | null; created_at?: string | null; updated_at?: string | null }[];
 };
 
 const emptyOverview: Overview = {
   upcoming_events: [], latest_word: null, notifications: [], giving_history: [],
   giving_summary: { count: 0, confirmed_count: 0, total_confirmed: 0, currency: 'UGX' },
+  unread_messages: 0, leader_count: 0, recent_conversations: [], prayer_requests: [],
 };
 
 function notificationLink(link?: string | null): string | null {
@@ -59,6 +64,10 @@ export default function MemberDashboard() {
         notifications: result.notifications || [],
         giving_history: result.giving_history || [],
         giving_summary: result.giving_summary || emptyOverview.giving_summary,
+        unread_messages: Number(result.unread_messages || 0),
+        leader_count: Number(result.leader_count || 0),
+        recent_conversations: result.recent_conversations || [],
+        prayer_requests: result.prayer_requests || [],
       });
     } catch (caught: any) { setError(caught.message || 'Unable to load your dashboard.'); }
     finally { setLoading(false); }
@@ -83,15 +92,24 @@ export default function MemberDashboard() {
   const mins = Math.max(0, Math.floor((nextChangeMs % 3600000) / 60000));
 
   const unreadCount = overview.notifications.filter(n => !Number(n.is_read)).length;
+  const unreadMessages = Number(overview.unread_messages || 0);
+  const leaderCount = Number(overview.leader_count || 0);
   const latestWord = overview.latest_word;
   const wordLink = latestWord ? `/daily-word/${latestWord.id}` : '/daily-word';
   const giving = overview.giving_summary;
+  const prayerStatusClass = (status?: string | null) => {
+    if (status === 'responded') return 'bg-green-50 text-green-700';
+    if (status === 'praying') return 'bg-blue-50 text-blue-700';
+    if (status === 'closed') return 'bg-midnight/10 text-midnight/60';
+    return 'bg-gold/10 text-gold-dark';
+  };
 
   const cards = [
     { to: wordLink, icon: BookOpen, label: 'Daily Word', desc: 'Read today\'s devotional and scripture.' },
+    { to: '/portal/messages', icon: MessageSquare, label: `Messages & Leaders${unreadMessages > 0 ? ` (${unreadMessages})` : ''}`, desc: 'Contact your leaders and follow your conversations.' },
     { to: '/events', icon: Calendar, label: 'Events', desc: 'View upcoming conferences and gatherings.' },
     { to: '/give', icon: Heart, label: 'My Giving', desc: 'Give securely and track your partnership.' },
-    { to: '/contact', icon: MessageSquare, label: 'Prayer Requests', desc: 'Send a prayer request to the ministry team.' },
+    { to: '/portal/messages?compose=1&type=prayer', icon: Users, label: 'Prayer & Support', desc: 'Send a prayer request directly to your leaders.' },
     { to: '/portal/profile', icon: User, label: 'My Profile', desc: 'Manage your account, photo and password.' },
   ];
 
@@ -164,6 +182,68 @@ export default function MemberDashboard() {
           </div>
         </div>
       )}
+
+      <div className="grid lg:grid-cols-2 gap-6 mb-8">
+        <div className="bg-white border border-gold/10 shadow-card rounded-sm p-5 sm:p-6">
+          <div className="flex items-center justify-between gap-3 mb-4">
+            <h3 className="font-display text-xl text-midnight flex items-center gap-2">
+              <Users size={18} className="text-gold-dark" />Messages &amp; Leaders
+              {unreadMessages > 0 && <span className="text-[10px] px-1.5 py-0.5 bg-burgundy text-white rounded-full font-bold">{unreadMessages}</span>}
+            </h3>
+            <Link to="/portal/messages" className="text-xs font-semibold text-gold-dark hover:underline">Open Messages</Link>
+          </div>
+          <p className="text-sm text-midnight/60 mb-4">
+            {leaderCount > 0 ? `${leaderCount} ministry leader${leaderCount === 1 ? '' : 's'} can receive your private message.` : 'Contact your ministry leaders directly from the Member Portal.'}
+            {' '}Ask a question, request prayer, or share a pastoral care need.
+          </p>
+          <div className="flex flex-wrap gap-2 mb-4">
+            <Link to="/portal/messages?compose=1" className="btn-gold !py-2 !px-4 text-xs inline-flex items-center gap-1.5"><Plus size={14} />New Message</Link>
+            <Link to="/portal/messages?compose=1&type=prayer" className="px-4 py-2 border border-midnight/15 text-xs font-semibold text-midnight hover:border-gold inline-flex items-center gap-1.5"><MessageSquare size={14} />Prayer Request</Link>
+          </div>
+          {loading && !overview.recent_conversations.length ? <div className="h-20 bg-midnight/5 animate-pulse rounded-sm" />
+            : overview.recent_conversations.length ? (
+              <ul className="space-y-2">
+                {overview.recent_conversations.map(c => (
+                  <li key={c.id}>
+                    <Link to={`/portal/messages?conversation=${c.id}`} className="flex items-start justify-between gap-3 p-3 border border-gold/15 bg-ivory/50 rounded-sm hover:border-gold transition">
+                      <div className="min-w-0">
+                        <p className="font-semibold text-sm text-midnight truncate">{c.subject}</p>
+                        {c.last_message && <p className="text-xs text-midnight/55 truncate mt-0.5">{c.last_message}</p>}
+                        <p className="text-[10px] text-midnight/40 mt-1">{c.last_message_at || c.updated_at ? formatDate(c.last_message_at || c.updated_at || '') : ''}</p>
+                      </div>
+                      <div className="flex flex-col items-end gap-1 shrink-0">
+                        {Number(c.unread_count || 0) > 0 && <span className="px-1.5 py-0.5 bg-burgundy text-white text-[10px] font-bold rounded-full">{c.unread_count}</span>}
+                        <span className={`text-[10px] px-1.5 py-0.5 rounded-sm capitalize ${c.status === 'closed' ? 'bg-midnight/10 text-midnight/55' : 'bg-green-50 text-green-700'}`}>{c.status || 'open'}</span>
+                      </div>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : <p className="text-sm text-midnight/55">You have no conversations yet. Use <strong>New Message</strong> to reach a leader directly.</p>}
+        </div>
+
+        <div className="bg-white border border-gold/10 shadow-card rounded-sm p-5 sm:p-6">
+          <div className="flex items-center justify-between gap-3 mb-4">
+            <h3 className="font-display text-xl text-midnight">My Prayer Requests</h3>
+            <Link to="/portal/messages?compose=1&type=prayer" className="text-xs font-semibold text-gold-dark hover:underline">Send new</Link>
+          </div>
+          {loading && !overview.prayer_requests.length ? <div className="h-20 bg-midnight/5 animate-pulse rounded-sm" />
+            : overview.prayer_requests.length ? (
+              <ul className="space-y-2 max-h-60 overflow-y-auto">
+                {overview.prayer_requests.map(p => (
+                  <li key={p.id} className="p-3 border border-midnight/10 rounded-sm">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-semibold uppercase tracking-wider text-gold-dark">{p.category || 'Prayer'}</span>
+                      <span className={`text-[10px] px-1.5 py-0.5 rounded-sm capitalize ${prayerStatusClass(p.status)}`}>{p.status || 'new'}</span>
+                    </div>
+                    <p className="text-xs text-midnight/70 mt-1.5 line-clamp-2">{p.request_text}</p>
+                    <p className="text-[10px] text-midnight/40 mt-1">{p.created_at ? formatDate(p.created_at) : ''}</p>
+                  </li>
+                ))}
+              </ul>
+            ) : <p className="text-sm text-midnight/55">No prayer requests are linked to your account email yet. Send one directly to your leaders and the prayer team will follow up.</p>}
+        </div>
+      </div>
 
       <div className="grid xl:grid-cols-3 gap-6 mb-8">
         <div className="bg-white border border-gold/10 shadow-card rounded-sm p-5 sm:p-6">

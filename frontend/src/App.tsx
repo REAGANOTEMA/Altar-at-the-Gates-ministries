@@ -28,6 +28,7 @@ import RegisterPage from '@/pages/authentication/RegisterPage';
 import ForgotPasswordPage from '@/pages/authentication/ForgotPasswordPage';
 import { useAuth } from '@/contexts/AuthContext';
 import MemberDashboard from '@/pages/member/MemberDashboard';
+import MemberMessagesPage from '@/pages/member/MemberMessagesPage';
 import MemberProfilePage from '@/pages/member/MemberProfilePage';
 import AdminDashboard from '@/pages/admin/AdminDashboard';
 import OfficeDashboard from '@/pages/admin/OfficeDashboard';
@@ -93,6 +94,7 @@ export default function App() {
 
       <Route path="/portal" element={<Protected><DashboardLayout scope="member" /></Protected>}>
         <Route index element={<MemberDashboard />} />
+        <Route path="messages" element={<MemberMessagesPage />} />
         <Route path="profile" element={<MemberProfilePage />} />
       </Route>
 
