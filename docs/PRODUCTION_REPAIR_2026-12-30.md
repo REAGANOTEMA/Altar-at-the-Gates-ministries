@@ -151,3 +151,38 @@ No database schema changes, no SQL migrations, no data changes, no frontend sour
 - Live PHP error log (`/logs/.php.error.log`): no errors from the application during deployment/verification.
 - Not exercised against live production (to avoid test data in real content): POST/PUT/DELETE write operations for website content, departments and media upload (those were exercised in full in local verification against the imported production schema; live uploads directory confirmed writable and `is_writable`=true).
 - Still outstanding on live: super admin `admin@altaratthegatesministries.org` still has the documented initial password and `must_change_password=true` — sign in at `/#/login` to set a new password (not changed here, per "do not reset existing passwords without authorization"). Old unused bundle files `assets/index-BsyhZEKu.js` and `assets/index-DbMdQtzz.css` remain on disk for rollback; they are no longer referenced.
+
+## 11. Pass 3 (2026-12-30 late): all-dashboard credentials, role fix, missing SQL, re-deploy
+
+### Role bug fixed
+- `backend/controllers/ChatbotController.php`: `ADMIN_ROLES` now includes `communications_officer`, `media_manager`, `content_editor` (previously only `super_admin`, `founder`, `executive_director`, `ministry_admin`). Those three roles show the Chatbot link in the dashboard nav, but every `/admin/chatbot*` call returned 403. Found by running the 13-account role matrix locally, fixed, re-tested (0 problems), and deployed live.
+
+### Missing SQL added locally (no database or cPanel edits were made by hand)
+- New files in `database/migrations/`:
+  - `2026_12_30_office_dashboards_system.sql`: `CREATE TABLE IF NOT EXISTS` for `roles`, `departments`, `chairs`; `INSERT IGNORE` seeds for the 20 dashboard roles, the 10 departments and the 3 chair offices (keyed on their unique columns).
+  - `2026_12_30_office_dashboards_website.sql`: same idempotent table creation + role/department/chair seeds for the website database, plus `CREATE TABLE IF NOT EXISTS` for `announcements` and `media_library` (dashboard content tables not covered by the 2026-12-29 migrations).
+- Validation (local XAMPP MySQL, scratch databases only): imported both base dumps into scratch `attg_mig_systems` / `attg_mig_website`, then simulated a missing dashboard schema by dropping `departments`, `chairs`, `announcements`, `media_library` and deleting five role rows. Running the new migrations restored every table and seed (counts: system roles 22, departments 10, chairs 3; website roles 20, departments 10, chairs 3), and a second run changed nothing. Both files were also applied to the local verification databases with no errors. Scratch databases were dropped afterwards.
+- `database/README_INSTALL.md` and `database/migrations/README.md` updated to list the new files.
+
+### Live state found at the start of pass 3
+- The live database retained pass-2 state (founder and board chair logged in with their pass-2 passwords, all 13 users present with correct roles), but `public_html` had reverted to the pre-repair snapshot: old bundle `assets/index-BsyhZEKu.js`, `service-worker.js` at `altar-v7`, controllers without `OfficeController`/`WebsiteAdminController`, old 626-byte `.htaccess`, and `database/`, `docs/`, `tests/`, `website/`, `frontend/`, `scripts/`, `deploy-output/`, `router.php`, probe scripts and root `.md` files publicly reachable again. Cause on the host was not determined (an earlier repair deployment was no longer present).
+- Re-applied the repair stepwise over FTP (no cPanel edits):
+  - Rebuilt the deploy package (`scripts/build-deploy-package.ps1`): 166 files, includes the ChatbotController fix; no `.env*`, `.sql`, `.md`, `.log` or secret literals.
+  - Created `/attg-backup-2026-12-30-redeploy` and moved the exposed dev dirs/files into it (`database`, `docs`, `tests`, `website`, `frontend`, `scripts`, `deploy-output`, `stray-C-folder`, `router.php`, `_t.php`, `php_probe.php`, `api_diagnose.php`, and 7 root `.md` files).
+  - Uploaded 165 package files (all except `DEPLOY-README.txt`) with the hardened `.htaccess`; 0 failures. Live `.env.production` untouched.
+- Post-redeploy live HTTP checks:
+  - `/` references `assets/index-Cyutl_lD.js` + `assets/index-D43NJLZo.css` (both 200), `service-worker.js` = `altar-v8`, `/login/` and `/admin/` shells 200.
+  - `/api.php?__api_route=/health` and `/api/health` → 200 (both DBs ok); `/api.php?__api_route=/settings/public` → 200.
+  - `docs/...md`, `tests/`, `database/...sql`, `backend/config/database.php`, `.env.production`, `router.php`, `.htaccess` → 403; removed `deploy-output/` and `README.md` return only the SPA shell (2801-byte `index.html`), not listings or content; missing `.js` → 404 JSON-free (no HTML-as-JS).
+
+### All-dashboard account passwords (live, via the app's own API — no direct DB edits)
+- The 4 office accounts created in pass 2 kept their passwords (founder, board chair, committee chair, finance — all re-verified login 200, `must_change_password=false`).
+- The remaining 8 seeded department accounts (ids 3, 6, 7, 8, 9, 10, 12, 13) had unknown placeholder seed hashes, so they were set through the normal application workflow: founder login → `POST /admin/users/{id}/reset-password` (temporary password, `must_change_password=1`, audit-logged `admin_user_password_reset`) → login with the temporary password → `POST /auth/change-password` (own 20-char password, audit-logged `password_changed`) → fresh login verified (200, `must_change_password=false`, correct role). 8/8 succeeded. Super admin (id 1) was not touched.
+- Every one of the 13 accounts now has a unique password. A one-page confidential sign-in sheet was rendered to `dashboard-logins.png` in the working folder (outside the project, repository and deploy package). Temporary files that held the plaintext passwords were deleted afterwards; a scan of the project for all new and old secret values returned no matches.
+
+### Live verification of all dashboards (actually performed)
+- API role matrix against `https://altaratthegatesministries.org/api.php?__api_route=`:
+  - founder 22/22, executive_director 22/22, ministry_admin 22/22, board_chair 17/17, committee_chair 17/17, communications_officer 20/20, media_manager 18/18, prayer_coordinator 16/16, finance_officer 15/15, events_manager 14/14, daily_word_editor 14/14, missions_manager 14/14 — all 200, **0 problems**.
+  - super_admin: login 200; dashboard endpoints are intentionally gated (`password_change_required`) until the first password change, which was not performed (account left untouched).
+- Live browser (agent-browser): communications officer signs in and opens `#/admin/chatbot` ("Chatbot workspace", Knowledge/Conversations/Enquiries tabs, settings, test box) — confirming the role fix live; founder signs in and renders "Vision Bearer's Office" with office highlights, office tools, 10 manageable departments, and the full nav.
+- Live PHP error log (`/logs/.php.error.log`): unchanged during pass 3 (no new entries).
