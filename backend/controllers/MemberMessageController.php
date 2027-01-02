@@ -35,6 +35,7 @@ final class MemberMessageController {
     }
 
     private static function requireSchema(PDO $pdo): void {
+        SchemaService::ensureSystem($pdo);
         if (!has_col($pdo, 'conversations', 'channel') || !has_col($pdo, 'conversation_participants', 'last_read_message_id')) {
             app_log('member_messaging_schema_missing');
             json_response(['message' => 'Member messaging is temporarily unavailable. Please apply the latest system database update.'], 503);
@@ -85,7 +86,10 @@ final class MemberMessageController {
             WHERE cp.conversation_id=? ORDER BY u.name";
         $stmt = $pdo->prepare($sql);
         $stmt->execute(array_merge(self::LEADER_ROLES, [$conversationId]));
-        return $stmt->fetchAll();
+        $rows = $stmt->fetchAll();
+        foreach ($rows as &$row) $row['avatar_url'] = app_avatar_url($row['avatar_url'] ?? null);
+        unset($row);
+        return $rows;
     }
 
     private static function requireParticipant(PDO $pdo, int $conversationId, int $userId): array {
@@ -157,8 +161,11 @@ final class MemberMessageController {
                 ORDER BY u.name LIMIT 200";
             $stmt = $pdo->prepare($sql);
             $stmt->execute(array_merge(self::LEADER_ROLES, [$uid], self::LEADER_ROLES));
+            $leaders = $stmt->fetchAll();
+            foreach ($leaders as &$leader) $leader['avatar_url'] = app_avatar_url($leader['avatar_url'] ?? null);
+            unset($leader);
             json_response([
-                'data' => $stmt->fetchAll(),
+                'data' => $leaders,
                 'me' => ['id' => $uid, 'name' => $user['name']],
             ]);
         } catch (Throwable $e) {

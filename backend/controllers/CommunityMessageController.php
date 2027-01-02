@@ -17,6 +17,7 @@ final class CommunityMessageController {
     private const OVERSIGHT_ROLES = ['super_admin', 'founder', 'executive_director', 'ministry_admin', 'board_chair', 'committee_chair', 'assistant_chair', 'communications_officer', 'prayer_coordinator'];
 
     private static function requireSchema(PDO $pdo): void {
+        SchemaService::ensureSystem($pdo);
         $ok = has_col($pdo, 'conversations', 'channel')
             && has_col($pdo, 'conversation_participants', 'last_read_message_id')
             && has_col($pdo, 'messages', 'edited_at')
@@ -85,7 +86,10 @@ final class CommunityMessageController {
         $stmt = $pdo->prepare($sql);
         $stmt->execute(array_merge(MemberMessageController::LEADER_ROLES, [$conversationId]));
         $rows = $stmt->fetchAll();
-        foreach ($rows as &$row) $row['last_read_message_id'] = $row['last_read_message_id'] !== null ? (int)$row['last_read_message_id'] : null;
+        foreach ($rows as &$row) {
+            $row['last_read_message_id'] = $row['last_read_message_id'] !== null ? (int)$row['last_read_message_id'] : null;
+            $row['avatar_url'] = app_avatar_url($row['avatar_url'] ?? null);
+        }
         unset($row);
         return $rows;
     }
@@ -204,7 +208,7 @@ final class CommunityMessageController {
                 'conversation_id' => (int)$row['conversation_id'],
                 'sender_user_id' => $row['sender_user_id'] !== null ? (int)$row['sender_user_id'] : null,
                 'sender_name' => (string)($row['sender_name'] ?? 'Member'),
-                'sender_avatar' => $row['sender_avatar'] ?? null,
+                'sender_avatar' => app_avatar_url($row['sender_avatar'] ?? null),
                 'body' => $deleted ? '' : (string)$row['body'],
                 'is_deleted' => $deleted,
                 'is_mine' => (int)$row['sender_user_id'] === $me,
@@ -248,7 +252,11 @@ final class CommunityMessageController {
             $stmt = $pdo->prepare($sql);
             $stmt->execute($params);
             $rows = $stmt->fetchAll();
-            foreach ($rows as &$row) { $row['is_leader'] = (bool)$row['is_leader']; $row['blocked_by_me'] = (bool)$row['blocked_by_me']; }
+            foreach ($rows as &$row) {
+                $row['is_leader'] = (bool)$row['is_leader'];
+                $row['blocked_by_me'] = (bool)$row['blocked_by_me'];
+                $row['avatar_url'] = app_avatar_url($row['avatar_url'] ?? null);
+            }
             unset($row);
             json_response(['data' => $rows, 'me' => ['id' => $uid, 'name' => $user['name']]]);
         } catch (Throwable $e) {
@@ -263,7 +271,10 @@ final class CommunityMessageController {
         try {
             $stmt = $pdo->prepare('SELECT b.blocked_id AS user_id, b.created_at, u.name, u.avatar_url FROM member_blocks b INNER JOIN users u ON u.id=b.blocked_id WHERE b.blocker_id=? ORDER BY b.created_at DESC');
             $stmt->execute([(int)$user['id']]);
-            json_response(['data' => $stmt->fetchAll()]);
+            $rows = $stmt->fetchAll();
+            foreach ($rows as &$row) $row['avatar_url'] = app_avatar_url($row['avatar_url'] ?? null);
+            unset($row);
+            json_response(['data' => $rows]);
         } catch (Throwable $e) {
             app_log('community_blocks_failed', ['error' => get_class($e)]);
             json_response(['message' => 'Unable to load blocked members right now.'], 503);

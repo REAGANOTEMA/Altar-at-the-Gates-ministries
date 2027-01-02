@@ -111,6 +111,7 @@ function formatWhen(value?: string | null): string {
 
 function Avatar({ name, url, size = 'md' }: { name: string; url?: string | null; size?: 'sm' | 'md' }) {
   const [failed, setFailed] = useState(false);
+  useEffect(() => { setFailed(false); }, [url]);
   const dim = size === 'sm' ? 'w-7 h-7 text-[11px]' : 'w-9 h-9 text-xs';
   const src = resolveMedia(url);
   return (

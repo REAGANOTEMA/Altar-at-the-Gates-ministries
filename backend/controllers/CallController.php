@@ -21,6 +21,7 @@ final class CallController {
     private const MAX_SIGNAL_BYTES = 65536;
 
     private static function requireSchema(PDO $pdo): void {
+        SchemaService::ensureSystem($pdo);
         foreach (['call_sessions', 'call_signals'] as $table) {
             try {
                 $stmt = $pdo->prepare('SELECT COUNT(*) FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME=?');
@@ -58,7 +59,7 @@ final class CallController {
             'recipient_id' => (int)$row['recipient_id'],
             'peer_id' => $peerId,
             'peer_name' => (string)($row['peer_name'] ?? 'Member'),
-            'peer_avatar' => $row['peer_avatar'] ?? null,
+            'peer_avatar' => app_avatar_url($row['peer_avatar'] ?? null),
             'call_type' => (string)$row['call_type'],
             'status' => (string)$row['status'],
             'is_caller' => (int)$row['caller_id'] === $me,

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Phone, PhoneOff, Video, Mic, MicOff, VideoOff, SwitchCamera, ShieldCheck } from 'lucide-react';
 import { useCall } from '@/contexts/CallContext';
 
@@ -28,6 +28,7 @@ export default function CallOverlay() {
   const localVideoRef = useRef<HTMLVideoElement | null>(null);
   const remoteVideoRef = useRef<HTMLVideoElement | null>(null);
   const remoteAudioRef = useRef<HTMLAudioElement | null>(null);
+  const [failedAvatar, setFailedAvatar] = useState<string | null>(null);
 
   useEffect(() => {
     if (localVideoRef.current) localVideoRef.current.srcObject = localStream;
@@ -49,7 +50,7 @@ export default function CallOverlay() {
         <div className="w-full max-w-sm bg-white/[0.06] border border-gold/25 rounded-2xl p-7 text-center text-ivory shadow-2xl">
           <p className="font-accent text-[10px] tracking-[0.3em] uppercase text-gold mb-5">Incoming {incoming.call_type === 'video' ? 'video' : 'audio'} call</p>
           <div className="w-24 h-24 mx-auto rounded-full bg-gold/15 border-2 border-gold/50 flex items-center justify-center font-display text-3xl text-gold mb-4 overflow-hidden">
-            {incoming.peer_avatar ? <img src={resolveMedia(incoming.peer_avatar)} alt="" className="w-full h-full object-cover" /> : initials(incoming.peer_name)}
+            {incoming.peer_avatar && failedAvatar !== incoming.peer_avatar ? <img src={resolveMedia(incoming.peer_avatar)} alt="" className="w-full h-full object-cover" onError={() => setFailedAvatar(incoming.peer_avatar || null)} /> : initials(incoming.peer_name)}
           </div>
           <h2 className="font-display text-2xl mb-1 break-words">{incoming.peer_name}</h2>
           <p className="text-ivory/60 text-sm mb-7 inline-flex items-center gap-2 justify-center">{incoming.call_type === 'video' ? <Video size={15} /> : <Phone size={15} />} Calling you live</p>
@@ -98,7 +99,7 @@ export default function CallOverlay() {
         {(!isVideo || isEnded) && (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-5 px-6 text-center">
             <div className="w-28 h-28 rounded-full bg-gold/15 border-2 border-gold/45 flex items-center justify-center font-display text-4xl text-gold overflow-hidden">
-              {call.peer_avatar ? <img src={call.peer_avatar} alt="" className="w-full h-full object-cover" /> : initials(call.peer_name)}
+              {call.peer_avatar && failedAvatar !== call.peer_avatar ? <img src={resolveMedia(call.peer_avatar)} alt="" className="w-full h-full object-cover" onError={() => setFailedAvatar(call.peer_avatar || null)} /> : initials(call.peer_name)}
             </div>
             <div>
               <h2 className="font-display text-3xl break-words">{call.peer_name}</h2>

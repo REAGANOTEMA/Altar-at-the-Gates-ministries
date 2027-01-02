@@ -69,7 +69,9 @@ export default function DashboardLayout({ scope }: { scope: 'admin' | 'member' }
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
+  const [avatarFailed, setAvatarFailed] = useState(false);
   const { user, logout } = useAuth();
+  useEffect(() => { setAvatarFailed(false); }, [user?.avatar_url]);
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -188,7 +190,7 @@ export default function DashboardLayout({ scope }: { scope: 'admin' | 'member' }
                   {notifications.length === 0 ? <p className="px-4 py-7 text-sm text-midnight/55 text-center">You&apos;re all caught up.</p> : notifications.map(item => <button key={item.id} onClick={() => openNotification(item)} className={`w-full text-left px-4 py-3 border-b border-midnight/5 hover:bg-[#F8F6F1] ${!item.is_read ? 'bg-red-50/60' : ''}`}><span className="flex items-start gap-2"><span className={`mt-1.5 h-2 w-2 rounded-full shrink-0 ${!item.is_read ? 'bg-red-600' : 'bg-transparent'}`} /><span className="min-w-0"><strong className="block text-sm text-midnight">{item.title}</strong>{item.body && <span className="block text-xs text-midnight/60 mt-1 line-clamp-2">{item.body}</span>}<span className="block text-[10px] text-midnight/40 mt-1">{item.created_at || ''}</span></span></span></button>)}
                 </div>}
               </div>
-              <div className="w-9 h-9 rounded-full bg-midnight text-gold flex items-center justify-center font-semibold text-sm overflow-hidden">{user?.avatar_url ? <img src={(user.avatar_url.startsWith('http')?user.avatar_url:`${import.meta.env.BASE_URL}${user.avatar_url.replace(/^\.\//,'')}`)} alt="" className="w-full h-full object-cover" /> : (user?.name?.charAt(0) || 'U')}</div>
+              <div className="w-9 h-9 rounded-full bg-midnight text-gold flex items-center justify-center font-semibold text-sm overflow-hidden">{user?.avatar_url && !avatarFailed ? <img src={(user.avatar_url.startsWith('http')?user.avatar_url:`${import.meta.env.BASE_URL}${user.avatar_url.replace(/^\.\//,'')}`)} alt="" className="w-full h-full object-cover" onError={() => setAvatarFailed(true)} /> : (user?.name?.charAt(0) || 'U')}</div>
             </div>
           </div>
         </header>

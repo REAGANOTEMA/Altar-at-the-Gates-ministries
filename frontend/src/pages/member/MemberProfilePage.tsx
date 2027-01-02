@@ -8,7 +8,9 @@ export default function MemberProfilePage() {
   const [form, setForm] = useState({ name:'', phone:'', country:'', bio:'', ministry_role:'', location:'', avatar_url:'' });
   const [msg, setMsg] = useState(''); const [err, setErr] = useState(''); const [saving, setSaving] = useState(false);
   const [pw, setPw] = useState({ current_password:'', new_password:'', confirm:'' }); const [pwMsg,setPwMsg]=useState(''); const [pwErr,setPwErr]=useState('');
+  const [usingFallback, setUsingFallback] = useState(false);
   useEffect(()=>{ if(user){ setForm({ name:user.name||'', phone:user.phone||'', country:user.country||'', bio:(user as any).bio||'', ministry_role:(user as any).ministry_role||'', location:(user as any).location||'', avatar_url:user.avatar_url||'' }); } },[user]);
+  useEffect(()=>{ setUsingFallback(false); },[form.avatar_url]);
   const save = async (e:React.FormEvent)=>{ e.preventDefault(); setSaving(true); setMsg(''); setErr(''); try{ await api.post('/auth/profile', form); await refresh(); setMsg('Profile saved.'); } catch(e:any){ setErr(e.message||'Failed to save.'); } finally{ setSaving(false);} };
   const changePw = async (e:React.FormEvent)=>{ e.preventDefault(); setPwMsg(''); setPwErr(''); if(pw.new_password.length<12){ setPwErr('Use at least 12 characters for your new password.'); return; } if(pw.new_password!==pw.confirm){ setPwErr('Passwords do not match.'); return; } try{ const r=await api.post<any>('/auth/change-password', {current_password:pw.current_password,new_password:pw.new_password}); await refresh(); setPwMsg(r.message||'Password updated.'); setPw({current_password:'',new_password:'',confirm:''}); } catch(e:any){ setPwErr(e.message||'Failed.'); } };
   const upload = async (e:React.ChangeEvent<HTMLInputElement>)=>{ const f=e.target.files?.[0]; if(!f) return; setErr(''); setMsg(''); const fd=new FormData(); fd.append('avatar', f); try{ const res = await fetch(apiUrl('/auth/avatar'), { method:'POST', headers: { Authorization: `Bearer ${localStorage.getItem('altar_token')||''}` }, body: fd }); const j=await res.json(); if(!res.ok) throw new Error(j.message||'Upload failed'); setForm(v=>({...v, avatar_url:j.avatar_url})); await refresh(); setMsg('Profile photo updated.'); } catch(er:any){ setErr(er.message||'Upload failed'); } };
@@ -20,7 +22,7 @@ export default function MemberProfilePage() {
         <div className="bg-white border border-gold/10 shadow-card rounded-sm p-6">
           <div className="flex flex-col items-center text-center">
             <div className="w-28 h-28 rounded-full bg-midnight text-gold flex items-center justify-center text-3xl font-display overflow-hidden border-2 border-gold/30 mb-4">
-              {avatar ? <img src={avatar} alt="Profile" className="w-full h-full object-cover" /> : (user?.name?.charAt(0) || 'U')}
+              {avatar && !usingFallback ? <img src={avatar} alt="Profile" className="w-full h-full object-cover" onError={() => setUsingFallback(true)} /> : (user?.name?.charAt(0) || 'U')}
             </div>
             <p className="font-display text-xl text-midnight">{user?.name}</p>
             <p className="text-sm text-midnight/55 break-all">{user?.email}</p>

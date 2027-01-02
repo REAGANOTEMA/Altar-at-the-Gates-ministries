@@ -25,6 +25,7 @@ export default function CallsPage() {
   const [error, setError] = useState('');
   const [query, setQuery] = useState('');
   const [startingId, setStartingId] = useState(0);
+  const [failedAvatars, setFailedAvatars] = useState<Record<number, boolean>>({});
 
   const secure = typeof window !== 'undefined' ? window.isSecureContext : false;
   const mediaSupported = typeof navigator !== 'undefined' && !!navigator.mediaDevices?.getUserMedia;
@@ -142,7 +143,7 @@ export default function CallsPage() {
                 <li key={member.id} className="p-4 sm:px-5 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
                   <div className="flex items-center gap-3 min-w-0 flex-1">
                     <span className="w-11 h-11 rounded-full bg-midnight text-gold font-semibold overflow-hidden flex items-center justify-center shrink-0">
-                      {avatar ? <img src={avatar} alt="" className="w-full h-full object-cover" /> : initials(member.name)}
+                      {avatar && !failedAvatars[member.id] ? <img src={avatar} alt="" className="w-full h-full object-cover" onError={() => setFailedAvatars(prev => ({ ...prev, [member.id]: true }))} /> : initials(member.name)}
                     </span>
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">

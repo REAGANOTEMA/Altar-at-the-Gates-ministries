@@ -176,7 +176,8 @@ class AuthController {
         $bio = sanitize_string($d['bio'] ?? '');
         $location = sanitize_string($d['location'] ?? '');
         $ministryRole = sanitize_string($d['ministry_role'] ?? '');
-        $avatarUrl = trim((string)($d['avatar_url'] ?? ($user['avatar_url'] ?? '')));
+        // Avatars are only changed through the upload endpoint; keep a verified value.
+        $avatarUrl = app_avatar_url($user['avatar_url'] ?? null);
         if ($name === '') json_response(['message'=>'Name is required'], 422);
         $now = now_sql();
         $pdo->prepare('UPDATE users SET name=?, phone=?, country=?, avatar_url=?, updated_at=? WHERE id=?')->execute([$name,$phone,$country,$avatarUrl,$now,$user['id']]);
@@ -223,10 +224,10 @@ class AuthController {
         $uploadConfig = app_config()['uploads'] ?? [];
         $baseDir = rtrim((string)($uploadConfig['path'] ?? (__DIR__ . '/../storage/uploads')), '/\\');
         $dir = $baseDir . '/avatars';
-        if (!is_dir($dir)) @mkdir($dir, 0775, true);
+        if (!is_dir($dir) && !@mkdir($dir, 0775, true) && !is_dir($dir)) { app_log('avatar_dir_create_failed', ['dir' => $dir]); json_response(['message'=>'Upload storage is not writable. Please contact support.'], 503); }
         $name = 'avatar_' . (int)$user['id'] . '_' . time() . '.' . $allowed[$mime];
         $dest = $dir . '/' . $name;
-        if (!move_uploaded_file($file['tmp_name'], $dest)) json_response(['message'=>'Upload failed.'], 500);
+        if (!move_uploaded_file($file['tmp_name'], $dest)) { app_log('avatar_move_failed', ['dir' => $dir, 'writable' => is_writable($dir)]); json_response(['message'=>'Upload failed. Please try again.'], 500); }
         $url = rtrim((string)($uploadConfig['url'] ?? '/backend/storage/uploads'), '/') . '/avatars/' . rawurlencode($name);
         $pdo->prepare('UPDATE users SET avatar_url=?, updated_at=? WHERE id=?')->execute([$url, now_sql(), $user['id']]);
         audit_log($pdo, (int)$user['id'], 'avatar_uploaded', 'user', $user['id']);
@@ -238,6 +239,7 @@ class AuthController {
         $stmt->execute([$userId]);
         $user = $stmt->fetch();
         if (!$user) return [];
+        $user['avatar_url'] = app_avatar_url($user['avatar_url'] ?? null);
         try {
             $policy = $pdo->prepare('SELECT must_change_password FROM user_password_policy WHERE user_id=? LIMIT 1');
             $policy->execute([$userId]);

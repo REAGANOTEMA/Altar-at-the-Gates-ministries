@@ -16,6 +16,7 @@ final class TemporaryVerseController {
     private const ACTIVE = 'v.expires_at > NOW() AND v.deleted_at IS NULL';
 
     private static function requireSchema(PDO $pdo): void {
+        SchemaService::ensureSystem($pdo);
         foreach (['temporary_verses', 'temporary_verse_reactions', 'temporary_verse_comments', 'temporary_verse_views', 'temporary_verse_reports'] as $table) {
             if (!self::tableExists($pdo, $table)) {
                 app_log('temporary_verses_schema_missing', ['table' => $table]);
@@ -95,7 +96,7 @@ final class TemporaryVerseController {
             'id' => $id,
             'user_id' => (int)$row['user_id'],
             'author_name' => (string)($row['author_name'] ?? 'Member'),
-            'author_avatar' => $row['author_avatar'] ?? null,
+            'author_avatar' => app_avatar_url($row['author_avatar'] ?? null),
             'scripture_reference' => (string)$row['scripture_reference'],
             'scripture_text' => (string)$row['scripture_text'],
             'message' => $row['message'] ?? null,
@@ -301,6 +302,7 @@ final class TemporaryVerseController {
                 $row['user_id'] = (int)$row['user_id'];
                 $row['parent_id'] = $row['parent_id'] !== null ? (int)$row['parent_id'] : null;
                 $row['is_owner'] = $user ? ((int)$user['id'] === (int)$row['user_id'] || self::canModerate($user)) : false;
+                $row['author_avatar'] = app_avatar_url($row['author_avatar'] ?? null);
                 $comments[] = $row;
             }
             json_response(['data' => $comments, 'verse_id' => $id, 'can_post' => (bool)$user, 'expires_at' => $verse['expires_at']]);
@@ -342,6 +344,7 @@ final class TemporaryVerseController {
             $row = $rowStmt->fetch();
             $row['id'] = (int)$row['id']; $row['verse_id'] = (int)$row['verse_id']; $row['user_id'] = (int)$row['user_id'];
             $row['parent_id'] = $row['parent_id'] !== null ? (int)$row['parent_id'] : null; $row['is_owner'] = true;
+            $row['author_avatar'] = app_avatar_url($row['author_avatar'] ?? null);
             json_response(['ok' => true, 'id' => $cid, 'data' => $row, 'message' => 'Comment posted.'], 201);
         } catch (Throwable $e) {
             app_log('temporary_verse_comment_failed', ['error' => get_class($e)]);

@@ -24,6 +24,7 @@ function auth_user(?PDO $pdo): ?array {
         return null;
     }
     if (!$user || ($user['status'] ?? 'active') !== 'active') return null;
+    if (function_exists('app_avatar_url')) $user['avatar_url'] = app_avatar_url($user['avatar_url'] ?? null);
     try {
         $policy = $pdo->prepare('SELECT must_change_password FROM user_password_policy WHERE user_id=? LIMIT 1');
         $policy->execute([(int)$user['id']]);

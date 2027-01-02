@@ -99,6 +99,9 @@ try { $websitePdo = db_website(); } catch (Throwable $e) { app_log('website_db_c
 try { $systemPdo = db_system(); } catch (Throwable $e) { app_log('system_db_connection_failed', ['error' => $e->getMessage()]); $systemPdo = null; }
 // legacy
 $pdo = $websitePdo;
+// Reconcile additive schema changes idempotently so new features never fail with a bare 503.
+if ($systemPdo instanceof PDO) { SchemaService::ensureSystem($systemPdo); }
+if ($websitePdo instanceof PDO) { SchemaService::ensureWebsite($websitePdo); }
 
 function route(string $method, string $pattern, string $path): ?array {
     $regex = '#^' . preg_replace('#\{([a-zA-Z_]+)\}#', '(?P<$1>[^/]+)', $pattern) . '$#';

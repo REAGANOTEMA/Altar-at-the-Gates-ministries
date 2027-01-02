@@ -70,10 +70,12 @@ function conversationTitle(c: { subject?: string; participants: Participant[]; i
 }
 
 function Avatar({ name, url, size = 'md' }: { name?: string; url?: string | null; size?: 'sm' | 'md' | 'lg' }) {
+  const [failed, setFailed] = useState(false);
+  useEffect(() => { setFailed(false); }, [url]);
   const dims = size === 'lg' ? 'w-12 h-12 text-base' : size === 'sm' ? 'w-8 h-8 text-[11px]' : 'w-10 h-10 text-sm';
   return (
     <span className={`${dims} rounded-full bg-midnight/10 border border-gold/25 text-midnight font-semibold flex items-center justify-center overflow-hidden shrink-0`}>
-      {url ? <img src={resolveMedia(url)} alt="" className="w-full h-full object-cover" /> : initials(name)}
+      {url && !failed ? <img src={resolveMedia(url)} alt="" className="w-full h-full object-cover" onError={() => setFailed(true)} /> : initials(name)}
     </span>
   );
 }
