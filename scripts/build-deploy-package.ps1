@@ -14,7 +14,7 @@ New-Item -ItemType Directory -Path $staging -Force | Out-Null
 # Public runtime files and SPA route shells only. No SQL dumps, docs, tests, source or dev scripts.
 $files = @('index.html', 'api.php', '.htaccess', 'manifest.webmanifest', 'service-worker.js', 'offline.html')
 $dirs = @('assets', 'imgs', 'backend', 'about', 'admin', 'contact', 'daily-word', 'events', 'forgot-password',
-          'gates', 'give', 'login', 'ministry', 'partner', 'portal', 'privacy', 'register', 'search', 'terms')
+          'gates', 'give', 'login', 'ministry', 'partner', 'portal', 'privacy', 'register', 'search', 'terms', 'verses')
 
 foreach ($f in $files) {
     $src = Join-Path $root $f
@@ -33,6 +33,7 @@ Get-ChildItem (Join-Path $staging 'backend\logs') -Filter 'php_fatal.log' -Error
 # Remove private env files, diagnostics secrets, runtime uploads, and dev-only helpers if present.
 Get-ChildItem (Join-Path $staging 'backend') -Recurse -File -Include '.env', '.env.*', '*.secrets.php', '*.log', 'build_route_shells.php' -ErrorAction SilentlyContinue | Where-Object { $_.Name -ne '.htaccess' } | Remove-Item -Force -ErrorAction SilentlyContinue
 Get-ChildItem (Join-Path $staging 'backend\storage\uploads') -File -ErrorAction SilentlyContinue | Where-Object { $_.Name -ne '.htaccess' -and $_.Name -ne '.gitkeep' } | Remove-Item -Force -ErrorAction SilentlyContinue
+Get-ChildItem (Join-Path $staging 'backend\storage\private') -Recurse -File -ErrorAction SilentlyContinue | Where-Object { $_.Name -ne '.htaccess' -and $_.Name -ne '.gitkeep' } | Remove-Item -Force -ErrorAction SilentlyContinue
 
 if ($IncludeEnv) {
     Copy-Item (Join-Path $root '.env.production') (Join-Path $staging '.env.production')

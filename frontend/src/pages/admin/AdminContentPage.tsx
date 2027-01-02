@@ -486,7 +486,7 @@ export default function AdminContentPage() {
           <h2 className="font-display text-3xl text-midnight">Website Manager</h2>
           <p className="text-midnight/65 mt-2 max-w-2xl">Manage the public website: ministry profile, homepage hero slides, gates, missions, leadership, testimonies, announcements and media.</p>
         </div>
-        <a href="./" target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 px-4 py-2.5 border border-midnight/15 bg-white text-sm font-semibold text-midnight hover:border-gold self-start lg:self-auto"><Globe2 size={16} /> View public website</a>
+        <a href="/" target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 px-4 py-2.5 border border-midnight/15 bg-white text-sm font-semibold text-midnight hover:border-gold self-start lg:self-auto"><Globe2 size={16} /> View public website</a>
       </div>
 
       <div className="mb-6 -mx-1 px-1 overflow-x-auto">
